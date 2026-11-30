@@ -417,9 +417,11 @@ describe("CatalogSearch", () => {
       mockSearch.mockResolvedValue([result("r1", "Piano lessons")]);
       const screen = await renderSearch();
       await filterMusicInLleida(screen);
+      // The filters are in the header of the list, drawn again with the results
+      await screen.findByText("Piano lessons");
 
       await fireEvent.press(
-        await screen.findByRole("button", { name: "Remove filter Lleida" }),
+        screen.getByRole("button", { name: "Remove filter Lleida" }),
       );
 
       await waitFor(() =>

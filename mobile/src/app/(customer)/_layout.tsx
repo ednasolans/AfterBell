@@ -3,6 +3,7 @@ import { type ReactNode } from "react";
 
 import AreaGuard from "@/features/auth/AreaGuard";
 import { FavouritesProfileProvider } from "@/features/catalog/favouritesProfile";
+import { STACK_HEADER_OPTIONS } from "@/theme/header";
 
 import {
   ActiveProfileProvider,
@@ -32,6 +33,7 @@ export default function GroupLayout() {
         <ActiveProfileFavourites>
           <Stack
             screenOptions={{
+              ...STACK_HEADER_OPTIONS,
               headerShown: true,
               headerRight: CustomerHeaderRight,
             }}
@@ -57,6 +59,14 @@ export default function GroupLayout() {
             <Stack.Screen
               name="family-location"
               options={{ title: "Your town" }}
+            />
+            <Stack.Screen
+              name="family-profiles"
+              options={{ title: "Family profiles" }}
+            />
+            <Stack.Screen
+              name="family-profile-form"
+              options={{ title: "Family profile" }}
             />
           </Stack>
         </ActiveProfileFavourites>

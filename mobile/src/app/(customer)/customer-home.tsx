@@ -56,23 +56,26 @@ export default function CustomerHomeScreen() {
         <ExploringForCard
           onAddProfile={() => router.push("/family-profiles")}
         />
-        <Text style={styles.title} accessibilityRole="header">
-          What shall we explore today?
-        </Text>
       </View>
 
       <CatalogSearch
         ref={catalog}
         profileAges={profileAges}
         onOpen={openActivity}
+        // Scrolls with the activities, so they have more room
         listHeader={
-          <RecommendationsSection
-            profileId={activeProfile.activeProfileId}
-            profileReady={!activeProfile.isLoading}
-            onOpen={openActivity}
-            onSeeAll={() => router.push("/recommendations")}
-            actions={recommendationActions}
-          />
+          <View>
+            <Text style={styles.title} accessibilityRole="header">
+              What shall we explore today?
+            </Text>
+            <RecommendationsSection
+              profileId={activeProfile.activeProfileId}
+              profileReady={!activeProfile.isLoading}
+              onOpen={openActivity}
+              onSeeAll={() => router.push("/recommendations")}
+              actions={recommendationActions}
+            />
+          </View>
         }
       />
 
