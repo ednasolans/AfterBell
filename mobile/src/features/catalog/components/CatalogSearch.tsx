@@ -102,9 +102,27 @@ export function CatalogSearch({
   // An invalid text is not searched, but the filters still are
   const searched = invalid ? "" : query;
   const hasFilters = activeFilterChips(filters).length > 0;
-  // Scrolled with the activities, so the header does not take their space
+  // Scrolled with the activities, so the filters and the header do not take
+  // their space. The search bar stays outside: the list changes when a search
+  // starts, and an input inside it would lose the keyboard.
   const header = (
     <View>
+      <View style={styles.fullWidth}>
+        <FilterBar
+          filters={filters}
+          onChange={setFilters}
+          onOpenPanel={() => setIsPanelOpen(true)}
+        />
+        <CategoryShortcuts
+          selected={filters.categories}
+          onToggle={(category) =>
+            setFilters((current) => ({
+              ...current,
+              categories: toggleItemInArray(current.categories, category),
+            }))
+          }
+        />
+      </View>
       {searched === "" ? listHeader : null}
       <Text style={styles.sectionTitle} accessibilityRole="header">
         Discover activities
@@ -122,20 +140,6 @@ export function CatalogSearch({
         onClear={() => setText("")}
       />
       {invalid ? <Text style={styles.invalid}>{invalid}</Text> : null}
-      <FilterBar
-        filters={filters}
-        onChange={setFilters}
-        onOpenPanel={() => setIsPanelOpen(true)}
-      />
-      <CategoryShortcuts
-        selected={filters.categories}
-        onToggle={(category) =>
-          setFilters((current) => ({
-            ...current,
-            categories: toggleItemInArray(current.categories, category),
-          }))
-        }
-      />
       {searched === "" && !hasFilters ? (
         <CatalogList onOpen={onOpen} header={header} />
       ) : (
@@ -163,6 +167,9 @@ export function CatalogSearch({
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  // The list has a side padding of 16; the filter rows draw their own, and
+  // scroll sideways from edge to edge
+  fullWidth: { marginHorizontal: -16 },
   sectionTitle: {
     color: colors.text,
     fontSize: 20,
