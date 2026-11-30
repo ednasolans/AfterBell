@@ -224,6 +224,62 @@ export type Database = {
         };
         Relationships: [];
       };
+      conversations: {
+        Row: {
+          context: string;
+          created_at: string;
+          customer_id: string;
+          enrolment_request_id: string | null;
+          id: string;
+          last_message_at: string | null;
+          marketplace_item_id: string | null;
+          owner_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          context: string;
+          created_at?: string;
+          customer_id: string;
+          enrolment_request_id?: string | null;
+          id?: string;
+          last_message_at?: string | null;
+          marketplace_item_id?: string | null;
+          owner_id: string;
+        };
+        Update: {
+          context?: string;
+          created_at?: string;
+          customer_id?: string;
+          enrolment_request_id?: string | null;
+          id?: string;
+          last_message_at?: string | null;
+          marketplace_item_id?: string | null;
+          owner_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "conversations_customer_id_fkey";
+            columns: ["customer_id"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "conversations_enrolment_request_id_fkey";
+            columns: ["enrolment_request_id"];
+            isOneToOne: true;
+            referencedRelation: "enrolment_requests";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "conversations_owner_id_fkey";
+            columns: ["owner_id"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       enrolment_requests: {
         Row: {
           activity_id: string;
@@ -432,6 +488,46 @@ export type Database = {
             columns: ["activity_id"];
             isOneToOne: false;
             referencedRelation: "activities";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      messages: {
+        Row: {
+          body: string;
+          conversation_id: string;
+          created_at: string;
+          id: string;
+          sender_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          conversation_id: string;
+          created_at?: string;
+          id?: string;
+          sender_id?: string;
+        };
+        Update: {
+          body?: string;
+          conversation_id?: string;
+          created_at?: string;
+          id?: string;
+          sender_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "messages_conversation_id_fkey";
+            columns: ["conversation_id"];
+            isOneToOne: false;
+            referencedRelation: "conversations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "messages_sender_id_fkey";
+            columns: ["sender_id"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
             referencedColumns: ["id"];
           },
         ];
@@ -657,12 +753,37 @@ export type Database = {
         Returns: number;
       };
       is_company: { Args: Record<PropertyKey, never>; Returns: boolean };
+      is_conversation_open: {
+        Args: { p_conversation_id: string };
+        Returns: boolean;
+      };
+      is_conversation_participant: {
+        Args: { p_conversation_id: string };
+        Returns: boolean;
+      };
       is_family_member: { Args: { group_id: string }; Returns: boolean };
       is_family_profile_member: {
         Args: { p_family_profile_id: string };
         Returns: boolean;
       };
       is_valid_schedule: { Args: { schedule: Json }; Returns: boolean };
+      my_conversations: {
+        Args: { p_context?: string; p_limit?: number; p_offset?: number };
+        Returns: {
+          context: string;
+          created_at: string;
+          enrolment_request_id: string;
+          id: string;
+          is_open: boolean;
+          is_owner: boolean;
+          last_message: string;
+          last_message_at: string;
+          last_message_sender_id: string;
+          marketplace_item_id: string;
+          other_name: string;
+          subject: string;
+        }[];
+      };
       my_enrolment_requests: {
         Args: { p_limit?: number; p_offset?: number };
         Returns: {
@@ -867,6 +988,10 @@ export type Database = {
       set_family_location: {
         Args: { p_city: string; p_latitude: number; p_longitude: number };
         Returns: undefined;
+      };
+      start_enrolment_conversation: {
+        Args: { p_request_id: string };
+        Returns: string;
       };
     };
     Enums: {
