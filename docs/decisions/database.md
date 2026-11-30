@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted. Every table in this document is implemented: `accounts`, `technical_sheets`, `addresses`, `activities`, `categories`, `languages`, `favourites`, `enrolment_requests`, `family_groups`, `family_group_members`, `family_profiles`, `provider_profiles`, `search_summary_cache` and `search_summary_requests`.
+Accepted. Every table in this document is implemented: `accounts`, `technical_sheets`, `addresses`, `activities`, `categories`, `languages`, `favourites`, `enrolment_requests`, `family_groups`, `family_group_members`, `family_profiles`, `provider_profiles`, `search_summary_cache`, `search_summary_requests`, `conversations` and `messages`.
 
 New tables (events, enrollments, favourites…) are added to this document, its diagrams and `database.dbml` in the same pull request as their migration.
 
@@ -166,6 +166,35 @@ erDiagram
     }
 ```
 
+### Chat (C13)
+
+```mermaid
+erDiagram
+    ENROLMENT_REQUESTS ||--o| CONVERSATIONS : "enrolment_request_id (one chat per request)"
+    ACCOUNTS ||--o{ CONVERSATIONS : "customer_id (requester or buyer)"
+    ACCOUNTS ||--o{ CONVERSATIONS : "owner_id (provider or seller)"
+    CONVERSATIONS ||--o{ MESSAGES : "conversation_id"
+    ACCOUNTS ||--o{ MESSAGES : "sender_id"
+
+    CONVERSATIONS {
+        uuid id PK
+        text context "enrolment | marketplace"
+        uuid enrolment_request_id FK "unique, only for enrolment"
+        uuid marketplace_item_id "only for marketplace, FK added with #182"
+        uuid customer_id FK
+        uuid owner_id FK
+        timestamptz created_at
+        timestamptz last_message_at "set by a trigger"
+    }
+    MESSAGES {
+        uuid id PK
+        uuid conversation_id FK
+        uuid sender_id FK "DEFAULT auth.uid()"
+        text body "1-2000, no spaces around"
+        timestamptz created_at
+    }
+```
+
 The whole schema, with every table, is also in [`database.dbml`](database.dbml): paste it in [dbdiagram.io](https://dbdiagram.io) to see and move the diagram, and export it as an image or PDF. Keep it in sync with these diagrams.
 
 The source of truth is always the migrations in `supabase/migrations/`. To see the real schema of your local database, open Studio (`http://127.0.0.1:54323`) → *Database → Schema Visualizer*. Update the diagrams above in the same pull request as any migration that changes a table.
@@ -240,6 +269,18 @@ The source of truth is always the migrations in `supabase/migrations/`. To see t
 | **Membership checks use a `SECURITY DEFINER` helper** (`is_family_member(group_id)`) | A subquery on `family_group_members` inside its own policy | A policy on `family_group_members` that reads `family_group_members` calls itself and fails with *infinite recursion*. The helper reads the table without RLS and returns only `true` or `false`. |
 | **The family location is a town and a point blurred to about 1-2 km, stored in `family_groups` and written only through `set_family_location`** (#139) | The exact position / a location per profile | Recommendations by distance need it, but a family's home must never be stored. See [`location.md`](../features/location.md). |
 | **Protect the first family profile from deletion** | Adding an `is_main` column or allowing every profile to be deleted | The first profile in a family group is considered the main profile, determined by `created_at ASC, id ASC`. The database does not store an `is_main` column. A `BEFORE DELETE` trigger prevents deleting this profile, ensuring that a family with at least one profile cannot become empty through profile deletion. |
+
+### Chat (C13)
+
+| Decision | Alternatives considered | Why |
+|---|---|---|
+| **One `conversations` table for enrolments and the marketplace**, with a `context` and one id per context (`conversations_one_context`) | One table per context | One chat screen and one list for both. The `CHECK` makes sure each conversation points to exactly one subject. |
+| **Only the two accounts read and write a conversation**: the one that made the request (or the buyer) and the provider (or the seller) | Every member of the family group | Team decision (#223): the chat belongs to whoever made the request. |
+| **Conversations are opened with `start_enrolment_conversation`**, which returns the existing one | Inserting from the app | The function checks that the caller is part of the request and that the request is pending or accepted, and never creates two conversations for the same request. |
+| **Messages are inserted directly**, with only `conversation_id` and `body` granted | A `send_message` function | Supabase Realtime sends the inserted rows to the other side and applies the same policies. The sender (`auth.uid()`) and the time are always set by the database. |
+| **An enrolment chat is read-only after the request is rejected or cancelled** | Writing forever / deleting the chat | Team decision (#223): it can only be opened while the request is pending or accepted. The old messages stay readable. |
+| **Messages cannot be edited or deleted** | Editing and deleting | Simpler, and both sides always see the same conversation. |
+| **`marketplace_item_id` has no foreign key yet** | Waiting for `marketplace_items` | The table is created in #182. The foreign key and `start_marketplace_conversation` are added when it exists. |
 
 ### AI profiles
 
