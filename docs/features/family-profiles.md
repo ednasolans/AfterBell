@@ -235,7 +235,7 @@ The tests for the API, hooks and components are separate from the SQL tests. Jes
 
 | File | Content |
 |---|---|
-| `customer-home.tsx` | Provides the **My family profiles** navigation button while retaining the existing customer home functionality and logout. |
+| `(tabs)/customer-home.tsx` | Customer home. *Family profiles* and *Log out* are reached from the **Profile** tab (see [tab-bar.md](tab-bar.md)). |
 | `family-profiles.tsx` | Customer screen that renders the profile list and handles navigation to create/edit. |
 | `family-profile-form.tsx` | Customer screen that chooses between creation and editing based on the profile ID, loads existing values and handles saving. |
 | `_layout.tsx` | Existing customer navigation layout; includes or automatically discovers the new routes, depending on its configuration. |
