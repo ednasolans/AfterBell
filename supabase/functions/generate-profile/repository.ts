@@ -20,6 +20,9 @@ import type {
 const SHEET_FIELDS =
   "name, provider_type, activity_types, facilities, description, addresses!technical_sheets_address_fkey(city)";
 
+// Activity types with start and end dates that the profile can mention.
+export const DATED_ACTIVITY_TYPES = ["temporary", "event"];
+
 interface SheetRow {
   name: string;
   provider_type: string;
@@ -66,15 +69,15 @@ export class SupabaseProfileRepository implements ProfileRepository {
     };
   }
 
-  // The profile is public, so drafts stay out, and finished activities would
-  // make it out of date. The first ones to start go first.
+  // The profile is public, so drafts stay out, and finished activities would make it out of date. The first ones to start go first.
+  // Activities with fixed dates: temporary activities and events (#193).
   private async getTemporaryActivities(userId: string): Promise<TemporaryActivityForPrompt[]> {
     const today = new Date().toISOString().slice(0, 10);
     const { data, error } = await this.client
       .from("activities")
       .select("title, start_date, end_date")
       .eq("provider_id", userId)
-      .eq("type", "temporary")
+      .in("type", DATED_ACTIVITY_TYPES)
       .eq("status", "published")
       .gte("end_date", today)
       .order("start_date", { ascending: true })
