@@ -38,9 +38,9 @@ Favourites are part of the `catalog` feature: the list reuses the catalog card, 
 | `features/catalog/components/FavouriteButton.tsx` | The heart, disabled while its request is on its way |
 | `features/catalog/components/CatalogActivityCard.tsx` | Receives only the fields it shows, the heart, and `unavailable` |
 | `features/catalog/components/FavouritesList.tsx` | The saved activities, the "Not available" mark and the empty state |
-| `app/(customer)/favourites.tsx` | Route **Favourites**, opened from the bottom bar |
+| `app/(customer)/favourites.tsx` | Route **Favourites**, opened from the **Profile** tab |
 
-The bottom bar item **Saved** (a placeholder) is now **Favourites**, with the same heart as the cards.
+The old bottom bar item **Saved** (a placeholder) is now **Favourites**, with the same heart as the cards. Since the tab bar (#215) it is opened from the **Profile** tab.
 
 The catalog gets the active profile from `FavouritesProfileProvider` (`features/catalog/favouritesProfile.tsx`), which the `(customer)` layout fills with the profile of `ActiveProfileProvider`, so `catalog` does not import from `family-profiles`. The query keys of the list, the detail, the searches and the favourites include the profile, so each profile has its own cache and a heart changed for one child does not change the others.
 

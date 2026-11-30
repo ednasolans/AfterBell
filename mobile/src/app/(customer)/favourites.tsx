@@ -8,7 +8,7 @@ export default function FavouritesScreen() {
       onOpen={(id) =>
         router.push({ pathname: "/activities/[id]", params: { id } })
       }
-      onExplore={() => router.back()}
+      onExplore={() => router.navigate("/customer-home")}
     />
   );
 }

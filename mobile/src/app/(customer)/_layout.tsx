@@ -39,9 +39,9 @@ export default function GroupLayout() {
             }}
           >
             <Stack.Screen
-              name="customer-home"
-              // The home draws its own header, with the active profile
-              options={{ title: "Activities", headerShown: false }}
+              name="(tabs)"
+              // The tabs draw their own headers
+              options={{ headerShown: false }}
             />
             <Stack.Screen
               name="activities/[id]"
