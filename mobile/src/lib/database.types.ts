@@ -436,6 +436,67 @@ export type Database = {
           },
         ];
       };
+      marketplace_items: {
+        Row: {
+          category: string;
+          clothing_size: string | null;
+          created_at: string;
+          description: string | null;
+          id: string;
+          photos: string[];
+          price: number;
+          seller_id: string;
+          shoe_size: number | null;
+          status: string;
+          title: string;
+          type: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category: string;
+          clothing_size?: string | null;
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          photos: string[];
+          price: number;
+          seller_id?: string;
+          shoe_size?: number | null;
+          status?: string;
+          title: string;
+          type: string;
+        };
+        Update: {
+          category?: string;
+          clothing_size?: string | null;
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          photos?: string[];
+          price?: number;
+          seller_id?: string;
+          shoe_size?: number | null;
+          status?: string;
+          title?: string;
+          type?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "marketplace_items_category_fkey";
+            columns: ["category"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["name"];
+          },
+          {
+            foreignKeyName: "marketplace_items_seller_id_fkey";
+            columns: ["seller_id"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       provider_profiles: {
         Row: {
           approved_at: string | null;
@@ -660,6 +721,10 @@ export type Database = {
       is_family_member: { Args: { group_id: string }; Returns: boolean };
       is_family_profile_member: {
         Args: { p_family_profile_id: string };
+        Returns: boolean;
+      };
+      is_valid_marketplace_photos: {
+        Args: { p_photos: string[]; p_seller_id: string };
         Returns: boolean;
       };
       is_valid_schedule: { Args: { schedule: Json }; Returns: boolean };
