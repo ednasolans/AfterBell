@@ -1,4 +1,5 @@
--- #223: conversations and messages of the chat, and who can read them.
+-- #223: conversations and messages of the chat, and who can read them,
+-- about enrolment requests and marketplace items.
 -- Run on the local database; everything is rolled back:
 --   docker exec -i supabase_db_AfterBell psql -U postgres -d postgres < supabase/tests/chat.sql
 -- Every line of the result must start with "ok".
@@ -251,5 +252,98 @@ SELECT pg_temp.check('the old messages can still be read',
 SELECT pg_temp.check('the list marks the conversation as closed',
     (SELECT is_open::text FROM public.my_conversations()),
     'false');
+
+-- ----------------------------------------------------------------- marketplace
+-- Family B sells two items: football boots and a bike that is already sold
+RESET ROLE;
+INSERT INTO public.marketplace_items (id, seller_id, title, price, category, type, shoe_size, photos, status) VALUES
+    ('ea000000-0000-0000-0000-0000000000b1', 'ca000000-0000-0000-0000-0000000000f2', 'Football boots',
+     15, 'football', 'footwear', 32, ARRAY['ca000000-0000-0000-0000-0000000000f2/boots.jpg'], 'published');
+INSERT INTO public.marketplace_items (id, seller_id, title, price, category, type, photos, status) VALUES
+    ('ea000000-0000-0000-0000-0000000000b2', 'ca000000-0000-0000-0000-0000000000f2', 'Bike',
+     40, 'football', 'equipment', ARRAY['ca000000-0000-0000-0000-0000000000f2/bike.jpg'], 'sold');
+
+SELECT pg_temp.expect('a conversation must be about an item that exists',
+    $q$INSERT INTO public.conversations (context, marketplace_item_id, customer_id, owner_id)
+       VALUES ('marketplace', gen_random_uuid(), 'ca000000-0000-0000-0000-0000000000f1',
+        'ca000000-0000-0000-0000-0000000000f2')$q$,
+    'insert or update on table "conversations" violates foreign key constraint "conversations_marketplace_item_id_fkey"');
+
+DO $$ BEGIN PERFORM pg_temp.login('ca000000-0000-0000-0000-0000000000f1'); END $$;
+SET LOCAL ROLE authenticated;
+
+SELECT pg_temp.expect('a buyer opens a chat about an item',
+    $q$INSERT INTO ids VALUES ('item_chat', public.start_marketplace_conversation(
+        'ea000000-0000-0000-0000-0000000000b1'))$q$);
+SELECT pg_temp.check('opening it again returns the same conversation',
+    (public.start_marketplace_conversation('ea000000-0000-0000-0000-0000000000b1')
+     = (SELECT id FROM ids WHERE name = 'item_chat'))::text,
+    'true');
+SELECT pg_temp.expect('a sold item cannot start a chat',
+    $q$SELECT public.start_marketplace_conversation('ea000000-0000-0000-0000-0000000000b2')$q$,
+    'This item has already been sold');
+SELECT pg_temp.expect('an unknown item cannot start a chat',
+    $q$SELECT public.start_marketplace_conversation(gen_random_uuid())$q$,
+    'Item not found');
+SELECT pg_temp.expect('the buyer writes to the seller',
+    $q$INSERT INTO public.messages (conversation_id, body)
+       VALUES ((SELECT id FROM ids WHERE name = 'item_chat'), 'Are they still available?')$q$);
+
+DO $$ BEGIN PERFORM pg_temp.login('ca000000-0000-0000-0000-0000000000f2'); END $$;
+SELECT pg_temp.expect('the seller cannot start a chat about their own item',
+    $q$SELECT public.start_marketplace_conversation('ea000000-0000-0000-0000-0000000000b1')$q$,
+    'You cannot start a chat about your own item');
+SELECT pg_temp.check('the seller reads the message of the buyer',
+    (SELECT string_agg(body, ', ') FROM public.messages
+     WHERE conversation_id = (SELECT id FROM ids WHERE name = 'item_chat')),
+    'Are they still available?');
+SELECT pg_temp.check('the seller list shows the item, without a name',
+    (SELECT subject || ' | ' || coalesce(other_name, '-') || ' | ' || is_owner || ' | ' || is_open
+     FROM public.my_conversations('marketplace')),
+    'Football boots | - | true | true');
+
+DO $$ BEGIN PERFORM pg_temp.login('ca000000-0000-0000-0000-00000000000a'); END $$;
+SELECT pg_temp.expect('a provider cannot contact a seller',
+    $q$SELECT public.start_marketplace_conversation('ea000000-0000-0000-0000-0000000000b1')$q$,
+    'Only customer accounts can contact sellers');
+
+DO $$ BEGIN PERFORM pg_temp.login('ca000000-0000-0000-0000-0000000000f3'); END $$;
+SELECT pg_temp.check('another buyer cannot read the chat of the first one',
+    (SELECT count(*)::text FROM public.messages
+     WHERE conversation_id = (SELECT id FROM ids WHERE name = 'item_chat')),
+    '0');
+SELECT pg_temp.check('another buyer opens their own chat about the same item',
+    (public.start_marketplace_conversation('ea000000-0000-0000-0000-0000000000b1')
+     <> (SELECT id FROM ids WHERE name = 'item_chat'))::text,
+    'true');
+
+-- The item is sold: the chat that already existed goes on
+RESET ROLE;
+UPDATE public.marketplace_items SET status = 'sold' WHERE id = 'ea000000-0000-0000-0000-0000000000b1';
+DO $$ BEGIN PERFORM pg_temp.login('ca000000-0000-0000-0000-0000000000f1'); END $$;
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.check('the buyer opens the existing chat after the sale',
+    (public.start_marketplace_conversation('ea000000-0000-0000-0000-0000000000b1')
+     = (SELECT id FROM ids WHERE name = 'item_chat'))::text,
+    'true');
+SELECT pg_temp.expect('the buyer can still write after the sale',
+    $q$INSERT INTO public.messages (conversation_id, body)
+       VALUES ((SELECT id FROM ids WHERE name = 'item_chat'), 'See you tomorrow')$q$);
+SELECT pg_temp.check('the buyer list shows the title of the sold item',
+    (SELECT subject FROM public.my_conversations('marketplace')),
+    'Football boots');
+
+-- The seller deletes the item: its chats and messages go with it
+DO $$ BEGIN PERFORM pg_temp.login('ca000000-0000-0000-0000-0000000000f2'); END $$;
+SELECT pg_temp.expect('the seller deletes the item',
+    $q$DELETE FROM public.marketplace_items WHERE id = 'ea000000-0000-0000-0000-0000000000b1'$q$);
+RESET ROLE;
+SELECT pg_temp.check('the chats of a deleted item are deleted',
+    (SELECT count(*)::text FROM public.conversations
+     WHERE marketplace_item_id = 'ea000000-0000-0000-0000-0000000000b1')
+    || ' ' ||
+    (SELECT count(*)::text FROM public.messages
+     WHERE conversation_id = (SELECT id FROM ids WHERE name = 'item_chat')),
+    '0 0');
 
 ROLLBACK;
