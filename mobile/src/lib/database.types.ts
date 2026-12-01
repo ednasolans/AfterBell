@@ -272,6 +272,13 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
+            foreignKeyName: "conversations_marketplace_item_id_fkey";
+            columns: ["marketplace_item_id"];
+            isOneToOne: false;
+            referencedRelation: "marketplace_items";
+            referencedColumns: ["id"];
+          },
+          {
             foreignKeyName: "conversations_owner_id_fkey";
             columns: ["owner_id"];
             isOneToOne: false;
@@ -1056,6 +1063,10 @@ export type Database = {
       };
       start_enrolment_conversation: {
         Args: { p_request_id: string };
+        Returns: string;
+      };
+      start_marketplace_conversation: {
+        Args: { p_item_id: string };
         Returns: string;
       };
     };
