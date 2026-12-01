@@ -27,6 +27,8 @@ Families who were accepted in an activity rate it from 1 to 5, can write a text 
 
 The photos are in the **public bucket `review-photos`** (team decision), always in the folder of their review: `<review_id>/<file name>`. Images only (JPEG, PNG or WebP) of up to 5 MB. Logged-in users can read every file of the bucket (they are public anyway, and the Storage API needs it to remove a file); only the author of the review can upload or delete files in its folder.
 
+Reviews do not use the marketplace bucket (`marketplace-photos`, #182): the folders and the permissions are different (per review here, per seller there). The photo picker and the upload code of the marketplace (#183) can be reused by passing the bucket and the path.
+
 1. Create or save the review, to have its id.
 2. Upload the file: `supabase.storage.from("review-photos").upload(`${reviewId}/${fileName}`, file)`. Only the author of the review can upload to its folder.
 3. Save the row: `supabase.from("activity_review_photos").insert({ review_id, storage_path, position })`, with `position` 1, 2 or 3.
