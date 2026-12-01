@@ -43,7 +43,8 @@
         {
           "locationWhenInUsePermission": "AfterBell uses your location to find your town and show activities near you."
         }
-      ]
+      ],
+      "expo-localization"
     ],
     "experiments": {
       "typedRoutes": true,
