@@ -63,7 +63,8 @@
   "jest": {
     "preset": "jest-expo",
     "setupFiles": [
-      "<rootDir>/jest.setup.ts"
+      "<rootDir>/jest.setup.ts",
+      "<rootDir>/src/lib/i18n/i18n.ts"
     ],
     "moduleNameMapper": {
       "^expo-modules-core$": "<rootDir>/node_modules/expo-modules-core"
