@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted. Every table in this document is implemented: `accounts`, `technical_sheets`, `addresses`, `activities`, `categories`, `languages`, `favourites`, `enrolment_requests`, `family_groups`, `family_group_members`, `family_profiles`, `provider_profiles`, `search_summary_cache`, `search_summary_requests`, `conversations` and `messages`.
+Accepted. Every table in this document is implemented: `accounts`, `technical_sheets`, `addresses`, `activities`, `categories`, `languages`, `favourites`, `enrolment_requests`, `family_groups`, `family_group_members`, `family_profiles`, `provider_profiles`, `search_summary_cache`, `search_summary_requests`, `conversations`, `messages` and `marketplace_items`.
 
 New tables (events, enrollments, favourites…) are added to this document, its diagrams and `database.dbml` in the same pull request as their migration.
 
@@ -36,6 +36,8 @@ erDiagram
     FAMILY_PROFILES ||--o{ FAVOURITES : "family_profile_id"
     ACTIVITIES ||--o{ ENROLMENT_REQUESTS : "activity_id"
     ACCOUNTS ||--o{ ENROLMENT_REQUESTS : "customer_id"
+    ACCOUNTS ||--o{ MARKETPLACE_ITEMS : "seller_id"
+    CATEGORIES ||--o{ MARKETPLACE_ITEMS : "category (name)"
 
     ACCOUNTS {
         uuid id PK "same id as auth.users"
@@ -120,6 +122,20 @@ erDiagram
         text status "pending | accepted | rejected | cancelled"
         timestamptz created_at
         timestamptz updated_at "set by a trigger"
+    }
+    MARKETPLACE_ITEMS {
+        uuid id PK
+        uuid seller_id FK "DEFAULT auth.uid(), customer accounts only"
+        text title "max 80"
+        text description "optional, max 1000"
+        numeric price ">= 0, 0 is a gift"
+        text category "FK categories (name)"
+        text type "clothing | footwear | instrument | books | accessories | equipment"
+        text clothing_size "required for clothing only"
+        smallint shoe_size "EU 16-48, required for footwear only"
+        text_array photos "1 to 5 paths in the bucket marketplace-photos"
+        text status "published | sold"
+        timestamptz created_at
     }
 ```
 
@@ -255,6 +271,22 @@ The source of truth is always the migrations in `supabase/migrations/`. To see t
 | **Favourites are read through `my_favourites(p_family_profile_id)`** | Customers cannot read unpublished activities, so a plain query would hide them. The function keeps them in the list marked as not available. See [`favourites.md`](../features/favourites.md). |
 | **Favourites belong to a family profile** (`favourites.family_profile_id`), not to the account (changed in #104) | Each child has their own list: with favourites of the account (#116), saving for one child saved for every child. The members of the family share them, like the profiles. The favourites saved until then were deleted: they did not say for whom they were saved. |
 | **`search_summary_cache` and `search_summary_requests` have no client access** | Only the backend uses them, and they store no search text linked to a person. |
+
+### Marketplace (C5)
+
+| Decision | Alternatives considered | Why |
+|---|---|---|
+| **Only customer accounts sell** (`NOT is_company()` in the insert policy and in the Storage policy) | Any account | #181: families sell second-hand material. Providers publish activities, not items. Any logged-in user reads published items. |
+| **`category` is a foreign key to `categories`**, like activities | A separate list of sports | The search chips use the same sports as activities (#184). A new category added to the catalogue works in both places. |
+| **`published` and `sold`, no `draft`** | `draft \| published \| sold` | The AI only pre-fills the form in the app (#181); the user reviews it before saving, so there is nothing to keep half done in the database. The seller can switch between the two states. |
+| **Sold items are readable only by their seller** | Readable by everyone, filtered by the app | A sold item must disappear from the search (#186) without relying on the app to filter it. |
+| **The seller can delete its items** | No delete (mark as sold only) | Team decision. The conversations that point to the item must choose `CASCADE` or `NO ACTION` when #223 adds its foreign key. |
+| **Sizes depend on the type, enforced by one constraint** (`marketplace_item_size_matches_type`) | Two free optional columns | A shirt without a size or a book with a shoe size would break the filters. Clothing sizes are a `TEXT` list (children by age, adults by letter) and shoe sizes an EU number from 16 to 48. |
+| **Price is `NUMERIC(8, 2)` and can be 0** | A price greater than 0 | Giving material away is a real use. `0` is a valid price here, not a missing value. |
+| **Photos are paths in a `text[]` column**, checked by `is_valid_marketplace_photos()` (1 to 5, inside the seller's folder) | A `marketplace_item_photos` table | The list is always read and written with the item. The function stops an item from pointing to another seller's photos; a `CHECK` cannot loop over an array, so it is a function. |
+| **Public bucket `marketplace-photos`, folder per seller** (`<seller_id>/<name>`) | A private bucket with signed URLs | Photos are shown in every list; signed URLs would add code to every screen. Nobody can list the bucket and the file names are random, so a photo is only reachable by its URL. Only the owner uploads and deletes in its folder; there is no update policy, so a photo is replaced by uploading a new file. |
+| **Deleting an item does not delete its files** | A trigger on `storage.objects` | Supabase blocks direct deletes in its tables ("Use the Storage API instead"). The app removes the photos with the Storage API. |
+| **No `updated_at`** | Adding it | No feature needs it yet. |
 
 ### Families
 
