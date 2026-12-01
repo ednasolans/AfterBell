@@ -10,6 +10,7 @@ import {
   fetchMessages,
   sendMessage,
   startEnrolmentConversation,
+  startMarketplaceConversation,
   subscribeToMessages,
 } from "../api/chatApi";
 import { type ChatMessage } from "../types";
@@ -18,12 +19,14 @@ import { useConversations } from "./useConversations";
 import { useMessages } from "./useMessages";
 import { useSendMessage } from "./useSendMessage";
 import { useStartEnrolmentConversation } from "./useStartEnrolmentConversation";
+import { useStartMarketplaceConversation } from "./useStartMarketplaceConversation";
 
 jest.mock("../api/chatApi", () => ({
   fetchConversations: jest.fn(),
   fetchMessages: jest.fn(),
   sendMessage: jest.fn(),
   startEnrolmentConversation: jest.fn(),
+  startMarketplaceConversation: jest.fn(),
   subscribeToMessages: jest.fn(),
 }));
 
@@ -195,6 +198,29 @@ describe("useStartEnrolmentConversation", () => {
     expect(conversationId).toBe("c1");
     expect(startEnrolmentConversation).toHaveBeenCalledWith(
       "r1",
+      expect.anything(),
+    );
+    expect(invalidate).toHaveBeenCalledWith({
+      queryKey: chatKeys.conversations(),
+    });
+  });
+});
+
+describe("useStartMarketplaceConversation", () => {
+  it("returns the conversation and refreshes the list", async () => {
+    jest.mocked(startMarketplaceConversation).mockResolvedValue("c2");
+    const { result, invalidate } = await renderWithClient(() =>
+      useStartMarketplaceConversation(),
+    );
+
+    let conversationId: string | undefined;
+    await act(async () => {
+      conversationId = await result.current.mutateAsync("i1");
+    });
+
+    expect(conversationId).toBe("c2");
+    expect(startMarketplaceConversation).toHaveBeenCalledWith(
+      "i1",
       expect.anything(),
     );
     expect(invalidate).toHaveBeenCalledWith({

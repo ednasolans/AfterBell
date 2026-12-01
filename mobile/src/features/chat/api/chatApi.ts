@@ -88,6 +88,21 @@ export async function startEnrolmentConversation(
   return data;
 }
 
+// Opens the conversation of the logged-in buyer about a marketplace item, or
+// returns the one they already have. Fails for a sold item without a chat, or
+// for the seller's own item.
+export async function startMarketplaceConversation(
+  itemId: string,
+): Promise<string> {
+  const { data, error } = await supabase.rpc("start_marketplace_conversation", {
+    p_item_id: itemId,
+  });
+  if (error) {
+    throw new Error(error.message);
+  }
+  return data;
+}
+
 // Each subscription gets its own channel, so two screens listening to the same
 // conversation do not share it
 let channelCount = 0;

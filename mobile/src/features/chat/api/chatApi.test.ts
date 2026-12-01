@@ -8,6 +8,7 @@ import {
   MESSAGES_LIMIT,
   sendMessage,
   startEnrolmentConversation,
+  startMarketplaceConversation,
   subscribeToMessages,
 } from "./chatApi";
 import { type ConversationRow, type MessageRow } from "./toChat";
@@ -230,6 +231,29 @@ describe("startEnrolmentConversation", () => {
 
     await expect(startEnrolmentConversation("r1")).rejects.toThrow(
       "Only pending or accepted requests can start a chat",
+    );
+  });
+});
+
+describe("startMarketplaceConversation", () => {
+  it("returns the id of the conversation", async () => {
+    mockRpc({ data: "c2", error: null });
+
+    await expect(startMarketplaceConversation("i1")).resolves.toBe("c2");
+    expect(supabase.rpc).toHaveBeenCalledWith(
+      "start_marketplace_conversation",
+      { p_item_id: "i1" },
+    );
+  });
+
+  it("throws the error of the database", async () => {
+    mockRpc({
+      data: null,
+      error: { message: "This item has already been sold" },
+    });
+
+    await expect(startMarketplaceConversation("i1")).rejects.toThrow(
+      "This item has already been sold",
     );
   });
 });
