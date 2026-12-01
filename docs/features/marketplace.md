@@ -59,5 +59,5 @@ Nothing in the app uses it yet. The migration only adds the types to `mobile/src
 - Value lists and labels in the app, the form and the photo upload (#183).
 - Text search and filters by sport, type and size (#184). Add the indexes that those queries need then.
 - Seller side of the screens: my items, mark as sold and delete with its photos (#186).
-- Chat (#223): `conversations.marketplace_item_id` has no foreign key yet. It goes in a later migration, and it must choose `ON DELETE CASCADE` or `NO ACTION`, because sellers can delete items. `my_conversations` must read the title of the item itself (it is `SECURITY DEFINER`), because a buyer cannot read a sold item through the table.
+- Chat (#223): done. `conversations.marketplace_item_id` references the item with `ON DELETE CASCADE` (deleting an item deletes its chats), buyers open a chat with `start_marketplace_conversation`, and `my_conversations` shows the title of the item, also after the sale. See [`chat.md`](chat.md).
 - If the app fails between deleting an item and deleting its photos, the files stay in the bucket. The files are not checked against the row either (a path can point to a file that does not exist).

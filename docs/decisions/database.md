@@ -191,12 +191,13 @@ erDiagram
     ACCOUNTS ||--o{ CONVERSATIONS : "owner_id (provider or seller)"
     CONVERSATIONS ||--o{ MESSAGES : "conversation_id"
     ACCOUNTS ||--o{ MESSAGES : "sender_id"
+    MARKETPLACE_ITEMS ||--o{ CONVERSATIONS : "marketplace_item_id (one chat per buyer)"
 
     CONVERSATIONS {
         uuid id PK
         text context "enrolment | marketplace"
         uuid enrolment_request_id FK "unique, only for enrolment"
-        uuid marketplace_item_id "only for marketplace, FK added with #182"
+        uuid marketplace_item_id FK "unique per buyer, only for marketplace"
         uuid customer_id FK
         uuid owner_id FK
         timestamptz created_at
@@ -280,7 +281,7 @@ The source of truth is always the migrations in `supabase/migrations/`. To see t
 | **`category` is a foreign key to `categories`**, like activities | A separate list of sports | The search chips use the same sports as activities (#184). A new category added to the catalogue works in both places. |
 | **`published` and `sold`, no `draft`** | `draft \| published \| sold` | The AI only pre-fills the form in the app (#181); the user reviews it before saving, so there is nothing to keep half done in the database. The seller can switch between the two states. |
 | **Sold items are readable only by their seller** | Readable by everyone, filtered by the app | A sold item must disappear from the search (#186) without relying on the app to filter it. |
-| **The seller can delete its items** | No delete (mark as sold only) | Team decision. The conversations that point to the item must choose `CASCADE` or `NO ACTION` when #223 adds its foreign key. |
+| **The seller can delete its items** | No delete (mark as sold only) | Team decision. The conversations about a deleted item are deleted with it (`ON DELETE CASCADE`, #223). |
 | **Sizes depend on the type, enforced by one constraint** (`marketplace_item_size_matches_type`) | Two free optional columns | A shirt without a size or a book with a shoe size would break the filters. Clothing sizes are a `TEXT` list (children by age, adults by letter) and shoe sizes an EU number from 16 to 48. |
 | **Price is `NUMERIC(8, 2)` and can be 0** | A price greater than 0 | Giving material away is a real use. `0` is a valid price here, not a missing value. |
 | **Photos are paths in a `text[]` column**, checked by `is_valid_marketplace_photos()` (1 to 5, inside the seller's folder) | A `marketplace_item_photos` table | The list is always read and written with the item. The function stops an item from pointing to another seller's photos; a `CHECK` cannot loop over an array, so it is a function. |
@@ -312,7 +313,8 @@ The source of truth is always the migrations in `supabase/migrations/`. To see t
 | **Messages are inserted directly**, with only `conversation_id` and `body` granted | A `send_message` function | Supabase Realtime sends the inserted rows to the other side and applies the same policies. The sender (`auth.uid()`) and the time are always set by the database. |
 | **An enrolment chat is read-only after the request is rejected or cancelled** | Writing forever / deleting the chat | Team decision (#223): it can only be opened while the request is pending or accepted. The old messages stay readable. |
 | **Messages cannot be edited or deleted** | Editing and deleting | Simpler, and both sides always see the same conversation. |
-| **`marketplace_item_id` has no foreign key yet** | Waiting for `marketplace_items` | The table is created in #182. The foreign key and `start_marketplace_conversation` are added when it exists. |
+| **`marketplace_item_id` was created without a foreign key, added in a later migration** (`ON DELETE CASCADE`) | Waiting for `marketplace_items` (#182) | The chat was ready first. When the seller deletes an item, its chats go with it. |
+| **A sold item cannot start a new chat; existing ones go on** | Closing them after the sale | Team decision: the buyer and the seller may still need to arrange the handover. |
 
 ### AI profiles
 

@@ -297,7 +297,7 @@ Table conversations {
   id uuid [pk, default: `gen_random_uuid()`]
   context text [not null, note: 'enrolment | marketplace']
   enrolment_request_id uuid [unique, note: 'FK enrolment_requests, ON DELETE CASCADE. Only for enrolment']
-  marketplace_item_id uuid [note: 'Only for marketplace. FK marketplace_items added with #182']
+  marketplace_item_id uuid [note: 'FK marketplace_items, ON DELETE CASCADE. Only for marketplace']
   customer_id uuid [not null, note: 'the account that made the request, or the buyer']
   owner_id uuid [not null, note: 'the provider, or the seller']
   created_at timestamptz [not null, default: `now()`]
@@ -309,7 +309,7 @@ Table conversations {
     owner_id
   }
   Note: '''
-  RLS: only customer_id and owner_id read. Opened with start_enrolment_conversation; listed with my_conversations.
+  RLS: only customer_id and owner_id read. Opened with start_enrolment_conversation or start_marketplace_conversation; listed with my_conversations.
   '''
 }
 
@@ -356,6 +356,7 @@ Ref: marketplace_items.category > categories.name
 Ref: conversations.enrolment_request_id - enrolment_requests.id [delete: cascade]
 Ref: conversations.customer_id > accounts.id [delete: cascade]
 Ref: conversations.owner_id > accounts.id [delete: cascade]
+Ref: conversations.marketplace_item_id > marketplace_items.id [delete: cascade]
 Ref: messages.conversation_id > conversations.id [delete: cascade]
 Ref: messages.sender_id > accounts.id [delete: cascade]
 
