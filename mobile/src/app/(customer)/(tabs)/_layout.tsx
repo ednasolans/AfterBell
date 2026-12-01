@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 import { type BottomTabNavigationOptions, Tabs } from "expo-router/js-tabs";
 import { type ComponentProps } from "react";
@@ -39,6 +40,7 @@ function CustomerHeaderRight() {
 // Main navigation of the customer area. Detail screens are in the parent
 // stack, so they open over the tabs
 export default function CustomerTabsLayout() {
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
 
   return (
@@ -61,33 +63,33 @@ export default function CustomerTabsLayout() {
         name="customer-home"
         // The home draws its own header, with the active profile
         options={{
-          title: "Home",
+          title: t("home"),
           headerShown: false,
           tabBarIcon: tabIcon("home", "home-outline"),
         }}
       />
       <Tabs.Screen
         name="map"
-        options={{ title: "Map", tabBarIcon: tabIcon("map", "map-outline") }}
+        options={{ title: t("map"), tabBarIcon: tabIcon("map", "map-outline") }}
       />
       <Tabs.Screen
         name="chat"
         options={{
-          title: "Chat",
+          title: t("chat"),
           tabBarIcon: tabIcon("chatbubbles", "chatbubbles-outline"),
         }}
       />
       <Tabs.Screen
         name="marketplace"
         options={{
-          title: "Marketplace",
+          title: t("marketplace"),
           tabBarIcon: tabIcon("storefront", "storefront-outline"),
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
-          title: "Profile",
+          title: t("profile"),
           tabBarIcon: tabIcon("person", "person-outline"),
         }}
       />
