@@ -1,8 +1,9 @@
+import { tr } from "@/lib/i18n/i18n";
 import { categoryLabel } from "@/lib/activityCategories";
 import {
   formatAmount,
   formatPrice,
-  PRICE_PERIOD_LABELS,
+  PRICE_PERIOD_LABEL_KEYS,
   type PricePeriod,
 } from "@/lib/price";
 import { type SearchFilters } from "@/lib/searchFilters";
@@ -17,9 +18,13 @@ export type FilterChip = {
 
 function ageLabel(min: number | null, max: number | null): string {
   if (min !== null && max !== null) {
-    return min === max ? `Age ${min}` : `Ages ${min}–${max}`;
+    return min === max
+      ? tr("ageAge", { age: min })
+      : tr("agesMinMax", { min, max });
   }
-  return min === null ? `Up to ${max} years` : `From ${min} years`;
+  return min === null
+    ? tr("upToMaxYears", { max })
+    : tr("fromMinYears", { min });
 }
 
 function priceLabel(
@@ -31,12 +36,14 @@ function priceLabel(
     return `${formatAmount(min)}–${formatPrice(max, period)}`;
   }
   if (min !== null) {
-    return `From ${formatPrice(min, period)}`;
+    return tr("fromPrice", { price: formatPrice(min, period) });
   }
   if (max !== null) {
-    return `Up to ${formatPrice(max, period)}`;
+    return tr("upToPrice", { price: formatPrice(max, period) });
   }
-  return `Priced ${PRICE_PERIOD_LABELS[period].toLowerCase()}`;
+  return tr("pricedPeriod", {
+    period: tr(PRICE_PERIOD_LABEL_KEYS[period]).toLowerCase(),
+  });
 }
 
 // The active filters, in the order of the panel: one chip per category, then

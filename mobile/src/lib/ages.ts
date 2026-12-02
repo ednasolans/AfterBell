@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/i18n";
 export const AGE_RANGES = [
   "0-3",
   "4-6",
@@ -9,16 +10,6 @@ export const AGE_RANGES = [
 ] as const;
 
 export type AgeRange = (typeof AGE_RANGES)[number];
-
-export const AGE_RANGE_LABELS: Record<AgeRange, string> = {
-  "0-3": "0–3 years",
-  "4-6": "4–6 years",
-  "7-9": "7–9 years",
-  "10-12": "10–12 years",
-  "13-15": "13–15 years",
-  "16-17": "16–17 years",
-  adult: "Adults",
-};
 
 export const ADULT_MIN_AGE = 18;
 
@@ -34,6 +25,12 @@ export const AGE_RANGE_BOUNDS: Record<AgeRange, AgeBounds> = {
   "16-17": { ageMin: 16, ageMax: 17 },
   adult: { ageMin: ADULT_MIN_AGE, ageMax: null },
 };
+
+export function formatAgeRangeLabel(range: AgeRange): string {
+  if (range === "adult") return tr("adults");
+  const { ageMin, ageMax } = AGE_RANGE_BOUNDS[range];
+  return tr("ageRangeInYears", { min: ageMin, max: ageMax });
+}
 
 // Whole years on `today` of someone born on `dateOfBirth` (YYYY-MM-DD)
 export function ageOn(dateOfBirth: string, today: Date): number {

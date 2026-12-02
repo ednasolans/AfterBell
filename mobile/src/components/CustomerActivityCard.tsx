@@ -1,8 +1,9 @@
+import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { ACTIVITY_TYPE_LABELS } from "@/lib/activityTypes";
+import { ACTIVITY_TYPE_LABEL_KEYS } from "@/lib/activityTypes";
 import { type Activity, isFinished } from "@/lib/activity";
 import { colors } from "@/theme/colors";
 import { categoryLabel } from "@/lib/activityCategories";
@@ -55,6 +56,7 @@ export function CustomerActivityCard({
   accessory,
   onPress,
 }: Readonly<CustomerActivityCardProps>) {
+  const { t } = useTranslation();
   const image = activityImage(activity.category);
   const dates = formatDateRange(activity.startDate, activity.endDate);
   const ages = formatAgeSummary(activity.targetAgeRanges);
@@ -70,8 +72,8 @@ export function CustomerActivityCard({
         accessibilityRole="button"
         accessibilityLabel={
           unavailable
-            ? `${activity.title}, not available`
-            : `Open ${activity.title}`
+            ? t("titleNotAvailable", { title: activity.title })
+            : t("openTitle", { title: activity.title })
         }
         accessibilityState={{ disabled: unavailable }}
         style={({ pressed }) => [styles.card, pressed && styles.pressed]}
@@ -90,12 +92,12 @@ export function CustomerActivityCard({
           </View>
           {unavailable ? (
             <View style={styles.finishedBadge}>
-              <Text style={styles.finishedText}>Not available</Text>
+              <Text style={styles.finishedText}>{t("notAvailable")}</Text>
             </View>
           ) : null}
           {!unavailable && isFinished(activity) ? (
             <View style={styles.finishedBadge}>
-              <Text style={styles.finishedText}>Finished</Text>
+              <Text style={styles.finishedText}>{t("finished")}</Text>
             </View>
           ) : null}
         </View>
@@ -103,7 +105,7 @@ export function CustomerActivityCard({
           <Text style={styles.title}>{activity.title}</Text>
           {activity.type === "event" ? (
             <Text style={styles.typeLabel}>
-              {ACTIVITY_TYPE_LABELS[activity.type]}
+              {t(ACTIVITY_TYPE_LABEL_KEYS[activity.type])}
             </Text>
           ) : null}
           <View style={styles.providerRow}>
@@ -122,7 +124,7 @@ export function CustomerActivityCard({
                 color={colors.primaryDark}
               />
               <Text style={styles.suitableText}>
-                Suitable for {suitableFor.join(", ")}
+                {t("suitableFor")} {suitableFor.join(", ")}
               </Text>
             </View>
           ) : null}

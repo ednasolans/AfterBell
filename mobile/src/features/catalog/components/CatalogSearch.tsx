@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
   type ReactElement,
   type Ref,
@@ -54,6 +55,7 @@ export function CatalogSearch({
   listHeader,
   ref,
 }: Readonly<CatalogSearchProps>) {
+  const { t } = useTranslation();
   const [text, setText] = useState("");
   // The text sent with the keyboard's search key, searched without the pause
   const [submitted, setSubmitted] = useState<string | null>(null);
@@ -125,7 +127,7 @@ export function CatalogSearch({
       </View>
       {searched === "" ? listHeader : null}
       <Text style={styles.sectionTitle} accessibilityRole="header">
-        Discover activities
+        {t("discoverActivities")}
       </Text>
     </View>
   );

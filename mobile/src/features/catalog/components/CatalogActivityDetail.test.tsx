@@ -55,7 +55,7 @@ describe("CatalogActivityDetail", () => {
     expect(mockFetch).toHaveBeenCalledWith("a1");
     expect(getByText("Fun for everyone")).toBeTruthy();
     expect(getByText("7-9, 10-12")).toBeTruthy();
-    expect(getByText("monday 17:00–18:00")).toBeTruthy();
+    expect(getByText("Monday 17:00–18:00")).toBeTruthy();
     expect(getByText("15 € per month")).toBeTruthy();
     expect(getByText("Main Street 1, Lleida")).toBeTruthy();
     expect(getByText("Sports Club")).toBeTruthy();

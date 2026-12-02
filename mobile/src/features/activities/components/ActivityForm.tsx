@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 import { type ReactNode } from "react";
 import { ScrollView, StyleSheet, Switch, Text, View } from "react-native";
@@ -11,10 +12,10 @@ import { ScheduleEditor } from "@/components/ScheduleEditor";
 import { TextField } from "@/components/TextField";
 import { categoryOptions } from "@/lib/activityCategories";
 import { useCategories } from "@/lib/useCategories";
-import { AGE_RANGES, AGE_RANGE_LABELS, type AgeRange } from "@/lib/ages";
+import { AGE_RANGES, formatAgeRangeLabel, type AgeRange } from "@/lib/ages";
 import {
   PRICE_PERIODS,
-  PRICE_PERIOD_LABELS,
+  PRICE_PERIOD_LABEL_KEYS,
   parsePrice,
   type PricePeriod,
 } from "@/lib/price";
@@ -25,7 +26,7 @@ import { useActivityForm } from "../hooks/useActivityForm";
 import { toSaveErrorMessage } from "../saveErrors";
 
 import {
-  ACTIVITY_TYPE_LABELS,
+  ACTIVITY_TYPE_LABEL_KEYS,
   SELECTABLE_ACTIVITY_TYPES,
   type ActivityForm as ActivityFormValues,
   type ActivityType,
@@ -34,21 +35,6 @@ import {
 import { ActivityLanguages } from "./ActivityLanguages";
 import { AddressSelect } from "./AddressSelect";
 import { colors } from "@/theme/colors";
-
-const AGE_OPTIONS: SelectOption<AgeRange>[] = AGE_RANGES.map((age) => ({
-  value: age,
-  label: AGE_RANGE_LABELS[age],
-}));
-
-const PRICE_PERIOD_OPTIONS: SelectOption<PricePeriod>[] = PRICE_PERIODS.map(
-  (period) => ({ value: period, label: PRICE_PERIOD_LABELS[period] }),
-);
-
-const ACTIVITY_TYPE_OPTIONS: SelectOption<ActivityType>[] =
-  SELECTABLE_ACTIVITY_TYPES.map((type) => ({
-    value: type,
-    label: ACTIVITY_TYPE_LABELS[type],
-  }));
 
 type ActivityFormProps = {
   // Starting values: empty to create, the saved activity to edit
@@ -75,6 +61,19 @@ export function ActivityForm({
   onSaved,
   header,
 }: ActivityFormProps) {
+  const { t } = useTranslation();
+  const ageOptions: SelectOption<AgeRange>[] = AGE_RANGES.map((age) => ({
+    value: age,
+    label: formatAgeRangeLabel(age),
+  }));
+  const pricePeriodOptions: SelectOption<PricePeriod>[] = PRICE_PERIODS.map(
+    (period) => ({ value: period, label: t(PRICE_PERIOD_LABEL_KEYS[period]) }),
+  );
+  const activityTypeOptions: SelectOption<ActivityType>[] =
+    SELECTABLE_ACTIVITY_TYPES.map((type) => ({
+      value: type,
+      label: t(ACTIVITY_TYPE_LABEL_KEYS[type]),
+    }));
   const categories = useCategories();
   const { form, updateField, addLanguage, errors, submit, hasUnsavedChanges } =
     useActivityForm({ initialForm, isPublished, onSubmit });
@@ -92,19 +91,24 @@ export function ActivityForm({
       keyboardShouldPersistTaps="handled"
     >
       {typeof header === "function" ? header({ hasUnsavedChanges }) : header}
-      <Text style={styles.eyebrow}>ACTIVITY SETUP</Text>
+      <Text style={styles.eyebrow}>{t("activitySetup")}</Text>
       <Text style={styles.title} accessibilityRole="header">
-        {initialForm ? "Edit" : "Create"} an{" "}
-        {form.type === "event" ? "event" : "activity"}
+        {form.type === "event"
+          ? t(initialForm ? "activityFormEditEvent" : "activityFormCreateEvent")
+          : t(
+              initialForm
+                ? "activityFormEditActivity"
+                : "activityFormCreateActivity",
+            )}
       </Text>
       <Text style={styles.subtitle}>
-        Share the details families need to find and choose your activity.
+        {t("shareTheDetailsFamiliesNeedToFind")}
       </Text>
 
       <Select
-        label="Activity type"
-        placeholder="Choose a type"
-        options={ACTIVITY_TYPE_OPTIONS}
+        label={t("activityType")}
+        placeholder={t("chooseAType")}
+        options={activityTypeOptions}
         value={form.type}
         onChange={(value) => updateField("type", value)}
         error={errors.type}
@@ -119,18 +123,18 @@ export function ActivityForm({
           />
         </View>
         <Text style={styles.sectionTitle} accessibilityRole="header">
-          Details
+          {t("details")}
         </Text>
       </View>
 
       <TextField
-        label="Title"
+        label={t("title")}
         value={form.title}
         onChangeText={(text) => updateField("title", text)}
         error={errors.title}
       />
       <TextField
-        label="Description"
+        label={t("description")}
         value={form.description}
         onChangeText={(text) => updateField("description", text)}
         error={errors.description}
@@ -138,17 +142,17 @@ export function ActivityForm({
       />
 
       <Select
-        label="Category"
-        placeholder="Choose a category"
+        label={t("category")}
+        placeholder={t("chooseACategory")}
         options={categoryOptions(categories.data)}
         value={form.category}
         onChange={(value) => updateField("category", value)}
         error={errors.category}
       />
       <View style={styles.tutoring}>
-        <Text style={styles.tutoringLabel}>Private tutoring</Text>
+        <Text style={styles.tutoringLabel}>{t("privateTutoring")}</Text>
         <Switch
-          accessibilityLabel="Private tutoring"
+          accessibilityLabel={t("privateTutoring")}
           value={form.isTutor}
           onValueChange={(value) => updateField("isTutor", value)}
         />
@@ -162,9 +166,9 @@ export function ActivityForm({
         />
       ) : null}
       <MultiSelect
-        label="Age ranges"
-        placeholder="Choose age ranges"
-        options={AGE_OPTIONS}
+        label={t("ageRanges")}
+        placeholder={t("chooseAgeRanges")}
+        options={ageOptions}
         values={form.targetAgeRanges}
         onChange={(value) => updateField("targetAgeRanges", value)}
         error={errors.targetAgeRanges}
@@ -179,7 +183,7 @@ export function ActivityForm({
           />
         </View>
         <Text style={styles.sectionTitle} accessibilityRole="header">
-          Place
+          {t("place")}
         </Text>
       </View>
 
@@ -198,23 +202,26 @@ export function ActivityForm({
           />
         </View>
         <Text style={styles.sectionTitle} accessibilityRole="header">
-          Weekly schedule (
-          {form.type === "whole_year" ? "required" : "optional"})
+          {t(
+            form.type === "whole_year"
+              ? "weeklyScheduleRequired"
+              : "weeklyScheduleOptional",
+          )}
         </Text>
       </View>
 
       {form.type !== "whole_year" ? (
         <>
           <DateField
-            label="Start date"
-            placeholder="Choose a date"
+            label={t("startDate")}
+            placeholder={t("chooseADate")}
             value={form.startDate}
             onChange={(value) => updateField("startDate", value)}
             error={errors.startDate}
           />
           <DateField
-            label="End date"
-            placeholder="Choose a date"
+            label={t("endDate")}
+            placeholder={t("chooseADate")}
             value={form.endDate}
             onChange={(value) => updateField("endDate", value)}
             minimumDate={form.startDate}
@@ -239,34 +246,34 @@ export function ActivityForm({
           />
         </View>
         <Text style={styles.sectionTitle} accessibilityRole="header">
-          Price
+          {t("price")}
         </Text>
       </View>
 
       <NumberField
-        label="Price (€)"
+        label={t("priceInEuros")}
         value={form.price}
         onChange={(value) => updateField("price", value)}
         parse={parsePrice}
         error={errors.price}
       />
       <Select
-        label="Price period"
-        placeholder="Choose a period"
-        options={PRICE_PERIOD_OPTIONS}
+        label={t("pricePeriod")}
+        placeholder={t("chooseAPeriod")}
+        options={pricePeriodOptions}
         value={form.pricePeriod}
         onChange={(value) => updateField("pricePeriod", value)}
         error={errors.pricePeriod}
       />
       <View style={styles.switchRow}>
         <View style={styles.switchText}>
-          <Text style={styles.switchLabel}>No limit of participants</Text>
+          <Text style={styles.switchLabel}>{t("noLimitOfParticipants")}</Text>
           <Text style={styles.switchHint}>
-            Only if any number of people can join.
+            {t("onlyIfAnyNumberOfPeopleCan")}
           </Text>
         </View>
         <Switch
-          accessibilityLabel="No limit of participants"
+          accessibilityLabel={t("noLimitOfParticipants")}
           value={form.unlimitedParticipants}
           onValueChange={(value) => updateField("unlimitedParticipants", value)}
           trackColor={{ true: colors.primary, false: colors.border }}
@@ -274,7 +281,7 @@ export function ActivityForm({
       </View>
       {form.unlimitedParticipants ? null : (
         <NumberField
-          label="Maximum participants"
+          label={t("maximumParticipants")}
           value={form.maxParticipants}
           onChange={(value) => updateField("maxParticipants", value)}
           parse={parseInteger}

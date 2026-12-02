@@ -1,4 +1,7 @@
+import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+
+import { type TranslationKey } from "@/lib/i18n/i18n";
 
 import { TextField } from "@/components/TextField";
 import {
@@ -9,17 +12,17 @@ import {
 
 const ADDRESS_FIELDS: {
   field: keyof AddressForm;
-  label: string;
-  placeholder: string;
+  label: TranslationKey;
+  placeholder: { key: TranslationKey } | string;
 }[] = [
-  { field: "street", label: "Street", placeholder: "C/ Major" },
-  { field: "number", label: "Number", placeholder: "1" },
-  { field: "floor", label: "Floor", placeholder: "Optional" },
-  { field: "door", label: "Door", placeholder: "Optional" },
-  { field: "postalCode", label: "Postal code", placeholder: "25001" },
-  { field: "city", label: "City", placeholder: "Lleida" },
-  { field: "province", label: "Province", placeholder: "Lleida" },
-  { field: "country", label: "Country", placeholder: "Spain" },
+  { field: "street", label: "street", placeholder: { key: "cMajor" } },
+  { field: "number", label: "number", placeholder: "1" },
+  { field: "floor", label: "floor", placeholder: { key: "optional" } },
+  { field: "door", label: "door", placeholder: { key: "optional" } },
+  { field: "postalCode", label: "postalCode", placeholder: "25001" },
+  { field: "city", label: "city", placeholder: "Lleida" },
+  { field: "province", label: "province", placeholder: "Lleida" },
+  { field: "country", label: "country", placeholder: { key: "spain" } },
 ];
 
 type AddressesEditorProps = {
@@ -36,6 +39,7 @@ export function AddressesEditor({
   onChange,
   errors = [],
 }: AddressesEditorProps) {
+  const { t } = useTranslation();
   function updateAddress(index: number, changes: Partial<AddressForm>) {
     onChange(
       addresses.map((address, i) =>
@@ -51,8 +55,7 @@ export function AddressesEditor({
   return (
     <View style={styles.container}>
       <Text style={styles.hint}>
-        Add every place where you offer activities. The first one is your main
-        address.
+        {t("addEveryPlaceWhereYouOfferActivities")}
       </Text>
 
       {addresses.map((address, index) => {
@@ -64,13 +67,13 @@ export function AddressesEditor({
           <View key={`address-${number}`} style={styles.card}>
             <View style={styles.cardHeader}>
               <Text style={styles.cardTitle}>
-                {isMain ? "Main address" : `Address ${number}`}
+                {isMain ? t("mainAddress") : t("addressNumber", { number })}
               </Text>
               {isMain ? null : (
                 <Pressable
                   onPress={() => removeAddress(index)}
                   accessibilityRole="button"
-                  accessibilityLabel={`Remove address ${number}`}
+                  accessibilityLabel={t("removeAddressNumber", { number })}
                   hitSlop={8}
                 >
                   <Text style={styles.removeText}>✕</Text>
@@ -81,8 +84,12 @@ export function AddressesEditor({
             {ADDRESS_FIELDS.map(({ field, label, placeholder }) => (
               <TextField
                 key={field}
-                label={`${label} ${number}`}
-                placeholder={placeholder}
+                label={`${t(label)} ${number}`}
+                placeholder={
+                  typeof placeholder === "string"
+                    ? placeholder
+                    : t(placeholder.key)
+                }
                 value={address[field]}
                 onChangeText={(text) => updateAddress(index, { [field]: text })}
                 error={errors[index]?.[field]}
@@ -97,7 +104,7 @@ export function AddressesEditor({
         accessibilityRole="button"
         style={styles.addButton}
       >
-        <Text style={styles.addButtonText}>Add another address</Text>
+        <Text style={styles.addButtonText}>{t("addAnotherAddress")}</Text>
       </Pressable>
     </View>
   );

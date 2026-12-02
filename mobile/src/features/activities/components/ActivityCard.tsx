@@ -1,3 +1,5 @@
+import { formatTimeSlot } from "@/lib/schedule";
+import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 import { type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -7,11 +9,11 @@ import { formatAgeRanges, formatActivityPrice } from "@/lib/activityFormat";
 import { type Activity } from "@/lib/activity";
 import { colors } from "@/theme/colors";
 import { categoryLabel } from "@/lib/activityCategories";
-import { ACTIVITY_STATUS_LABELS } from "@/lib/activityStatus";
+import { ACTIVITY_STATUS_LABEL_KEYS } from "@/lib/activityStatus";
 import { activityImage } from "@/lib/activityVisuals";
 import { Image } from "expo-image";
 
-import { ACTIVITY_TYPE_LABELS } from "@/lib/activityTypes";
+import { ACTIVITY_TYPE_LABEL_KEYS } from "@/lib/activityTypes";
 import { formatDateRange } from "@/lib/dates";
 
 type ActivityCardProps = {
@@ -33,6 +35,7 @@ export function ActivityCard({
   isDeleting,
   footer,
 }: ActivityCardProps) {
+  const { t } = useTranslation();
   const dates =
     activity.type === "whole_year"
       ? null
@@ -63,7 +66,7 @@ export function ActivityCard({
               activity.status === "published" && styles.statusTextPublished,
             ]}
           >
-            {ACTIVITY_STATUS_LABELS[activity.status]}
+            {t(ACTIVITY_STATUS_LABEL_KEYS[activity.status])}
           </Text>
         </View>
       </View>
@@ -83,7 +86,7 @@ export function ActivityCard({
             color={colors.primaryDark}
           />
           <Text style={styles.detail}>
-            {ACTIVITY_TYPE_LABELS[activity.type]}
+            {t(ACTIVITY_TYPE_LABEL_KEYS[activity.type])}
           </Text>
         </View>
         {dates ? <Text style={styles.detail}>{dates}</Text> : null}
@@ -98,14 +101,14 @@ export function ActivityCard({
           </View>
         ) : null}
         <Text style={styles.detail}>
-          {`Ages: ${formatAgeRanges(activity.targetAgeRanges)}`}
+          {t("activityAgeRanges", {
+            ages: formatAgeRanges(activity.targetAgeRanges),
+          })}
         </Text>
         {activity.schedule.length > 0 ? (
           <Text style={styles.detail}>
             {" "}
-            {activity.schedule
-              .map((slot) => `${slot.day} ${slot.startTime}–${slot.endTime}`)
-              .join(", ")}
+            {activity.schedule.map((slot) => formatTimeSlot(slot)).join(", ")}
           </Text>
         ) : null}
         <Text style={styles.detail}>
@@ -118,7 +121,7 @@ export function ActivityCard({
         <Pressable
           onPress={onEdit}
           accessibilityRole="button"
-          accessibilityLabel={`Edit ${activity.title}`}
+          accessibilityLabel={t("editTitle", { title: activity.title })}
           style={[styles.button, styles.editButton]}
         >
           <Ionicons
@@ -126,13 +129,13 @@ export function ActivityCard({
             size={16}
             color={colors.primaryDark}
           />
-          <Text style={styles.editText}>Edit</Text>
+          <Text style={styles.editText}>{t("edit")}</Text>
         </Pressable>
         <Pressable
           onPress={onDelete}
           disabled={isDeleting}
           accessibilityRole="button"
-          accessibilityLabel={`Delete ${activity.title}`}
+          accessibilityLabel={t("deleteTitle", { title: activity.title })}
           accessibilityState={{ disabled: isDeleting, busy: isDeleting }}
           style={[
             styles.button,
@@ -141,7 +144,7 @@ export function ActivityCard({
           ]}
         >
           <Ionicons name="trash-outline" size={16} color={colors.danger} />
-          <Text style={styles.deleteText}>Delete</Text>
+          <Text style={styles.deleteText}>{t("delete")}</Text>
         </Pressable>
       </View>
     </View>
