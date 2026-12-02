@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/i18n";
 import { type TablesUpdate } from "@/lib/database.types";
 import { supabase } from "@/lib/supabase";
 
@@ -33,7 +34,7 @@ export function saveProfile(form: ProfileForm): Promise<void> {
   return updateMyProfile(
     { headline: form.headline.trim(), description: form.description.trim() },
     ["draft", "pending_approval", "approved"],
-    "You do not have a profile to change",
+    tr("youDoNotHaveAProfileTo"),
   );
 }
 
@@ -43,7 +44,7 @@ export function approveProfile(): Promise<void> {
   return updateMyProfile(
     { status: "approved" },
     ["draft", "pending_approval"],
-    "There is no new text to approve",
+    tr("thereIsNoNewTextToApprove"),
   );
 }
 
@@ -54,6 +55,6 @@ export async function discardProfileChanges(): Promise<void> {
     throw new Error(error.message);
   }
   if (!data) {
-    throw new Error("There are no changes to discard");
+    throw new Error(tr("thereAreNoChangesToDiscard"));
   }
 }

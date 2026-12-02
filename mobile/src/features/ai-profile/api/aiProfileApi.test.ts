@@ -1,13 +1,13 @@
+import {
+  DEFAULT_GENERATE_ERROR,
+  generateErrorMessage,
+} from "../generateProfileError";
 import { supabase } from "@/lib/supabase";
 import { createQueryBuilderMock } from "@/test-utils/supabaseQueryMock";
 
 import { fetchMyProfile } from "./fetchMyProfile";
 import { fetchProfileIsOutdated } from "./fetchProfileIsOutdated";
-import {
-  DEFAULT_GENERATE_ERROR,
-  generateErrorMessage,
-  generateProfile,
-} from "./generateProfile";
+import { generateProfile } from "./generateProfile";
 import { hasTechnicalSheet } from "./hasTechnicalSheet";
 import {
   approveProfile,

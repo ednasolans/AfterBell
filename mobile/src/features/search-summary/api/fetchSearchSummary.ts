@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/i18n";
 import { supabase } from "@/lib/supabase";
 
 import { type SearchSummaryFilters, type SearchSummaryResult } from "../types";
@@ -28,7 +29,7 @@ export async function fetchSearchSummary(
     signal,
   });
   if (error) {
-    throw new Error("The search summary could not be loaded.");
+    throw new Error(tr("theSearchSummaryCouldNotBeLoaded"));
   }
   return toSearchSummaryResult(data);
 }
