@@ -1,3 +1,4 @@
+import { useCategoryLabels } from "@/lib/useCategoryLabels";
 import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
@@ -6,7 +7,6 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { ACTIVITY_TYPE_LABEL_KEYS } from "@/lib/activityTypes";
 import { type Activity, isFinished } from "@/lib/activity";
 import { colors } from "@/theme/colors";
-import { categoryLabel } from "@/lib/activityCategories";
 import { type TimeSlot } from "@/lib/schedule";
 
 import {
@@ -57,6 +57,7 @@ export function CustomerActivityCard({
   onPress,
 }: Readonly<CustomerActivityCardProps>) {
   const { t } = useTranslation();
+  const { label: categoryLabel } = useCategoryLabels();
   const image = activityImage(activity.category);
   const dates = formatDateRange(activity.startDate, activity.endDate);
   const ages = formatAgeSummary(activity.targetAgeRanges);

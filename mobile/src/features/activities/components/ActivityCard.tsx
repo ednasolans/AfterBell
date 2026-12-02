@@ -1,3 +1,4 @@
+import { useCategoryLabels } from "@/lib/useCategoryLabels";
 import { formatTimeSlot } from "@/lib/schedule";
 import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
@@ -8,7 +9,6 @@ import { formatAgeRanges, formatActivityPrice } from "@/lib/activityFormat";
 
 import { type Activity } from "@/lib/activity";
 import { colors } from "@/theme/colors";
-import { categoryLabel } from "@/lib/activityCategories";
 import { ACTIVITY_STATUS_LABEL_KEYS } from "@/lib/activityStatus";
 import { activityImage } from "@/lib/activityVisuals";
 import { Image } from "expo-image";
@@ -36,6 +36,7 @@ export function ActivityCard({
   footer,
 }: ActivityCardProps) {
   const { t } = useTranslation();
+  const { label: categoryLabel } = useCategoryLabels();
   const dates =
     activity.type === "whole_year"
       ? null

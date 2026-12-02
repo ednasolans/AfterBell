@@ -1,10 +1,10 @@
+import { useCategoryLabels } from "@/lib/useCategoryLabels";
 import { formatTimeSlot } from "@/lib/schedule";
 import { useTranslation } from "react-i18next";
 import { type ReactNode } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { ErrorView } from "@/components/ErrorView";
-import { categoryLabel } from "@/lib/activityCategories";
 import { LoadingView } from "@/components/LoadingView";
 import { isFinished } from "@/lib/activity";
 import { colors } from "@/theme/colors";
@@ -89,6 +89,7 @@ export function CatalogActivityDetail({
 // Type, dates, ages, schedule, price, category, address and places
 function ActivityFacts({ detail }: Readonly<{ detail: Detail }>) {
   const { t } = useTranslation();
+  const { label: categoryLabel } = useCategoryLabels();
   const { activity, address, enrolledCount } = detail;
   const dates = formatDateRange(activity.startDate, activity.endDate);
   return (

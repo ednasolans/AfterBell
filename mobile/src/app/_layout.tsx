@@ -3,6 +3,8 @@ import { QueryClientProvider } from "@tanstack/react-query";
 
 import AuthGate from "@/features/auth/AuthGate";
 import { AuthProvider, useAccount } from "@/features/auth/useAccount";
+import { useCategories } from "@/lib/useCategories";
+import { CategoryCatalogue } from "@/lib/useCategoryLabels";
 import { queryClient } from "@/lib/queryClient";
 
 import { AppLanguage } from "@/lib/i18n/AppLanguage";
@@ -11,11 +13,14 @@ import { type ReactNode } from "react";
 
 function SessionLanguage({ children }: Readonly<{ children: ReactNode }>) {
   const { session } = useAccount();
+  const { data: categories } = useCategories(Boolean(session));
   return (
     <AppLanguage
       preference={session?.user.user_metadata?.[LANGUAGE_PREFERENCE_KEY]}
     >
-      {children}
+      <CategoryCatalogue.Provider value={session ? categories : undefined}>
+        {children}
+      </CategoryCatalogue.Provider>
     </AppLanguage>
   );
 }
