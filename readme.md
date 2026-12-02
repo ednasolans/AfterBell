@@ -19,7 +19,7 @@ University group project of the Master's in Informatics Engineering (MEINF, Univ
 | Favourites (save activities, list with unavailable ones marked) | Sprint 2 | [favourites.md](docs/features/favourites.md) |
 | Location of families and provider addresses, for recommendations by distance | Sprint 2 | [location.md](docs/features/location.md) |
 | Search and filters, events, tutors and recommendations | Sprint 2 | — |
-| Activities and events map (backend: visible area with the search filters) | Sprint 3 | [map.md](docs/features/map.md) |
+| Activities and events map (visible area with the search filters, map tab with OpenStreetMap) | Sprint 3 | [map.md](docs/features/map.md) |
 
 ## Tech stack
 
