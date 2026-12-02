@@ -32,11 +32,13 @@
     "react-native-safe-area-context": "~5.10.1",
     "react-native-screens": "~4.30.0",
     "react-native-web": "^0.21.4",
-    "react-native-worklets": "0.13.0"
+    "react-native-worklets": "0.13.0",
+    "supercluster": "^9.1.0"
   },
   "devDependencies": {
     "@react-native/jest-preset": "^0.88.0",
     "@testing-library/react-native": "^14.1.0",
+    "@types/geojson": "^7946.0.16",
     "@types/jest": "30.0.0",
     "@types/react": "~19.3.0",
     "eslint": "^9.0.0",
@@ -64,7 +66,8 @@
       "<rootDir>/jest.setup.ts"
     ],
     "moduleNameMapper": {
-      "^expo-modules-core$": "<rootDir>/node_modules/expo-modules-core"
+      "^expo-modules-core$": "<rootDir>/node_modules/expo-modules-core",
+      "^supercluster$": "<rootDir>/node_modules/supercluster/dist/supercluster.js"
     },
     "collectCoverageFrom": [
       "src/**/*.{ts,tsx}",
