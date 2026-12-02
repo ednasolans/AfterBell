@@ -10,7 +10,7 @@ import { NumberField } from "@/components/NumberField";
 import { Select, type SelectOption } from "@/components/Select";
 import { ScheduleEditor } from "@/components/ScheduleEditor";
 import { TextField } from "@/components/TextField";
-import { categoryOptions } from "@/lib/activityCategories";
+import { useCategoryLabels } from "@/lib/useCategoryLabels";
 import { useCategories } from "@/lib/useCategories";
 import { AGE_RANGES, formatAgeRangeLabel, type AgeRange } from "@/lib/ages";
 import {
@@ -74,6 +74,7 @@ export function ActivityForm({
       value: type,
       label: t(ACTIVITY_TYPE_LABEL_KEYS[type]),
     }));
+  const { options: categoryOptions } = useCategoryLabels();
   const categories = useCategories();
   const { form, updateField, addLanguage, errors, submit, hasUnsavedChanges } =
     useActivityForm({ initialForm, isPublished, onSubmit });

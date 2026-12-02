@@ -1,3 +1,4 @@
+import { useCategoryLabels } from "@/lib/useCategoryLabels";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
 
@@ -39,6 +40,7 @@ export function FamilyProfileForm({
   saveError,
 }: Props) {
   const { t } = useTranslation();
+  const { label: categoryLabel } = useCategoryLabels();
   const [values, setValues] = useState<FamilyProfileFormValues>(initialValues);
 
   const [submitted, setSubmitted] = useState(false);
@@ -129,7 +131,7 @@ export function FamilyProfileForm({
                 color={selected ? colors.primaryDark : colors.textMuted}
               />
               <Text style={selected ? styles.selectedText : styles.optionText}>
-                {interest}
+                {categoryLabel(interest)}
               </Text>
             </Pressable>
           );

@@ -1,3 +1,4 @@
+import { useCategoryLabels } from "@/lib/useCategoryLabels";
 import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, Text } from "react-native";
 
@@ -16,16 +17,9 @@ import {
 import { MultiSelect } from "@/components/MultiSelect";
 import {
   ACTIVITY_CATEGORIES,
-  ACTIVITY_CATEGORY_LABELS,
   type ActivityCategory,
 } from "@/lib/activityCategories";
 import { hasErrors } from "@/lib/validation";
-
-const activityCategoryOptions: SelectOption<ActivityCategory>[] =
-  ACTIVITY_CATEGORIES.map((category) => ({
-    value: category,
-    label: ACTIVITY_CATEGORY_LABELS[category],
-  }));
 
 type TechnicalSheetFormProps = {
   onSaved?: () => void;
@@ -33,6 +27,12 @@ type TechnicalSheetFormProps = {
 
 export function TechnicalSheetForm({ onSaved }: TechnicalSheetFormProps) {
   const { t } = useTranslation();
+  const { label: categoryLabel } = useCategoryLabels();
+  const activityCategoryOptions: SelectOption<ActivityCategory>[] =
+    ACTIVITY_CATEGORIES.map((category) => ({
+      value: category,
+      label: categoryLabel(category),
+    }));
   const providerTypeOptions = PROVIDER_TYPES.map((type) => ({
     value: type,
     label: t(PROVIDER_TYPE_LABEL_KEYS[type]),
