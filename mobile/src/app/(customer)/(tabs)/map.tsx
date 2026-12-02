@@ -1,5 +1,5 @@
-import { ComingSoonView } from "@/components/ComingSoonView";
+import { MapTab } from "@/features/map/components/MapTab";
 
 export default function MapScreen() {
-  return <ComingSoonView title="Map" />;
+  return <MapTab />;
 }
