@@ -1,26 +1,48 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { Linking } from "react-native";
+import { Dimensions, Linking } from "react-native";
 
+import { regionToZoom } from "../clusters";
 import { useActivitiesInArea } from "../hooks/useActivitiesInArea";
-import { DEFAULT_REGION, regionToBounds } from "../region";
+import { DEFAULT_REGION, type MapRegion, regionToBounds } from "../region";
 import { MAP_ACTIVITY, MAP_EVENT } from "../testFixtures";
 import { ActivitiesMap, MAP_TILE_URL } from "./ActivitiesMap";
 import { CARTO_ATTRIBUTION_URL, OSM_COPYRIGHT_URL } from "./MapAttribution";
 
-// The native map cannot run in Jest: each part is a View with its props
+const mockAnimateToRegion = jest.fn();
+
+// The native map cannot run in Jest: each part is a View with its props, and
+// the map gives its ref the method that moves it
 jest.mock("react-native-maps", () => {
   const { View } = jest.requireActual("react-native");
+  const { useImperativeHandle } = jest.requireActual("react");
   const part = (testID: string) =>
     function MapPart(props: Record<string, unknown>) {
       return <View testID={testID} {...props} />;
     };
+  function MapView({
+    ref,
+    ...props
+  }: Record<string, unknown> & { ref?: unknown }) {
+    useImperativeHandle(ref, () => ({ animateToRegion: mockAnimateToRegion }));
+    return <View testID="map" {...props} />;
+  }
   return {
     __esModule: true,
-    default: part("map"),
+    default: MapView,
     Marker: part("marker"),
     UrlTile: part("tile"),
   };
 });
+
+// Around MAP_ACTIVITY and MAP_EVENT (about 1 km apart): the whole province,
+// where they are grouped, and a few streets, where they are separate
+const FAR: MapRegion = {
+  latitude: 41.615,
+  longitude: 0.625,
+  latitudeDelta: 1,
+  longitudeDelta: 1,
+};
+const CLOSE: MapRegion = { ...FAR, latitudeDelta: 0.03, longitudeDelta: 0.03 };
 
 jest.mock("../hooks/useActivitiesInArea", () => ({
   useActivitiesInArea: jest.fn(),
@@ -90,11 +112,11 @@ describe("ActivitiesMap", () => {
     );
   });
 
-  it("shows a marker with the title of every activity and event", async () => {
+  it("shows a marker with the title of every activity when close", async () => {
     mockArea({
       data: { activities: [MAP_ACTIVITY, MAP_EVENT], totalCount: 2 },
     });
-    await render(<ActivitiesMap initialRegion={DEFAULT_REGION} />);
+    await render(<ActivitiesMap initialRegion={CLOSE} />);
 
     const markers = screen.getAllByTestId("marker");
     expect(markers.map((marker) => marker.props.title)).toEqual([
@@ -103,6 +125,57 @@ describe("ActivitiesMap", () => {
     ]);
     expect(markers[0].props.coordinate).toEqual(MAP_ACTIVITY.coordinates);
     expect(screen.queryByText(/Zoom in/)).toBeNull();
+  });
+
+  it("groups nearby activities in a circle with their number when far", async () => {
+    mockArea({
+      data: { activities: [MAP_ACTIVITY, MAP_EVENT], totalCount: 2 },
+    });
+    await render(<ActivitiesMap initialRegion={FAR} />);
+
+    expect(screen.getAllByTestId("marker")).toHaveLength(1);
+    expect(screen.getByLabelText("2 activities")).toBeTruthy();
+  });
+
+  it("zooms in until the group splits when it is tapped", async () => {
+    mockArea({
+      data: { activities: [MAP_ACTIVITY, MAP_EVENT], totalCount: 2 },
+    });
+    await render(<ActivitiesMap initialRegion={FAR} />);
+
+    await fireEvent.press(screen.getByTestId("marker"));
+
+    expect(mockAnimateToRegion).toHaveBeenCalledTimes(1);
+    const [region] = mockAnimateToRegion.mock.calls[0] as [MapRegion];
+    const width = Dimensions.get("window").width;
+    expect(regionToZoom(region, width)).toBeGreaterThan(
+      regionToZoom(FAR, width),
+    );
+  });
+
+  it("groups again when the map moves away", async () => {
+    mockArea({
+      data: { activities: [MAP_ACTIVITY, MAP_EVENT], totalCount: 2 },
+    });
+    await render(<ActivitiesMap initialRegion={CLOSE} />);
+    expect(screen.getAllByTestId("marker")).toHaveLength(2);
+
+    await fireEvent(screen.getByTestId("map"), "regionChangeComplete", FAR);
+
+    expect(screen.getByLabelText("2 activities")).toBeTruthy();
+  });
+
+  it("keeps the activities of the same address together", async () => {
+    const sameAddress = { ...MAP_ACTIVITY, id: "activity-2" };
+    mockArea({
+      data: { activities: [MAP_ACTIVITY, sameAddress], totalCount: 2 },
+    });
+    await render(<ActivitiesMap initialRegion={CLOSE} />);
+
+    const marker = screen.getByTestId("marker");
+    expect(marker.props.title).toBe("2 activities at this address");
+    await fireEvent.press(marker);
+    expect(mockAnimateToRegion).not.toHaveBeenCalled();
   });
 
   it("asks to zoom in when the area has more activities than markers", async () => {
