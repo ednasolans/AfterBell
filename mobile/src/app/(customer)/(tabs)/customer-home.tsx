@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useRef } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
@@ -19,6 +20,7 @@ import { colors } from "@/theme/colors";
 // recommended for the family, and the list and search of activities for that
 // profile's age
 export default function CustomerHomeScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const profileAges = useActiveProfileAges();
   const activeProfile = useActiveProfile();
@@ -56,7 +58,7 @@ export default function CustomerHomeScreen() {
         listHeader={
           <View>
             <Text style={styles.title} accessibilityRole="header">
-              What shall we explore today?
+              {t("whatShallWeExploreToday")}
             </Text>
             <RecommendationsSection
               profileId={activeProfile.activeProfileId}

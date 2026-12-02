@@ -16,11 +16,11 @@ export default function GroupLayout() {
         />
         <Stack.Screen
           name="activities/new"
-          options={{ title: "New activity" }}
+          options={{ title: t("newActivity") }}
         />
         <Stack.Screen
           name="activities/[id]/edit"
-          options={{ title: "Edit activity" }}
+          options={{ title: t("editActivity") }}
         />
         <Stack.Screen name="ai-profile" options={{ title: t("aiProfile") }} />
         <Stack.Screen

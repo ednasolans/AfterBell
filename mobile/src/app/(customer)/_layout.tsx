@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Stack } from "expo-router";
 import { type ReactNode } from "react";
 
@@ -27,6 +28,7 @@ function ActiveProfileFavourites({ children }: { children: ReactNode }) {
 }
 
 export default function GroupLayout() {
+  const { t } = useTranslation();
   return (
     <AreaGuard area="customer">
       <ActiveProfileProvider>
@@ -45,28 +47,31 @@ export default function GroupLayout() {
             />
             <Stack.Screen
               name="activities/[id]"
-              options={{ title: "Activity" }}
+              options={{ title: t("activity") }}
             />
             <Stack.Screen
               name="my-requests"
-              options={{ title: "My requests" }}
+              options={{ title: t("myRequests") }}
             />
-            <Stack.Screen name="favourites" options={{ title: "Favourites" }} />
+            <Stack.Screen
+              name="favourites"
+              options={{ title: t("favourites") }}
+            />
             <Stack.Screen
               name="recommendations"
-              options={{ title: "Recommended for you" }}
+              options={{ title: t("recommendedForYou") }}
             />
             <Stack.Screen
               name="family-location"
-              options={{ title: "Your town" }}
+              options={{ title: t("yourTown") }}
             />
             <Stack.Screen
               name="family-profiles"
-              options={{ title: "Family profiles" }}
+              options={{ title: t("familyProfiles") }}
             />
             <Stack.Screen
               name="family-profile-form"
-              options={{ title: "Family profile" }}
+              options={{ title: t("familyProfile") }}
             />
           </Stack>
         </ActiveProfileFavourites>
