@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
-import { categoryOptions } from "@/lib/activityCategories";
+import { useCategoryLabels } from "@/lib/useCategoryLabels";
 import { colors } from "@/theme/colors";
 
 import { useAvailableFilters } from "../hooks/useAvailableFilters";
@@ -19,6 +19,7 @@ export function CategoryShortcuts({
   selected,
   onToggle,
 }: Readonly<CategoryShortcutsProps>) {
+  const { options: categoryOptions } = useCategoryLabels();
   const available = useAvailableFilters();
   const options = categoryOptions(
     available.data?.categories.map((name) => ({ name })),

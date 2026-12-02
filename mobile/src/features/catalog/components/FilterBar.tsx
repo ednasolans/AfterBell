@@ -1,3 +1,4 @@
+import { useCategoryLabels } from "@/lib/useCategoryLabels";
 import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -21,7 +22,8 @@ export function FilterBar({
   onOpenPanel,
 }: Readonly<FilterBarProps>) {
   const { t } = useTranslation();
-  const chips = activeFilterChips(filters);
+  const { label } = useCategoryLabels();
+  const chips = activeFilterChips(filters, label);
 
   return (
     <View style={styles.bar}>

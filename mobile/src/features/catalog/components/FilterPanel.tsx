@@ -16,7 +16,7 @@ import { MultiSelect } from "@/components/MultiSelect";
 import { NumberField } from "@/components/NumberField";
 import { PriceField } from "@/components/PriceField";
 import { Select } from "@/components/Select";
-import { categoryOptions } from "@/lib/activityCategories";
+import { useCategoryLabels } from "@/lib/useCategoryLabels";
 import { parseInteger } from "@/lib/numbers";
 import {
   formatAmount,
@@ -47,6 +47,7 @@ export function FilterPanel({
   onApply,
   onClose,
 }: Readonly<FilterPanelProps>) {
+  const { options: categoryOptions } = useCategoryLabels();
   const { t } = useTranslation();
   const available = useAvailableFilters();
   const { form, updateField, errors, reset, resetCount, apply } = useFilterForm(

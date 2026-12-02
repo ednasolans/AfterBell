@@ -48,10 +48,13 @@ function priceLabel(
 
 // The active filters, in the order of the panel: one chip per category, then
 // age, city and price
-export function activeFilterChips(filters: SearchFilters): FilterChip[] {
+export function activeFilterChips(
+  filters: SearchFilters,
+  labelCategory = categoryLabel,
+): FilterChip[] {
   const chips: FilterChip[] = filters.categories.map((name) => ({
     key: `category-${name}`,
-    label: categoryLabel(name),
+    label: labelCategory(name),
     remove: (current) => ({
       ...current,
       categories: current.categories.filter((category) => category !== name),
