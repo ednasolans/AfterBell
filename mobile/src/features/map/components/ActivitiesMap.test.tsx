@@ -4,8 +4,8 @@ import { Linking } from "react-native";
 import { useActivitiesInArea } from "../hooks/useActivitiesInArea";
 import { DEFAULT_REGION, regionToBounds } from "../region";
 import { MAP_ACTIVITY, MAP_EVENT } from "../testFixtures";
-import { ActivitiesMap, OSM_TILE_URL } from "./ActivitiesMap";
-import { OSM_COPYRIGHT_URL } from "./MapAttribution";
+import { ActivitiesMap, MAP_TILE_URL } from "./ActivitiesMap";
+import { CARTO_ATTRIBUTION_URL, OSM_COPYRIGHT_URL } from "./MapAttribution";
 
 // The native map cannot run in Jest: each part is a View with its props
 jest.mock("react-native-maps", () => {
@@ -53,22 +53,27 @@ beforeEach(() => {
 afterEach(() => jest.useRealTimers());
 
 describe("ActivitiesMap", () => {
-  it("shows the OpenStreetMap tiles with their attribution", async () => {
+  it("shows the retina Voyager tiles with their attribution", async () => {
     mockArea({});
     await render(<ActivitiesMap initialRegion={DEFAULT_REGION} />);
 
-    expect(screen.getByTestId("tile").props.urlTemplate).toBe(OSM_TILE_URL);
+    const tile = screen.getByTestId("tile");
+    expect(tile.props.urlTemplate).toBe(MAP_TILE_URL);
+    expect(tile.props.tileSize).toBe(512);
     expect(screen.getByText("© OpenStreetMap contributors")).toBeTruthy();
+    expect(screen.getByText("© CARTO")).toBeTruthy();
   });
 
-  it("opens the OpenStreetMap copyright page from the attribution", async () => {
+  it("opens the OpenStreetMap and CARTO pages from the attribution", async () => {
     const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue();
     mockArea({});
     await render(<ActivitiesMap initialRegion={DEFAULT_REGION} />);
 
-    await fireEvent.press(screen.getByRole("link"));
+    await fireEvent.press(screen.getByText("© OpenStreetMap contributors"));
+    await fireEvent.press(screen.getByText("© CARTO"));
 
-    expect(openURL).toHaveBeenCalledWith(OSM_COPYRIGHT_URL);
+    expect(openURL).toHaveBeenNthCalledWith(1, OSM_COPYRIGHT_URL);
+    expect(openURL).toHaveBeenNthCalledWith(2, CARTO_ATTRIBUTION_URL);
   });
 
   it("starts with the initial region and the location of the phone", async () => {

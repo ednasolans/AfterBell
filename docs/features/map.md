@@ -50,18 +50,18 @@ When there are more items than the limit, the ones **closest to the centre** of 
 
 ## 3. Map tab (#171)
 
-The **Map** tab of customers (`src/app/(customer)/(tabs)/map.tsx`) shows an OpenStreetMap map with a marker for every activity and event of the visible area.
+The **Map** tab of customers (`src/app/(customer)/(tabs)/map.tsx`) shows a map of OpenStreetMap data with a marker for every activity and event of the visible area.
 
 - **Where it opens:** around the phone (about 5 km), with the location permission that the app already asks for the family town. Without permission, or when the position cannot be read, it opens on Barcelona and its area. The position is asked once per session.
-- **Tiles:** OpenStreetMap (`https://tile.openstreetmap.org/{z}/{x}/{y}.png`) with `UrlTile` of `react-native-maps`. Android hides the Google base map with `mapType="none"` and iOS replaces the Apple one with `shouldReplaceMapContent`, so only OSM is seen. Maximum zoom 19.
-- **Attribution:** "© OpenStreetMap contributors" in the bottom right corner, always visible (required by the OSM licence). Tapping it opens openstreetmap.org/copyright.
+- **Tiles:** CARTO Voyager (`https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png`) with `UrlTile` of `react-native-maps`. It is OpenStreetMap data with a cleaner style than the standard OSM one, which has too many colours and icons for this map. The `@2x` tiles are 512 px (`tileSize={512}`), so they look sharp on phone screens. Android hides the Google base map with `mapType="none"` and iOS replaces the Apple one with `shouldReplaceMapContent`, so only these tiles are seen. Maximum zoom 19. No API key is needed. For a more neutral map, `voyager` can be changed to `light_all` (Positron).
+- **Attribution:** "© OpenStreetMap contributors © CARTO" in the bottom right corner, always visible (required by both licences). Each part opens its page (openstreetmap.org/copyright and carto.com/attributions).
 - **Loading:** when the customer stops moving the map (`onRegionChangeComplete`, plus 300 ms), the app calls `activities_in_bbox` with the corners of the visible area. The corners are rounded outwards to 0.001° (about 100 m), so moving the map a little uses the cached markers. The markers of the previous area stay while the new ones load, with a small spinner.
 - **Markers:** one per activity; tapping it shows its title (the preview of #173 will replace it). If `total_count` is bigger than the number of markers, a banner says "Zoom in to see all the activities".
 - **Errors:** a banner with the message; tapping it tries again. The map stays usable.
 - **Filters:** not yet; the map shows every published activity of the area. The backend already accepts them.
 - **Web:** not supported (`react-native-maps` only works on Android and iOS); the app is only used on phones.
 
-`react-native-maps` is included in Expo Go, so no development build is needed. A standalone Android build would need a Google Maps API key, even though the Google tiles are not shown. The public OSM tile server is fine for the project; a production app with many users should use a tile provider ([tile usage policy](https://operations.osmfoundation.org/policies/tiles/)).
+`react-native-maps` is included in Expo Go, so no development build is needed. A standalone Android build would need a Google Maps API key, even though the Google tiles are not shown. The free CARTO basemaps are fine for the project (non-commercial, low traffic); a commercial app with many users needs a CARTO plan or another tile provider.
 
 ## 4. Files
 
@@ -73,7 +73,7 @@ The **Map** tab of customers (`src/app/(customer)/(tabs)/map.tsx`) shows an Open
 | `mobile/src/features/map/api/mapApi.ts` | Calls `activities_in_bbox` and translates its errors. |
 | `mobile/src/features/map/region.ts` | Start region and the corners of a region (rounded and inside the world). |
 | `mobile/src/features/map/hooks/` | `useStartRegion` (location of the phone) and `useActivitiesInArea` (markers of the area). |
-| `mobile/src/features/map/components/` | `MapTab`, `ActivitiesMap` (map, tiles, markers, banners) and `MapAttribution`. |
+| `mobile/src/features/map/components/` | `MapTab`, `ActivitiesMap` (map, tiles, markers, banners) and `MapAttribution` (OSM and CARTO). |
 
 Run the SQL tests on the local database:
 

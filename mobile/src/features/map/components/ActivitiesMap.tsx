@@ -16,9 +16,12 @@ import { useActivitiesInArea } from "../hooks/useActivitiesInArea";
 import { type MapRegion, regionToBounds } from "../region";
 import { MapAttribution } from "./MapAttribution";
 
-export const OSM_TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-// The highest zoom of the OpenStreetMap tiles
-const OSM_MAX_ZOOM = 19;
+// CARTO Voyager: OpenStreetMap data with a cleaner style than the standard
+// OSM one. The @2x tiles are 512 px, so they look sharp on phone screens.
+export const MAP_TILE_URL =
+  "https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png";
+const MAP_TILE_SIZE = 512;
+const MAP_MAX_ZOOM = 19;
 // Wait until the customer stops moving the map before loading its markers
 const AREA_DEBOUNCE_MS = 300;
 
@@ -28,7 +31,7 @@ type ActivitiesMapProps = {
   showsUserLocation?: boolean;
 };
 
-// The OpenStreetMap map with a marker for every activity and event of the
+// The map (OpenStreetMap data, CARTO style) with a marker for every activity and event of the
 // visible area. Tapping a marker shows its title.
 export function ActivitiesMap({
   initialRegion,
@@ -47,10 +50,10 @@ export function ActivitiesMap({
       <MapView
         style={styles.map}
         initialRegion={initialRegion}
-        // Only the OpenStreetMap tiles: Android hides the Google base map
+        // Only the Voyager tiles: Android hides the Google base map
         // with "none", iOS replaces the Apple one with shouldReplaceMapContent
         mapType={Platform.OS === "android" ? "none" : "standard"}
-        maxZoomLevel={OSM_MAX_ZOOM}
+        maxZoomLevel={MAP_MAX_ZOOM}
         showsUserLocation={showsUserLocation}
         toolbarEnabled={false}
         rotateEnabled={false}
@@ -58,8 +61,9 @@ export function ActivitiesMap({
         onRegionChangeComplete={(region) => setBounds(regionToBounds(region))}
       >
         <UrlTile
-          urlTemplate={OSM_TILE_URL}
-          maximumZ={OSM_MAX_ZOOM}
+          urlTemplate={MAP_TILE_URL}
+          maximumZ={MAP_MAX_ZOOM}
+          tileSize={MAP_TILE_SIZE}
           shouldReplaceMapContent
         />
         {activities.map((activity) => (
