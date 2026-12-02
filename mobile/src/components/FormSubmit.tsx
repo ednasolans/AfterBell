@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
 import { colors } from "@/theme/colors";
 
@@ -19,11 +20,12 @@ export function FormSubmit({
   hasFieldErrors,
   saveError,
 }: FormSubmitProps) {
+  const { t } = useTranslation();
   return (
     <>
       {hasFieldErrors ? (
         <Text style={styles.formError}>
-          Please fix the errors above before saving.
+          {t("pleaseFixTheErrorsAboveBeforeSaving")}
         </Text>
       ) : null}
 

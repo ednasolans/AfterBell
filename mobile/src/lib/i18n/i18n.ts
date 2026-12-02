@@ -22,6 +22,10 @@ void i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 });
 
+export type TranslationKey = keyof typeof en;
+export const tr = i18n.t.bind(i18n);
+export const translateEnglish = i18n.getFixedT("en");
+
 declare module "i18next" {
   interface CustomTypeOptions {
     resources: { translation: typeof en };
