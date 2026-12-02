@@ -3,15 +3,15 @@ import { Linking, StyleSheet, Text, View } from "react-native";
 import { colors } from "@/theme/colors";
 
 export const OSM_COPYRIGHT_URL = "https://www.openstreetmap.org/copyright";
-export const CARTO_ATTRIBUTION_URL = "https://carto.com/attributions";
+export const HOT_ATTRIBUTION_URL = "https://www.hotosm.org/";
 
 const SOURCES = [
   { label: "© OpenStreetMap contributors", url: OSM_COPYRIGHT_URL },
-  { label: "© CARTO", url: CARTO_ATTRIBUTION_URL },
+  { label: "Style: HOT", url: HOT_ATTRIBUTION_URL },
 ];
 
-// The licences of the map data (OpenStreetMap) and of its style (CARTO)
-// require this text wherever the tiles are shown
+// The licence of the map data (OpenStreetMap) and the terms of its style
+// (Humanitarian OpenStreetMap Team) require this text wherever the tiles are shown
 export function MapAttribution() {
   return (
     <View style={styles.container}>

@@ -6,7 +6,7 @@ import { useActivitiesInArea } from "../hooks/useActivitiesInArea";
 import { DEFAULT_REGION, type MapRegion, regionToBounds } from "../region";
 import { MAP_ACTIVITY, MAP_EVENT } from "../testFixtures";
 import { ActivitiesMap, MAP_TILE_URL } from "./ActivitiesMap";
-import { CARTO_ATTRIBUTION_URL, OSM_COPYRIGHT_URL } from "./MapAttribution";
+import { HOT_ATTRIBUTION_URL, OSM_COPYRIGHT_URL } from "./MapAttribution";
 
 const mockAnimateToRegion = jest.fn();
 
@@ -75,27 +75,26 @@ beforeEach(() => {
 afterEach(() => jest.useRealTimers());
 
 describe("ActivitiesMap", () => {
-  it("shows the retina Voyager tiles with their attribution", async () => {
+  it("shows the humanitarian OSM tiles with their attribution", async () => {
     mockArea({});
     await render(<ActivitiesMap initialRegion={DEFAULT_REGION} />);
 
     const tile = screen.getByTestId("tile");
     expect(tile.props.urlTemplate).toBe(MAP_TILE_URL);
-    expect(tile.props.tileSize).toBe(512);
     expect(screen.getByText("© OpenStreetMap contributors")).toBeTruthy();
-    expect(screen.getByText("© CARTO")).toBeTruthy();
+    expect(screen.getByText("Style: HOT")).toBeTruthy();
   });
 
-  it("opens the OpenStreetMap and CARTO pages from the attribution", async () => {
+  it("opens the OpenStreetMap and HOT pages from the attribution", async () => {
     const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue();
     mockArea({});
     await render(<ActivitiesMap initialRegion={DEFAULT_REGION} />);
 
     await fireEvent.press(screen.getByText("© OpenStreetMap contributors"));
-    await fireEvent.press(screen.getByText("© CARTO"));
+    await fireEvent.press(screen.getByText("Style: HOT"));
 
     expect(openURL).toHaveBeenNthCalledWith(1, OSM_COPYRIGHT_URL);
-    expect(openURL).toHaveBeenNthCalledWith(2, CARTO_ATTRIBUTION_URL);
+    expect(openURL).toHaveBeenNthCalledWith(2, HOT_ATTRIBUTION_URL);
   });
 
   it("starts with the initial region and the location of the phone", async () => {

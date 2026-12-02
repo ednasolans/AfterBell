@@ -53,15 +53,15 @@ When there are more items than the limit, the ones **closest to the centre** of 
 The **Map** tab of customers (`src/app/(customer)/(tabs)/map.tsx`) shows a map of OpenStreetMap data with a marker for every activity and event of the visible area.
 
 - **Where it opens:** around the phone (about 5 km), with the location permission that the app already asks for the family town. Without permission, or when the position cannot be read, it opens on Barcelona and its area. The position is asked once per session.
-- **Tiles:** CARTO Voyager (`https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png`) with `UrlTile` of `react-native-maps`. It is OpenStreetMap data with a cleaner style than the standard OSM one, which has too many colours and icons for this map. The `@2x` tiles are 512 px (`tileSize={512}`), so they look sharp on phone screens. Android hides the Google base map with `mapType="none"` and iOS replaces the Apple one with `shouldReplaceMapContent`, so only these tiles are seen. Maximum zoom 19. No API key is needed. For a more neutral map, `voyager` can be changed to `light_all` (Positron).
-- **Attribution:** "© OpenStreetMap contributors © CARTO" in the bottom right corner, always visible (required by both licences). Each part opens its page (openstreetmap.org/copyright and carto.com/attributions).
+- **Tiles:** the humanitarian style (HOT) of OpenStreetMap France (`https://a.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png`) with `UrlTile` of `react-native-maps`. It is OpenStreetMap data with softer colours than the standard OSM style, and it needs no API key. Android hides the Google base map with `mapType="none"` and iOS replaces the Apple one with `shouldReplaceMapContent`, so only these tiles are seen. Maximum zoom 19. The tiles are 256 px (there are no retina tiles), so they are a little less sharp. CARTO Voyager was tried first, but it now needs an API key and shows "API KEY REQUIRED" without one. A nicer style with retina tiles (Stadia Maps Alidade Smooth or MapTiler) needs a free API key: pending the team's decision.
+- **Attribution:** "© OpenStreetMap contributors" and "Style: HOT" in the bottom right corner, always visible (required by the OSM licence and the terms of the tiles). Each part opens its page (openstreetmap.org/copyright and hotosm.org).
 - **Loading:** when the customer stops moving the map (`onRegionChangeComplete`, plus 300 ms), the app calls `activities_in_bbox` with the corners of the visible area. The corners are rounded outwards to 0.001° (about 100 m), so moving the map a little uses the cached markers. The markers of the previous area stay while the new ones load, with a small spinner.
 - **Markers:** one per activity when the map is close; tapping it shows its title (the preview of #173 will replace it). Far away they are grouped (section 4). If `total_count` is bigger than the number of markers, a banner says "Zoom in to see all the activities".
 - **Errors:** a banner with the message; tapping it tries again. The map stays usable.
 - **Filters:** not yet; the map shows every published activity of the area. The backend already accepts them.
 - **Web:** not supported (`react-native-maps` only works on Android and iOS); the app is only used on phones.
 
-`react-native-maps` is included in Expo Go, so no development build is needed. A standalone Android build would need a Google Maps API key, even though the Google tiles are not shown. The free CARTO basemaps are fine for the project (non-commercial, low traffic); a commercial app with many users needs a CARTO plan or another tile provider.
+`react-native-maps` is included in Expo Go, so no development build is needed. A standalone Android build would need a Google Maps API key, even though the Google tiles are not shown. The OpenStreetMap France tile server is free and run by volunteers: it is fine for the project, but an app with many users needs its own tile provider.
 
 ## 4. Clustering (#172)
 
@@ -94,7 +94,7 @@ Like Airbnb: far away, nearby activities are grouped in a circle with their numb
 | `mobile/src/features/map/region.ts` | Start region and the corners of a region (rounded and inside the world). |
 | `mobile/src/features/map/clusters.ts` | Places, Supercluster index, zoom of a region and what the map draws. |
 | `mobile/src/features/map/hooks/` | `useStartRegion` (location of the phone) and `useActivitiesInArea` (markers of the area). |
-| `mobile/src/features/map/components/` | `MapTab`, `ActivitiesMap` (map, tiles, markers, clusters, banners), `CountMarker` (circle with the number) and `MapAttribution` (OSM and CARTO). |
+| `mobile/src/features/map/components/` | `MapTab`, `ActivitiesMap` (map, tiles, markers, clusters, banners), `CountMarker` (circle with the number) and `MapAttribution` (OSM and HOT). |
 
 Run the SQL tests on the local database:
 

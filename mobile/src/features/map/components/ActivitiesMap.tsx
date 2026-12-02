@@ -24,11 +24,11 @@ import { type MapRegion, regionToBounds } from "../region";
 import { CountMarker } from "./CountMarker";
 import { MapAttribution } from "./MapAttribution";
 
-// CARTO Voyager: OpenStreetMap data with a cleaner style than the standard
-// OSM one. The @2x tiles are 512 px, so they look sharp on phone screens.
+// Humanitarian style (HOT) of OpenStreetMap France: OSM data with softer
+// colours than the standard OSM style, and no API key. CARTO Voyager was
+// nicer, but it now needs an API key and shows a watermark without one.
 export const MAP_TILE_URL =
-  "https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png";
-const MAP_TILE_SIZE = 512;
+  "https://a.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png";
 const MAP_MAX_ZOOM = 19;
 // Wait until the customer stops moving the map before loading its markers
 const AREA_DEBOUNCE_MS = 300;
@@ -41,7 +41,7 @@ type ActivitiesMapProps = {
   showsUserLocation?: boolean;
 };
 
-// The map (OpenStreetMap data, CARTO style) with the activities and events of
+// The map (OpenStreetMap data, humanitarian style) with the activities and events of
 // the visible area. Far away, nearby ones are grouped in circles with their
 // number; tapping a circle zooms in until it splits. Activities at the same
 // address stay together. Tapping a single marker shows its title.
@@ -131,7 +131,6 @@ export function ActivitiesMap({
         <UrlTile
           urlTemplate={MAP_TILE_URL}
           maximumZ={MAP_MAX_ZOOM}
-          tileSize={MAP_TILE_SIZE}
           shouldReplaceMapContent
         />
         {items.map(renderItem)}
