@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import {
@@ -32,6 +33,7 @@ export function FamilyLocationCard({
   initiallyEditing = false,
   onSaved,
 }: Readonly<FamilyLocationCardProps>) {
+  const { t } = useTranslation();
   const city = useFamilyCity();
   const [isEditing, setIsEditing] = useState(initiallyEditing);
 
@@ -44,7 +46,7 @@ export function FamilyLocationCard({
           color={colors.primaryDark}
         />
         <Text style={styles.title} accessibilityRole="header">
-          Your location
+          {t("yourLocation")}
         </Text>
       </View>
 
@@ -70,19 +72,20 @@ type CitySummaryProps = {
 };
 
 function CitySummary({ query, onEdit }: Readonly<CitySummaryProps>) {
+  const { t } = useTranslation();
   if (query.isPending) {
     return <ActivityIndicator color={colors.primaryDark} />;
   }
   if (query.isError) {
     return (
       <View style={styles.row}>
-        <Text style={styles.error}>Your town could not be loaded.</Text>
+        <Text style={styles.error}>{t("yourTownCouldNotBeLoaded")}</Text>
         <Pressable
           accessibilityRole="button"
           onPress={() => query.refetch()}
           hitSlop={8}
         >
-          <Text style={styles.link}>Try again</Text>
+          <Text style={styles.link}>{t("tryAgain")}</Text>
         </Pressable>
       </View>
     );
@@ -92,15 +95,15 @@ function CitySummary({ query, onEdit }: Readonly<CitySummaryProps>) {
   return (
     <>
       <Text style={city ? styles.city : styles.text}>
-        {city ?? "Add your town to see activities near you."}
+        {city ?? t("addYourTownToSeeActivitiesNear")}
       </Text>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={city ? "Change your town" : "Add your town"}
+        accessibilityLabel={city ? t("changeYourTown") : t("addYourTown")}
         onPress={onEdit}
         hitSlop={8}
       >
-        <Text style={styles.link}>{city ? "Change" : "Add your town"}</Text>
+        <Text style={styles.link}>{city ? t("change") : t("addYourTown")}</Text>
       </Pressable>
     </>
   );
@@ -117,13 +120,16 @@ function FamilyLocationEditor({
   onSaved,
   onCancel,
 }: Readonly<FamilyLocationEditorProps>) {
+  const { t } = useTranslation();
   const save = useSaveFamilyLocation();
   const form = useFamilyLocationForm({
     initialCity,
     onSave: save.mutateAsync,
   });
   const isBusy = form.isLocating || form.isFinding || save.isPending;
-  const error = form.locationError ?? toLocationErrorMessage(save.error);
+  const error =
+    (form.locationError ? t(form.locationError) : null) ??
+    toLocationErrorMessage(save.error);
 
   async function handleSave() {
     if (await form.submit()) {
@@ -134,7 +140,7 @@ function FamilyLocationEditor({
   return (
     <View style={styles.editor}>
       <TextField
-        label="City or town"
+        label={t("cityOrTown")}
         value={form.city}
         onChangeText={form.setCity}
         error={form.cityError ?? undefined}
@@ -156,12 +162,9 @@ function FamilyLocationEditor({
             color={colors.primaryDark}
           />
         )}
-        <Text style={styles.link}>Use my current location</Text>
+        <Text style={styles.link}>{t("useMyCurrentLocation")}</Text>
       </Pressable>
-      <Text style={styles.hint}>
-        We only keep your town and an area of about 1-2 km, never your exact
-        address.
-      </Text>
+      <Text style={styles.hint}>{t("weOnlyKeepYourTownAndAn")}</Text>
       {error ? <Text style={styles.error}>{error}</Text> : null}
       <View style={styles.actions}>
         <Pressable
@@ -170,10 +173,10 @@ function FamilyLocationEditor({
           disabled={isBusy}
           style={styles.cancel}
         >
-          <Text style={styles.link}>Cancel</Text>
+          <Text style={styles.link}>{t("cancel")}</Text>
         </Pressable>
         <LoadingButton
-          label="Save"
+          label={t("save")}
           onPress={() => void handleSave()}
           loading={form.isFinding || save.isPending}
           disabled={form.isLocating}

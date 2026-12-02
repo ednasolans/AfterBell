@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import {
@@ -26,7 +27,7 @@ import { useAnswerEnrolmentRequest } from "../hooks/useAnswerEnrolmentRequest";
 import { useReceivedEnrolmentRequests } from "../hooks/useReceivedEnrolmentRequests";
 import {
   ENROLMENT_STATUSES,
-  ENROLMENT_STATUS_LABELS,
+  ENROLMENT_STATUS_LABEL_KEYS,
   type ActivityPlaces,
   type EnrolmentAnswer,
   type EnrolmentStatus,
@@ -66,6 +67,7 @@ function Chip({ label, selected, onPress }: Readonly<ChipProps>) {
 export function ReceivedRequestsList({
   initialActivityId = null,
 }: Readonly<ReceivedRequestsListProps>) {
+  const { t } = useTranslation();
   const [filters, setFilters] = useState<ReceivedRequestFilters>({
     activityId: initialActivityId,
     status: null,
@@ -100,12 +102,15 @@ export function ReceivedRequestsList({
   ) {
     const accepting = choice === "accept";
     Alert.alert(
-      accepting ? "Accept request" : "Reject request",
-      `${accepting ? "Accept" : "Reject"} the request of ${request.familyProfileName} for ${request.activityTitle}?`,
+      accepting ? t("acceptRequest") : t("rejectRequest"),
+      t(accepting ? "confirmAcceptRequest" : "confirmRejectRequest", {
+        name: request.familyProfileName,
+        title: request.activityTitle,
+      }),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: t("cancel"), style: "cancel" },
         {
-          text: accepting ? "Accept" : "Reject",
+          text: accepting ? t("accept") : t("reject"),
           style: accepting ? "default" : "destructive",
           onPress: () =>
             answer.mutate({
@@ -124,7 +129,7 @@ export function ReceivedRequestsList({
   if (requests.isError) {
     return (
       <ErrorView
-        message="The requests could not be loaded."
+        message={t("theRequestsCouldNotBeLoaded")}
         onRetry={() => {
           void requests.refetch();
           void places.refetch();
@@ -135,7 +140,7 @@ export function ReceivedRequestsList({
 
   const answerError = toEnrolmentErrorMessage(
     answer.error,
-    "The request could not be answered. Please try again.",
+    t("enrolmentResponseFailed"),
   );
   const selectedPlaces = filters.activityId
     ? placesById.get(filters.activityId)
@@ -156,21 +161,21 @@ export function ReceivedRequestsList({
       }}
       ListHeaderComponent={
         <View style={styles.header}>
-          <Text style={styles.filterLabel}>Status</Text>
+          <Text style={styles.filterLabel}>{t("status")}</Text>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.chips}
           >
             <Chip
-              label="All"
+              label={t("all")}
               selected={filters.status === null}
               onPress={() => setFilters({ ...filters, status: null })}
             />
             {ENROLMENT_STATUSES.map((status: EnrolmentStatus) => (
               <Chip
                 key={status}
-                label={ENROLMENT_STATUS_LABELS[status]}
+                label={t(ENROLMENT_STATUS_LABEL_KEYS[status])}
                 selected={filters.status === status}
                 onPress={() => setFilters({ ...filters, status })}
               />
@@ -179,14 +184,14 @@ export function ReceivedRequestsList({
 
           {places.data && places.data.length > 0 ? (
             <>
-              <Text style={styles.filterLabel}>Activity</Text>
+              <Text style={styles.filterLabel}>{t("activity")}</Text>
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.chips}
               >
                 <Chip
-                  label="All"
+                  label={t("all")}
                   selected={filters.activityId === null}
                   onPress={() => setFilters({ ...filters, activityId: null })}
                 />
@@ -206,7 +211,12 @@ export function ReceivedRequestsList({
 
           {selectedPlaces ? (
             <Text style={styles.summary}>
-              {`Places taken: ${formatPlaces(selectedPlaces)}${isFullActivity(selectedPlaces) ? " · Full" : ""}`}
+              {t(
+                isFullActivity(selectedPlaces)
+                  ? "placesTakenFull"
+                  : "placesTaken",
+                { places: formatPlaces(selectedPlaces) },
+              )}
             </Text>
           ) : null}
           {answerError ? <Text style={styles.error}>{answerError}</Text> : null}
@@ -215,8 +225,8 @@ export function ReceivedRequestsList({
       ListEmptyComponent={
         <Text style={styles.empty}>
           {hasFilters
-            ? "No requests match these filters."
-            : "You have not received any requests yet."}
+            ? t("noRequestsMatchTheseFilters")
+            : t("noReceivedRequests")}
         </Text>
       }
       renderItem={({ item }) => {
@@ -240,7 +250,9 @@ export function ReceivedRequestsList({
             </Text>
             <Text style={styles.text}>{item.customerEmail}</Text>
             <Text style={styles.text}>
-              {`Received on ${formatDate(item.createdAt.slice(0, 10))}`}
+              {t("receivedOnDate", {
+                date: formatDate(item.createdAt.slice(0, 10)),
+              })}
             </Text>
             {item.message ? (
               <Text style={styles.message}>{item.message}</Text>
@@ -250,13 +262,16 @@ export function ReceivedRequestsList({
               <>
                 {full ? (
                   <Text style={styles.full}>
-                    This activity is full: you cannot accept more requests.
+                    {t("thisActivityIsFullYouCannotAccept")}
                   </Text>
                 ) : null}
                 <View style={styles.actions}>
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={`Accept the request of ${item.familyProfileName} for ${item.activityTitle}`}
+                    accessibilityLabel={t("acceptTheRequestOfNameForTitle", {
+                      name: item.familyProfileName,
+                      title: item.activityTitle,
+                    })}
                     accessibilityState={{ disabled: full || answer.isPending }}
                     disabled={full || answer.isPending}
                     onPress={() => confirmAnswer(item, "accept")}
@@ -266,11 +281,14 @@ export function ReceivedRequestsList({
                       (full || isAnswering) && styles.disabled,
                     ]}
                   >
-                    <Text style={styles.acceptText}>Accept</Text>
+                    <Text style={styles.acceptText}>{t("accept")}</Text>
                   </Pressable>
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={`Reject the request of ${item.familyProfileName} for ${item.activityTitle}`}
+                    accessibilityLabel={t("rejectTheRequestOfNameForTitle", {
+                      name: item.familyProfileName,
+                      title: item.activityTitle,
+                    })}
                     accessibilityState={{ disabled: answer.isPending }}
                     disabled={answer.isPending}
                     onPress={() => confirmAnswer(item, "reject")}
@@ -280,7 +298,7 @@ export function ReceivedRequestsList({
                       isAnswering && styles.disabled,
                     ]}
                   >
-                    <Text style={styles.rejectText}>Reject</Text>
+                    <Text style={styles.rejectText}>{t("reject")}</Text>
                   </Pressable>
                 </View>
               </>

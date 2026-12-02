@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import {
   Alert,
@@ -23,6 +24,7 @@ export function ProfileSwitchModal({
   visible,
   onClose,
 }: Readonly<ProfileSwitchModalProps>) {
+  const { t } = useTranslation();
   const { activeProfileId, profiles, setActiveProfile } = useActiveProfile();
   const [isSaving, setIsSaving] = useState(false);
 
@@ -35,10 +37,7 @@ export function ProfileSwitchModal({
       await setActiveProfile(profileId);
       onClose();
     } catch {
-      Alert.alert(
-        "Error",
-        "Could not save the active profile. Please try again.",
-      );
+      Alert.alert(t("error"), t("couldNotSaveTheActiveProfilePlease"));
     } finally {
       setIsSaving(false);
     }
@@ -57,7 +56,7 @@ export function ProfileSwitchModal({
     return (
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Select ${item.first_name}`}
+        accessibilityLabel={t("selectName", { name: item.first_name })}
         accessibilityState={{ selected: isActive }}
         disabled={isSaving}
         onPress={() => void selectProfile(item.id)}
@@ -66,7 +65,7 @@ export function ProfileSwitchModal({
         <View style={styles.profileText}>
           <Text style={styles.profileName}>{item.first_name}</Text>
 
-          {isMain && <Text style={styles.mainLabel}>Main profile</Text>}
+          {isMain && <Text style={styles.mainLabel}>{t("mainProfile")}</Text>}
         </View>
 
         {isActive && <Text style={styles.checkmark}>✓</Text>}
@@ -83,9 +82,11 @@ export function ProfileSwitchModal({
     >
       <View style={styles.overlay}>
         <View style={styles.dialog}>
-          <Text style={styles.title}>Switch active profile</Text>
+          <Text style={styles.title}>{t("switchActiveProfile")}</Text>
 
-          <Text style={styles.description}>Choose who is using AfterBell.</Text>
+          <Text style={styles.description}>
+            {t("chooseWhoIsUsingAfterbell")}
+          </Text>
 
           <FlatList
             data={profiles}
@@ -100,7 +101,7 @@ export function ProfileSwitchModal({
             onPress={onClose}
             style={styles.cancelButton}
           >
-            <Text style={styles.cancelText}>Cancel</Text>
+            <Text style={styles.cancelText}>{t("cancel")}</Text>
           </Pressable>
         </View>
       </View>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
 
@@ -5,27 +6,30 @@ import { useActiveProfile } from "../context/ActiveProfileProvider";
 import { ProfileSwitchModal } from "./ProfileSwitchModal";
 
 export function ActiveProfileSelector() {
+  const { t } = useTranslation();
   const { activeProfile, isLoading, isError } = useActiveProfile();
 
   const [visible, setVisible] = useState(false);
 
   if (isLoading) {
-    return <ActivityIndicator accessibilityLabel="Loading profiles" />;
+    return <ActivityIndicator accessibilityLabel={t("loadingProfiles")} />;
   }
 
   if (isError) {
-    return <Text style={styles.placeholder}>Profiles unavailable</Text>;
+    return <Text style={styles.placeholder}>{t("profilesUnavailable")}</Text>;
   }
 
   if (!activeProfile) {
-    return <Text style={styles.placeholder}>No profiles</Text>;
+    return <Text style={styles.placeholder}>{t("noProfiles")}</Text>;
   }
 
   return (
     <>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Active profile: ${activeProfile.first_name}. Change profile`}
+        accessibilityLabel={t("activeProfileNameChangeProfile", {
+          name: activeProfile.first_name,
+        })}
         onPress={() => setVisible(true)}
         style={styles.headerButton}
       >

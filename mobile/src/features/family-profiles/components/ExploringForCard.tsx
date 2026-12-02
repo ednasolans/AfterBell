@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -18,6 +19,7 @@ type ExploringForCardProps = {
 export function ExploringForCard({
   onAddProfile,
 }: Readonly<ExploringForCardProps>) {
+  const { t } = useTranslation();
   const { activeProfile, isLoading, isError } = useActiveProfile();
   const [visible, setVisible] = useState(false);
 
@@ -26,7 +28,9 @@ export function ExploringForCard({
       <View style={styles.card}>
         <Avatar />
         <Text style={styles.muted}>
-          {isLoading ? "Loading profiles…" : "Profiles unavailable"}
+          {isLoading
+            ? t("loadingProfilesInProgress")
+            : t("profilesUnavailable")}
         </Text>
       </View>
     );
@@ -40,7 +44,7 @@ export function ExploringForCard({
         style={styles.card}
       >
         <Avatar />
-        <Text style={[styles.text, styles.grow]}>Add a family profile</Text>
+        <Text style={[styles.text, styles.grow]}>{t("addAFamilyProfile")}</Text>
         <Chevron name="add" />
       </Pressable>
     );
@@ -52,13 +56,13 @@ export function ExploringForCard({
     <>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Exploring for ${who}. Change profile`}
+        accessibilityLabel={t("exploringForNameChangeProfile", { name: who })}
         onPress={() => setVisible(true)}
         style={styles.card}
       >
         <Avatar />
         <Text style={[styles.text, styles.grow]} numberOfLines={1}>
-          <Text style={styles.label}>Exploring for: </Text>
+          <Text style={styles.label}>{t("exploringFor")} </Text>
           {who}
         </Text>
         <Chevron name="chevron-down" />

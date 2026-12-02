@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 
 import {
@@ -37,6 +38,7 @@ export function FamilyProfileForm({
   isSaving,
   saveError,
 }: Props) {
+  const { t } = useTranslation();
   const [values, setValues] = useState<FamilyProfileFormValues>(initialValues);
 
   const [submitted, setSubmitted] = useState(false);
@@ -72,17 +74,15 @@ export function FamilyProfileForm({
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.eyebrow}>FAMILY PROFILE</Text>
-      <Text style={styles.title}>Tell us about them</Text>
-      <Text style={styles.subtitle}>
-        We&apos;ll use this to suggest activities that feel right.
-      </Text>
+      <Text style={styles.eyebrow}>{t("familyProfileEyebrow")}</Text>
+      <Text style={styles.title}>{t("tellUsAboutThem")}</Text>
+      <Text style={styles.subtitle}>{t("weLlUseThisToSuggestActivities")}</Text>
 
-      <Text style={styles.label}>First name</Text>
+      <Text style={styles.label}>{t("firstName")}</Text>
 
       <TextInput
-        accessibilityLabel="First name"
-        placeholder="Enter first name"
+        accessibilityLabel={t("firstName")}
+        placeholder={t("enterFirstName")}
         style={styles.input}
         value={values.firstName}
         onChangeText={(firstName) =>
@@ -98,8 +98,8 @@ export function FamilyProfileForm({
       ) : null}
 
       <DateField
-        label="Date of birth"
-        placeholder="Choose the date of birth"
+        label={t("dateOfBirth")}
+        placeholder={t("chooseTheDateOfBirth")}
         value={values.dateOfBirth}
         onChange={(dateOfBirth) =>
           setValues((previous) => ({ ...previous, dateOfBirth }))
@@ -107,12 +107,9 @@ export function FamilyProfileForm({
         maximumDate={toIsoDate(new Date())}
         error={errors.dateOfBirth}
       />
-      <Text style={styles.hint}>
-        We use it to keep the age right as they grow and to suggest activities
-        for that age. Providers only see the age.
-      </Text>
+      <Text style={styles.hint}>{t("weUseItToKeepTheAge")}</Text>
 
-      <Text style={styles.label}>Interests (optional)</Text>
+      <Text style={styles.label}>{t("interestsOptional")}</Text>
 
       <View style={styles.options}>
         {ACTIVITY_CATEGORIES.map((interest) => {
@@ -146,7 +143,7 @@ export function FamilyProfileForm({
       {saveError ? <Text style={styles.error}>{saveError}</Text> : null}
 
       <Pressable
-        accessibilityLabel="Save profile"
+        accessibilityLabel={t("saveProfile")}
         accessibilityRole="button"
         disabled={isSaving}
         onPress={() => void handleSave()}
@@ -155,7 +152,7 @@ export function FamilyProfileForm({
         {isSaving ? (
           <ActivityIndicator color="white" />
         ) : (
-          <Text style={styles.buttonText}>Save profile</Text>
+          <Text style={styles.buttonText}>{t("saveProfile")}</Text>
         )}
       </Pressable>
     </ScrollView>
