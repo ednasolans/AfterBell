@@ -1,13 +1,13 @@
 # Feature guide: activities and events map (C3)
 
-Customers see the published activities and events on an OpenStreetMap map. Only the items in the visible area are loaded, with the same filters as the search. This guide explains the backend (#170) and the map tab (#171); clustering, the preview and the markers per type (#172–#174) are added here when they are done.
+Customers see the published activities and events on an OpenStreetMap map. Only the items in the visible area are loaded, with the same filters as the search. This guide explains the backend (#170), the map tab (#171) and the clustering (#172); the preview and the markers per type (#173, #174) are added here when they are done.
 
 ## 1. Rules
 
 - The map shows the same activities as the search: **published**, from providers with an **approved profile**, and they match the **same filters** (it reuses `search_activity_matches`).
 - Activities and events that have **finished** (`end_date` before today) are not shown (team decision). Activities without an end date (`whole_year`) are always shown.
 - An activity is placed at the **location of its address** (`addresses.location`, #139). Addresses saved before #139 have no location and are not on the map until the provider saves the technical sheet again (team decision).
-- Several activities at the same address have the same position: clustering (#172) groups them.
+- Several activities at the same address have the same position: they are shown as one point with their number (#172).
 - Only logged-in users can use it.
 
 ## 2. API
@@ -56,14 +56,34 @@ The **Map** tab of customers (`src/app/(customer)/(tabs)/map.tsx`) shows a map o
 - **Tiles:** CARTO Voyager (`https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png`) with `UrlTile` of `react-native-maps`. It is OpenStreetMap data with a cleaner style than the standard OSM one, which has too many colours and icons for this map. The `@2x` tiles are 512 px (`tileSize={512}`), so they look sharp on phone screens. Android hides the Google base map with `mapType="none"` and iOS replaces the Apple one with `shouldReplaceMapContent`, so only these tiles are seen. Maximum zoom 19. No API key is needed. For a more neutral map, `voyager` can be changed to `light_all` (Positron).
 - **Attribution:** "© OpenStreetMap contributors © CARTO" in the bottom right corner, always visible (required by both licences). Each part opens its page (openstreetmap.org/copyright and carto.com/attributions).
 - **Loading:** when the customer stops moving the map (`onRegionChangeComplete`, plus 300 ms), the app calls `activities_in_bbox` with the corners of the visible area. The corners are rounded outwards to 0.001° (about 100 m), so moving the map a little uses the cached markers. The markers of the previous area stay while the new ones load, with a small spinner.
-- **Markers:** one per activity; tapping it shows its title (the preview of #173 will replace it). If `total_count` is bigger than the number of markers, a banner says "Zoom in to see all the activities".
+- **Markers:** one per activity when the map is close; tapping it shows its title (the preview of #173 will replace it). Far away they are grouped (section 4). If `total_count` is bigger than the number of markers, a banner says "Zoom in to see all the activities".
 - **Errors:** a banner with the message; tapping it tries again. The map stays usable.
 - **Filters:** not yet; the map shows every published activity of the area. The backend already accepts them.
 - **Web:** not supported (`react-native-maps` only works on Android and iOS); the app is only used on phones.
 
 `react-native-maps` is included in Expo Go, so no development build is needed. A standalone Android build would need a Google Maps API key, even though the Google tiles are not shown. The free CARTO basemaps are fine for the project (non-commercial, low traffic); a commercial app with many users needs a CARTO plan or another tile provider.
 
-## 4. Files
+## 4. Clustering (#172)
+
+Like Airbnb: far away, nearby activities are grouped in a circle with their number ("12"). Zooming in splits it into smaller groups ("5", "4", "3") and, at the end, into single markers. It uses [Supercluster](https://github.com/mapbox/supercluster), a JavaScript library (it works in Expo Go).
+
+| What the map draws | When | Tapping it |
+|---|---|---|
+| **Single** marker (pin) | One activity alone in its position. | Shows its title (#173: the preview card). |
+| **Place**: circle with the number | Several activities at exactly the same position (the same address). They never split, however close the map gets. | Shows "N activities at this address" (#173: the list of the activities). It does not zoom: it would not split them. |
+| **Cluster**: circle with the number | Activities of nearby positions while the map is far. | Zooms in, centred on it, to the level where it splits (`getClusterExpansionZoom`). |
+
+- **How it works** (`clusters.ts`): the loaded activities are first grouped by exact position (places), and the places are loaded in a Supercluster index. The index is built once per load of the area; moving the map only reads it, without requests to the database. The groups follow the map at once, while the request of the new area waits for the debounce.
+- **Number:** a cluster counts **activities**, not positions: a cluster of a place with 3 activities and another one with 1 shows "4".
+- **Settings:** `radius: 80` (Supercluster pixels, about 40 points on a phone, the size of a marker) and `maxZoom: 16`: from zoom 17 (streets) positions are not grouped. The zoom comes from the region and the width of the screen: `log2(360 × width / (256 × longitudeDelta))`.
+- **Size:** the circle grows with the number: 32 points (fewer than 10), 40 (10 to 49) and 48 (50 or more).
+- **Mix:** each cluster and place knows whether it has only activities (`whole_year` and `temporary`), only events or both (`mix`: `activities`, `events`, `mixed`). The three colours are added in #174; until then every circle is teal.
+- **Limit:** the clusters only count the loaded activities (the 500 closest to the centre). When there are more, the "Zoom in to see all" banner is still shown.
+- **Android:** a marker with its own view is drawn as an image. With `tracksViewChanges` off from the start it can be blank, so it stays on for 500 ms after the circle appears. The map gives the circle a new key when its number changes, so it is drawn again.
+
+**Dependency:** `supercluster` (with `@types/geojson` for its types). It is published only as an ES module, which Jest does not transform from `node_modules`: `package.json` maps it to its UMD file (`moduleNameMapper`). Metro (the app) uses the normal one.
+
+## 5. Files
 
 | File | Content |
 |---|---|
@@ -72,8 +92,9 @@ The **Map** tab of customers (`src/app/(customer)/(tabs)/map.tsx`) shows a map o
 | `mobile/src/lib/database.types.ts` | Regenerated types. |
 | `mobile/src/features/map/api/mapApi.ts` | Calls `activities_in_bbox` and translates its errors. |
 | `mobile/src/features/map/region.ts` | Start region and the corners of a region (rounded and inside the world). |
+| `mobile/src/features/map/clusters.ts` | Places, Supercluster index, zoom of a region and what the map draws. |
 | `mobile/src/features/map/hooks/` | `useStartRegion` (location of the phone) and `useActivitiesInArea` (markers of the area). |
-| `mobile/src/features/map/components/` | `MapTab`, `ActivitiesMap` (map, tiles, markers, banners) and `MapAttribution` (OSM and CARTO). |
+| `mobile/src/features/map/components/` | `MapTab`, `ActivitiesMap` (map, tiles, markers, clusters, banners), `CountMarker` (circle with the number) and `MapAttribution` (OSM and CARTO). |
 
 Run the SQL tests on the local database:
 
