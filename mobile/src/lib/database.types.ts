@@ -209,17 +209,26 @@ export type Database = {
         Row: {
           category_type: string;
           id: string;
+          label_ca: string;
+          label_en: string;
+          label_es: string;
           name: string;
         };
         ComputedFields: never;
         Insert: {
           category_type: string;
           id?: string;
+          label_ca: string;
+          label_en: string;
+          label_es: string;
           name: string;
         };
         Update: {
           category_type?: string;
           id?: string;
+          label_ca?: string;
+          label_en?: string;
+          label_es?: string;
           name?: string;
         };
         Relationships: [];
