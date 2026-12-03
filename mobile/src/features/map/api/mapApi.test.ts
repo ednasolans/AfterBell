@@ -1,3 +1,8 @@
+import {
+  NO_SEARCH_FILTERS,
+  SEARCH_FILTER_ERROR_MESSAGES,
+} from "@/lib/searchFilters";
+
 import { BOUNDS, MAP_ACTIVITY, MAP_EVENT } from "../testFixtures";
 import {
   MAP_ERROR_MESSAGES,
@@ -46,12 +51,51 @@ describe("fetchActivitiesInArea", () => {
 
     await fetchActivitiesInArea(BOUNDS);
 
-    expect(mockRpc).toHaveBeenCalledWith("activities_in_bbox", {
-      p_min_lng: 0.5,
-      p_min_lat: 41.5,
-      p_max_lng: 0.7,
-      p_max_lat: 41.7,
+    expect(mockRpc).toHaveBeenCalledWith(
+      "activities_in_bbox",
+      expect.objectContaining({
+        p_min_lng: 0.5,
+        p_min_lat: 41.5,
+        p_max_lng: 0.7,
+        p_max_lat: 41.7,
+        p_categories: undefined,
+        p_age_min: undefined,
+      }),
+    );
+  });
+
+  it("sends the filters of the search", async () => {
+    mockRpc.mockResolvedValue({ data: [], error: null });
+
+    await fetchActivitiesInArea(BOUNDS, {
+      ...NO_SEARCH_FILTERS,
+      categories: ["music"],
+      ageMin: 6,
+      ageMax: 6,
+      city: " Lleida ",
     });
+
+    expect(mockRpc).toHaveBeenCalledWith(
+      "activities_in_bbox",
+      expect.objectContaining({
+        p_categories: ["music"],
+        p_age_min: 6,
+        p_age_max: 6,
+        p_city: "Lleida",
+      }),
+    );
+  });
+
+  it("does not ask the database with invalid filters", async () => {
+    await expect(
+      fetchActivitiesInArea(BOUNDS, {
+        ...NO_SEARCH_FILTERS,
+        priceMin: 10,
+      }),
+    ).rejects.toThrow(
+      SEARCH_FILTER_ERROR_MESSAGES.search_price_period_required,
+    );
+    expect(mockRpc).not.toHaveBeenCalled();
   });
 
   it("returns the markers and the total of the area", async () => {
@@ -75,7 +119,7 @@ describe("fetchActivitiesInArea", () => {
   it.each([
     ["map_invalid_bounds", MAP_ERROR_MESSAGES.map_invalid_bounds],
     ["map_unknown_type", MAP_ERROR_MESSAGES.map_unknown_type],
-    ["search_query_too_short", MAP_ERROR_MESSAGES.search_query_too_short],
+    ["search_invalid_age_range", MAP_ERROR_MESSAGES.search_invalid_age_range],
   ])("translates the error %s", async (code, message) => {
     mockRpc.mockResolvedValue({ data: null, error: { message: code } });
 
