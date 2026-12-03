@@ -78,6 +78,12 @@ export function ActivityForm({
   const categories = useCategories();
   const { form, updateField, addLanguage, errors, submit, hasUnsavedChanges } =
     useActivityForm({ initialForm, isPublished, onSubmit });
+  const eventTitleKey = initialForm
+    ? "activityFormEditEvent"
+    : "activityFormCreateEvent";
+  const activityTitleKey = initialForm
+    ? "activityFormEditActivity"
+    : "activityFormCreateActivity";
 
   async function handleSave() {
     const saved = await submit();
@@ -94,13 +100,7 @@ export function ActivityForm({
       {typeof header === "function" ? header({ hasUnsavedChanges }) : header}
       <Text style={styles.eyebrow}>{t("activitySetup")}</Text>
       <Text style={styles.title} accessibilityRole="header">
-        {form.type === "event"
-          ? t(initialForm ? "activityFormEditEvent" : "activityFormCreateEvent")
-          : t(
-              initialForm
-                ? "activityFormEditActivity"
-                : "activityFormCreateActivity",
-            )}
+        {t(form.type === "event" ? eventTitleKey : activityTitleKey)}
       </Text>
       <Text style={styles.subtitle}>
         {t("shareTheDetailsFamiliesNeedToFind")}
