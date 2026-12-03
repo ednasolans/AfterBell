@@ -6,7 +6,7 @@ export async function currentUserId(): Promise<string> {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    throw new Error("You must be logged in to manage your profile");
+    throw new Error("You must be logged in");
   }
   return user.id;
 }

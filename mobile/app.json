@@ -52,6 +52,13 @@
         }
       ],
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "AfterBell uses your photos so you can add them to the items you sell.",
+          "cameraPermission": "AfterBell uses the camera so you can take photos of the items you sell."
+        }
+      ],
+      [
         "expo-notifications",
         {
           "color": "#208AEF",

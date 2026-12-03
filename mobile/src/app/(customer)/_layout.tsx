@@ -39,13 +39,21 @@ export default function GroupLayout() {
             }}
           >
             <Stack.Screen
-              name="customer-home"
-              // The home draws its own header, with the active profile
-              options={{ title: "Activities", headerShown: false }}
+              name="(tabs)"
+              // The tabs draw their own headers
+              options={{ headerShown: false }}
             />
             <Stack.Screen
               name="activities/[id]"
               options={{ title: "Activity" }}
+            />
+            <Stack.Screen
+              name="marketplace-items/new"
+              options={{ title: "Sell an item" }}
+            />
+            <Stack.Screen
+              name="marketplace-items/[id]/edit"
+              options={{ title: "Edit item" }}
             />
             <Stack.Screen
               name="my-requests"
