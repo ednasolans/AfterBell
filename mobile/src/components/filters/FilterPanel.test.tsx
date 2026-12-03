@@ -1,15 +1,19 @@
-import { fireEvent, waitFor } from "@testing-library/react-native";
+import { fireEvent, render, waitFor } from "@testing-library/react-native";
+import { type ReactElement } from "react";
 
+import { type AvailableFilters } from "@/lib/availableFilters";
 import { NO_SEARCH_FILTERS, type SearchFilters } from "@/lib/searchFilters";
+import {
+  createQueryClientWrapper,
+  createTestQueryClient,
+} from "@/test-utils/queryClientWrapper";
 
-import { type AvailableFilters } from "../api/fetchAvailableFilters";
-import { renderWithQuery } from "../testFixtures";
 import { FilterPanel } from "./FilterPanel";
 
 jest.mock("@/lib/supabase", () => ({ supabase: {} }));
 
 const mockAvailable = jest.fn();
-jest.mock("../api/fetchAvailableFilters", () => ({
+jest.mock("@/lib/availableFilters", () => ({
   fetchAvailableFilters: () => mockAvailable(),
 }));
 
@@ -46,6 +50,12 @@ beforeEach(() => {
   mockAvailable.mockReset();
   mockAvailable.mockResolvedValue(AVAILABLE);
 });
+
+function renderWithQuery(ui: ReactElement) {
+  return render(ui, {
+    wrapper: createQueryClientWrapper(createTestQueryClient()),
+  });
+}
 
 describe("FilterPanel", () => {
   it("applies no filters when nothing is chosen", async () => {

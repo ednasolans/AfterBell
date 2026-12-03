@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { categoryOptions } from "@/lib/activityCategories";
 import { colors } from "@/theme/colors";
 
-import { useAvailableFilters } from "../hooks/useAvailableFilters";
+import { useAvailableFilters } from "@/lib/useAvailableFilters";
 import { activityIcon, CATEGORY_TINTS } from "@/lib/activityVisuals";
 
 type CategoryShortcutsProps = {

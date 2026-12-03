@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { NO_SEARCH_FILTERS, type SearchFilters } from "@/lib/searchFilters";
 import { colors } from "@/theme/colors";
 
-import { activeFilterChips } from "../filterChips";
+import { activeFilterChips } from "@/lib/filterChips";
 
 type FilterBarProps = {
   filters: SearchFilters;

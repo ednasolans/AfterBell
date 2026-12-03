@@ -45,7 +45,7 @@ jest.mock("../api/searchCatalogActivities", () => ({
     return mockSearch(query, filters, page);
   },
 }));
-jest.mock("../api/fetchAvailableFilters", () => ({
+jest.mock("@/lib/availableFilters", () => ({
   fetchAvailableFilters: () =>
     Promise.resolve({
       categories: ["music", "swimming"],

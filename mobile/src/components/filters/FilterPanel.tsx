@@ -22,12 +22,11 @@ import {
   PRICE_PERIOD_LABELS,
   type PricePeriod,
 } from "@/lib/price";
+import { type AvailableFilters } from "@/lib/availableFilters";
 import { type SearchFilters } from "@/lib/searchFilters";
+import { useAvailableFilters } from "@/lib/useAvailableFilters";
+import { useFilterForm } from "@/lib/useFilterForm";
 import { colors } from "@/theme/colors";
-
-import { type AvailableFilters } from "../api/fetchAvailableFilters";
-import { useAvailableFilters } from "../hooks/useAvailableFilters";
-import { useFilterForm } from "../hooks/useFilterForm";
 
 // The "any" option of the city and price period selectors (no filter)
 const ANY = "";
