@@ -3,7 +3,7 @@ import { type TablesUpdate } from "@/lib/database.types";
 import { supabase } from "@/lib/supabase";
 
 import { type ProfileForm, type ProfileStatus } from "../types";
-import { currentUserId } from "./currentUserId";
+import { currentUserId } from "@/lib/currentUserId";
 
 // Changes the logged-in provider's profile when its status is one of
 // `statuses`. Throws `notFound` when no row was changed.

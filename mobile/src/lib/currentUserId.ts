@@ -7,7 +7,7 @@ export async function currentUserId(): Promise<string> {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    throw new Error(tr("youMustBeLoggedInToManage"));
+    throw new Error(tr("signInRequired"));
   }
   return user.id;
 }
