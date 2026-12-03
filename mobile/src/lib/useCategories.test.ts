@@ -10,8 +10,16 @@ import {
 jest.mock("@/lib/categories", () => ({ fetchCategories: jest.fn() }));
 
 const CATEGORIES = [
-  { name: "football", type: "collective" as const },
-  { name: "music", type: "individual" as const },
+  {
+    name: "football",
+    type: "collective" as const,
+    labels: { ca: "Futbol", es: "Fútbol", en: "Football" },
+  },
+  {
+    name: "music",
+    type: "individual" as const,
+    labels: { ca: "Música", es: "Música", en: "Music" },
+  },
 ];
 
 beforeEach(() => {
@@ -42,6 +50,15 @@ describe("useCategories", () => {
 
     expect(second.result.current.data).toEqual(CATEGORIES);
     expect(fetchCategories).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not fetch before a session is available", async () => {
+    const { result } = await renderHook(() => useCategories(false), {
+      wrapper: createQueryClientWrapper(createTestQueryClient()),
+    });
+
+    expect(result.current.fetchStatus).toBe("idle");
+    expect(fetchCategories).not.toHaveBeenCalled();
   });
 
   it("reports the error when the catalogue cannot be loaded", async () => {

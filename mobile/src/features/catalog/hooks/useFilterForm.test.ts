@@ -2,7 +2,7 @@ import { act, renderHook } from "@testing-library/react-native";
 
 import { NO_SEARCH_FILTERS, type SearchFilters } from "@/lib/searchFilters";
 
-import { SEARCH_ERROR_MESSAGES } from "../api/searchActivities";
+import { searchErrorMessage } from "../api/searchActivities";
 import { useFilterForm } from "./useFilterForm";
 
 jest.mock("@/lib/supabase", () => ({ supabase: {} }));
@@ -63,7 +63,7 @@ describe("useFilterForm", () => {
     expect(applied).toBe(false);
     expect(onApply).not.toHaveBeenCalled();
     expect(result.current.errors).toEqual({
-      age: SEARCH_ERROR_MESSAGES.search_invalid_age_range,
+      age: searchErrorMessage("search_invalid_age_range"),
     });
 
     await act(() => result.current.updateField("ageMax", 12));

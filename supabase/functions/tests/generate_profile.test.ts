@@ -215,3 +215,37 @@ Deno.test("a missing LLM configuration returns a clear 500 error", async () => {
   assertEquals(status, 500);
   assertEquals(body.error.code, "llm_not_configured");
 });
+Deno.test("the profile prompt uses the requested language and preserves the approval flow", async () => {
+  const repo = new FakeRepo();
+  const headline = "Classes de música a Lleida";
+  const content = JSON.stringify({ headline, description: Array(30).fill("música").join(" ") });
+  const req = new Request("http://localhost/generate-profile", {
+    method: "POST",
+    body: JSON.stringify({ locale: "ca" }),
+  });
+  const res = await handleRequest(req, deps(repo, (messages) => {
+    assertEquals(messages[0].content.includes("write everything in Catalan"), true);
+    return Promise.resolve(answer(content));
+  }));
+
+  assertEquals(res.status, 200);
+  assertEquals(repo.saved[0].headline, headline);
+  assertEquals(repo.savedStatus, "draft");
+});
+
+Deno.test("does not generate a profile for an unsupported locale", async () => {
+  const repo = new FakeRepo();
+  let called = false;
+  const req = new Request("http://localhost/generate-profile", {
+    method: "POST",
+    body: JSON.stringify({ locale: "toString" }),
+  });
+  const res = await handleRequest(req, deps(repo, () => {
+    called = true;
+    return Promise.resolve(answer(VALID_ANSWER));
+  }));
+
+  assertEquals(res.status, 400);
+  assertEquals(called, false);
+  assertEquals(repo.saved.length, 0);
+});

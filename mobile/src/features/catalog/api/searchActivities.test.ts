@@ -2,11 +2,9 @@ import { type Tables } from "@/lib/database.types";
 import { NO_SEARCH_FILTERS, type SearchFilters } from "@/lib/searchFilters";
 
 import {
-  SEARCH_ERROR_MESSAGES,
+  searchErrorMessage,
   SEARCH_MAX_LENGTH,
   SEARCH_PAGE_SIZE,
-  SEARCH_TOO_LONG_MESSAGE,
-  SEARCH_TOO_SHORT_MESSAGE,
   countSearchActivities,
   searchActivities,
   searchFilterErrors,
@@ -57,7 +55,9 @@ describe("validateSearchQuery", () => {
   });
 
   it("rejects one character, even with spaces around", () => {
-    expect(validateSearchQuery(" a ")).toBe(SEARCH_TOO_SHORT_MESSAGE);
+    expect(validateSearchQuery(" a ")).toBe(
+      "Type at least 2 characters to search.",
+    );
   });
 
   it("accepts two characters", () => {
@@ -67,7 +67,7 @@ describe("validateSearchQuery", () => {
   it("accepts the maximum length and rejects one more", () => {
     expect(validateSearchQuery("a".repeat(SEARCH_MAX_LENGTH))).toBeNull();
     expect(validateSearchQuery("a".repeat(SEARCH_MAX_LENGTH + 1))).toBe(
-      SEARCH_TOO_LONG_MESSAGE,
+      "The search can have at most 100 characters.",
     );
   });
 });
@@ -104,21 +104,21 @@ describe("searchActivities", () => {
 
   it("does not call the database with a text that is too short", async () => {
     await expect(searchActivities("a")).rejects.toThrow(
-      SEARCH_TOO_SHORT_MESSAGE,
+      "Type at least 2 characters to search.",
     );
     expect(mockRpc).not.toHaveBeenCalled();
   });
 
   it.each([
-    ["search_query_too_short", SEARCH_TOO_SHORT_MESSAGE],
-    ["search_query_too_long", SEARCH_TOO_LONG_MESSAGE],
+    ["search_query_too_short", "Type at least 2 characters to search."],
+    ["search_query_too_long", "The search can have at most 100 characters."],
     [
       "search_unknown_category",
       "One of the selected categories does not exist.",
     ],
     [
       "search_invalid_age_range",
-      SEARCH_ERROR_MESSAGES.search_invalid_age_range,
+      searchErrorMessage("search_invalid_age_range"),
     ],
     ["search_unknown_price_period", "The price period is not valid."],
     ["connection lost", "connection lost"],
@@ -179,7 +179,7 @@ describe("searchActivities", () => {
   it("does not call the database with invalid filters", async () => {
     await expect(
       searchActivities("musica", { ...NO_SEARCH_FILTERS, priceMax: 20 }),
-    ).rejects.toThrow(SEARCH_ERROR_MESSAGES.search_price_period_required);
+    ).rejects.toThrow(searchErrorMessage("search_price_period_required"));
     expect(mockRpc).not.toHaveBeenCalled();
   });
 });
@@ -209,7 +209,7 @@ describe("countSearchActivities", () => {
 
   it("does not call the database with a text that is too short", async () => {
     await expect(countSearchActivities("a")).rejects.toThrow(
-      SEARCH_TOO_SHORT_MESSAGE,
+      "Type at least 2 characters to search.",
     );
     expect(mockRpc).not.toHaveBeenCalled();
   });
@@ -221,7 +221,7 @@ describe("countSearchActivities", () => {
     });
 
     await expect(countSearchActivities("musica")).rejects.toThrow(
-      SEARCH_TOO_LONG_MESSAGE,
+      "The search can have at most 100 characters.",
     );
   });
 });
@@ -270,7 +270,7 @@ describe("validateSearchFilters", () => {
     ],
   ])("rejects %s", (_name, change, code) => {
     expect(validateSearchFilters({ ...VALID, ...change })).toBe(
-      SEARCH_ERROR_MESSAGES[code],
+      searchErrorMessage(code),
     );
   });
 
@@ -310,7 +310,7 @@ describe("validateSearchFilters", () => {
   it("reports the age error first when both ranges are wrong", () => {
     expect(
       validateSearchFilters({ ...VALID, ageMin: 10, ageMax: 9, priceMin: -1 }),
-    ).toBe(SEARCH_ERROR_MESSAGES.search_invalid_age_range);
+    ).toBe(searchErrorMessage("search_invalid_age_range"));
   });
 });
 
@@ -328,14 +328,14 @@ describe("searchFilterErrors", () => {
         priceMax: 5,
       }),
     ).toEqual({
-      age: SEARCH_ERROR_MESSAGES.search_invalid_age_range,
-      price: SEARCH_ERROR_MESSAGES.search_price_period_required,
+      age: searchErrorMessage("search_invalid_age_range"),
+      price: searchErrorMessage("search_price_period_required"),
     });
   });
 
   it("prefers the range error to the missing period", () => {
     expect(
       searchFilterErrors({ ...NO_SEARCH_FILTERS, priceMin: 9, priceMax: 5 }),
-    ).toEqual({ price: SEARCH_ERROR_MESSAGES.search_invalid_price_range });
+    ).toEqual({ price: searchErrorMessage("search_invalid_price_range") });
   });
 });

@@ -64,7 +64,7 @@ describe("FamilyProfileForm", () => {
     ).toBeTruthy();
 
     expect(
-      screen.getByText("music").parent?.props.accessibilityState,
+      screen.getByText("Music").parent?.props.accessibilityState,
     ).toEqual({ checked: true });
   });
 
@@ -111,7 +111,7 @@ describe("FamilyProfileForm", () => {
       />,
     );
 
-    await fireEvent.press(screen.getByText("swimming"));
+    await fireEvent.press(screen.getByText("Swimming"));
 
     await fireEvent.press(
       screen.getByLabelText("Save profile"),
@@ -141,7 +141,7 @@ describe("FamilyProfileForm", () => {
       />,
     );
 
-    await fireEvent.press(screen.getByText("music"));
+    await fireEvent.press(screen.getByText("Music"));
 
     await fireEvent.press(
       screen.getByLabelText("Save profile"),

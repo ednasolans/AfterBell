@@ -209,20 +209,59 @@ export type Database = {
         Row: {
           category_type: string;
           id: string;
+          label_ca: string;
+          label_en: string;
+          label_es: string;
           name: string;
         };
         ComputedFields: never;
         Insert: {
           category_type: string;
           id?: string;
+          label_ca: string;
+          label_en: string;
+          label_es: string;
           name: string;
         };
         Update: {
           category_type?: string;
           id?: string;
+          label_ca?: string;
+          label_en?: string;
+          label_es?: string;
           name?: string;
         };
         Relationships: [];
+      };
+      content_translations: {
+        Row: {
+          description: string;
+          locale: string;
+          provider_id: string;
+          source_hash: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          description: string;
+          locale: string;
+          provider_id: string;
+          source_hash: string;
+        };
+        Update: {
+          description?: string;
+          locale?: string;
+          provider_id?: string;
+          source_hash?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "content_translations_provider_id_fkey";
+            columns: ["provider_id"];
+            isOneToOne: false;
+            referencedRelation: "provider_profiles";
+            referencedColumns: ["provider_id"];
+          },
+        ];
       };
       enrolment_requests: {
         Row: {

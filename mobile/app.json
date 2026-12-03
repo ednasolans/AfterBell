@@ -51,6 +51,7 @@
           "locationWhenInUsePermission": "AfterBell uses your location to find your town and show activities near you."
         }
       ],
+      "expo-localization",
       [
         "expo-image-picker",
         {

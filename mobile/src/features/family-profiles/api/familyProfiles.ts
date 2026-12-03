@@ -1,9 +1,7 @@
+import { tr } from "@/lib/i18n/i18n";
 
 import { supabase } from "@/lib/supabase";
-import type {
-  FamilyProfile,
-  FamilyProfileFormValues,
-} from "../types";
+import type { FamilyProfile, FamilyProfileFormValues } from "../types";
 
 export async function getFamilyGroupId(): Promise<string> {
   const {
@@ -12,7 +10,7 @@ export async function getFamilyGroupId(): Promise<string> {
   } = await supabase.auth.getUser();
 
   if (authError) throw authError;
-  if (!user) throw new Error("You must be logged in");
+  if (!user) throw new Error(tr("signInRequired"));
 
   const { data, error } = await supabase
     .from("family_group_members")
@@ -40,9 +38,7 @@ export async function fetchFamilyProfiles(): Promise<FamilyProfile[]> {
   return data ?? [];
 }
 
-export async function fetchFamilyProfile(
-  id: string,
-): Promise<FamilyProfile> {
+export async function fetchFamilyProfile(id: string): Promise<FamilyProfile> {
   const groupId = await getFamilyGroupId();
 
   const { data, error } = await supabase
@@ -63,7 +59,7 @@ export async function createFamilyProfile(
   const groupId = await getFamilyGroupId();
 
   if (!values.dateOfBirth) {
-    throw new Error("Date of birth is required");
+    throw new Error(tr("dateOfBirthIsRequired"));
   }
 
   const { data, error } = await supabase
@@ -89,7 +85,7 @@ export async function updateFamilyProfile(
   const groupId = await getFamilyGroupId();
 
   if (!values.dateOfBirth) {
-    throw new Error("Date of birth is required");
+    throw new Error(tr("dateOfBirthIsRequired"));
   }
 
   const { data, error } = await supabase

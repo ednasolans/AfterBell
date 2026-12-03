@@ -122,4 +122,4 @@ the sheet, the function sends the title, start date and end date of each one.
   `toPromptData`, so incomplete data does not break the generation.
 - The dates are read on each generation, so the next profile uses the current
   ones. Regenerating an approved profile belongs to C2.
-- The prompt is `profile-v6`.
+- The prompt is `profile-v7`. The app sends its active locale (`ca`, `es` or `en`) to generate the headline and description in that language. Requests without a locale default to English. A generated profile still goes through the usual approval flow.

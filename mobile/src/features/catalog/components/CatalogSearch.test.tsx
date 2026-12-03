@@ -188,6 +188,7 @@ describe("CatalogSearch", () => {
     expect(screen.getByText("Piano lessons")).toBeTruthy();
     expect(mockSummary).toHaveBeenCalledWith(
       { ...NO_SEARCH_FILTERS, query: "piano" },
+      "en",
       expect.anything(),
     );
   });
@@ -370,6 +371,7 @@ describe("CatalogSearch", () => {
       await waitFor(() =>
         expect(mockSummary).toHaveBeenCalledWith(
           { ...LLEIDA_MUSIC, query: null },
+          "en",
           expect.anything(),
         ),
       );

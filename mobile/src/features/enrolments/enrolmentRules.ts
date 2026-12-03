@@ -1,3 +1,4 @@
+import { tr, type TranslationKey } from "@/lib/i18n/i18n";
 import { type Activity, isFinished } from "@/lib/activity";
 
 import {
@@ -12,12 +13,12 @@ import {
 // customer, so only finished and full ones are left.
 export type Availability = "available" | "finished" | "full";
 
-export const UNAVAILABLE_MESSAGES: Record<
+export const UNAVAILABLE_MESSAGE_KEYS: Record<
   Exclude<Availability, "available">,
-  string
+  TranslationKey
 > = {
-  finished: "This activity has finished, so it does not accept requests.",
-  full: "This activity is full. You can ask again if a place becomes free.",
+  finished: "thisActivityHasFinishedSoItDoes",
+  full: "thisActivityIsFullYouCanAsk",
 };
 
 export function getAvailability(
@@ -74,7 +75,7 @@ export function formatPlaces({
   maxParticipants,
 }: Pick<ActivityPlaces, "takenPlaces" | "maxParticipants">): string {
   return maxParticipants === null
-    ? `${takenPlaces} (no limit)`
+    ? tr("countNoLimit", { count: takenPlaces })
     : `${takenPlaces} / ${maxParticipants}`;
 }
 
@@ -88,5 +89,5 @@ export function isFullActivity({
 export function formatProfileAge({
   familyProfileAge,
 }: Pick<ReceivedEnrolmentRequest, "familyProfileAge">): string {
-  return `${familyProfileAge} years old`;
+  return tr("countYearsOld", { count: familyProfileAge });
 }

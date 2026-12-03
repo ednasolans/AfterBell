@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/i18n";
 import { type EnrolmentRequestForm } from "./types";
 
 export type EnrolmentRequestErrors = Partial<
@@ -12,10 +13,12 @@ export function validateEnrolmentRequest(
 ): EnrolmentRequestErrors {
   const errors: EnrolmentRequestErrors = {};
   if (form.profileIds.length === 0) {
-    errors.profileIds = "Choose who would attend";
+    errors.profileIds = tr("chooseWhoWouldAttend");
   }
   if (form.message.trim().length > MESSAGE_MAX_LENGTH) {
-    errors.message = `The message can have up to ${MESSAGE_MAX_LENGTH} characters`;
+    errors.message = tr("theMessageCanHaveUpToMax", {
+      max: MESSAGE_MAX_LENGTH,
+    });
   }
   return errors;
 }

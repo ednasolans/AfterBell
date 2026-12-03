@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 type ErrorViewProps = {
@@ -7,6 +8,7 @@ type ErrorViewProps = {
 
 // Full-screen error with a button to try again
 export function ErrorView({ message, onRetry }: ErrorViewProps) {
+  const { t } = useTranslation();
   return (
     <View style={styles.container}>
       <Text style={styles.message}>{message}</Text>
@@ -15,7 +17,7 @@ export function ErrorView({ message, onRetry }: ErrorViewProps) {
         accessibilityRole="button"
         style={styles.button}
       >
-        <Text style={styles.buttonText}>Try again</Text>
+        <Text style={styles.buttonText}>{t("tryAgain")}</Text>
       </Pressable>
     </View>
   );

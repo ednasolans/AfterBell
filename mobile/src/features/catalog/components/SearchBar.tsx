@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 import { type Ref } from "react";
 import {
@@ -29,6 +30,7 @@ export function SearchBar({
   onClear,
   ref,
 }: Readonly<SearchBarProps>) {
+  const { t } = useTranslation();
   return (
     <View style={styles.bar}>
       <Ionicons name="search" size={20} color={colors.primaryDark} />
@@ -38,18 +40,18 @@ export function SearchBar({
         value={value}
         onChangeText={onChangeText}
         onSubmitEditing={onSubmit}
-        placeholder="Search activities, tutors or providers"
+        placeholder={t("searchActivitiesTutorsOrProviders")}
         placeholderTextColor={colors.textMuted}
         returnKeyType="search"
         autoCorrect={false}
         // One more than the limit, so the "too long" message can be seen
         maxLength={SEARCH_MAX_LENGTH + 1}
-        accessibilityLabel="Search activities"
+        accessibilityLabel={t("searchActivities")}
       />
       {value.length > 0 ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Clear search"
+          accessibilityLabel={t("clearSearch")}
           onPress={onClear}
           hitSlop={8}
         >

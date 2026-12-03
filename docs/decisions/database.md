@@ -106,6 +106,9 @@ erDiagram
         uuid id PK
         text name "unique, immutable"
         text category_type "individual | collective"
+        text label_ca
+        text label_es
+        text label_en
     }
     LANGUAGES {
         uuid id PK
