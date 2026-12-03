@@ -1,6 +1,6 @@
 # Feature guide: activities and events map (C3)
 
-Customers see the published activities and events on an OpenStreetMap map. Only the items in the visible area are loaded, with the same filters as the search. This guide explains the backend (#170), the map tab (#171), the clustering (#172) and the preview and filters (#173); the markers per type (#174) are added here when they are done.
+Customers see the published activities and events on an OpenStreetMap map. Only the items in the visible area are loaded, with the same filters as the search. This guide explains the backend (#170), the map tab (#171), the clustering (#172), the preview and filters (#173) and the markers per type (#174).
 
 ## 1. Rules
 
@@ -56,7 +56,7 @@ The **Map** tab of customers (`src/app/(customer)/(tabs)/map.tsx`) shows a map o
 - **Tiles:** the humanitarian style (HOT) of OpenStreetMap France (`https://a.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png`) with `UrlTile` of `react-native-maps`. It is OpenStreetMap data with softer colours than the standard OSM style, and it needs no API key. Android hides the Google base map with `mapType="none"` and iOS replaces the Apple one with `shouldReplaceMapContent`, so only these tiles are seen. Maximum zoom 19. The tiles are 256 px (there are no retina tiles), so they are a little less sharp. CARTO Voyager was tried first, but it now needs an API key and shows "API KEY REQUIRED" without one. A nicer style with retina tiles (Stadia Maps Alidade Smooth or MapTiler) needs a free API key: pending the team's decision.
 - **Attribution:** "© OpenStreetMap contributors" and "Style: HOT" in the bottom right corner, always visible (required by the OSM licence and the terms of the tiles). Each part opens its page (openstreetmap.org/copyright and hotosm.org).
 - **Loading:** when the customer stops moving the map (`onRegionChangeComplete`, plus 300 ms), the app calls `activities_in_bbox` with the corners of the visible area. The corners are rounded outwards to 0.001° (about 100 m), so moving the map a little uses the cached markers. The markers of the previous area stay while the new ones load, with a small spinner.
-- **Markers:** one per activity when the map is close; tapping it shows its preview (section 5). Far away they are grouped (section 4). If `total_count` is bigger than the number of markers, a banner says "Zoom in to see all the activities".
+- **Markers:** one per activity when the map is close, with the colour and icon of its type (section 6); tapping it shows its preview (section 5). Far away they are grouped (section 4). If `total_count` is bigger than the number of markers, a banner says "Zoom in to see all the activities".
 - **Errors:** a banner with the message; tapping it tries again. The map stays usable.
 - **Filters:** the same as the search, above the map (section 5).
 - **Web:** not supported (`react-native-maps` only works on Android and iOS); the app is only used on phones.
@@ -77,7 +77,7 @@ Like Airbnb: far away, nearby activities are grouped in a circle with their numb
 - **Number:** a cluster counts **activities**, not positions: a cluster of a place with 3 activities and another one with 1 shows "4".
 - **Settings:** `radius: 80` (Supercluster pixels, about 40 points on a phone, the size of a marker) and `maxZoom: 16`: from zoom 17 (streets) positions are not grouped. The zoom comes from the region and the width of the screen: `log2(360 × width / (256 × longitudeDelta))`.
 - **Size:** the circle grows with the number: 32 points (fewer than 10), 40 (10 to 49) and 48 (50 or more).
-- **Mix:** each cluster and place knows whether it has only activities (`whole_year` and `temporary`), only events or both (`mix`: `activities`, `events`, `mixed`). The three colours are added in #174; until then every circle is teal.
+- **Mix:** each cluster and place knows whether it has only activities (`whole_year` and `temporary`), only events or both (`mix`: `activities`, `events`, `mixed`). Each one has its colour (section 6).
 - **Limit:** the clusters only count the loaded activities (the 500 closest to the centre). When there are more, the "Zoom in to see all" banner is still shown.
 - **Android:** a marker with its own view is drawn as an image. With `tracksViewChanges` off from the start it can be blank, so it stays on for 500 ms after the circle appears. The map gives the circle a new key when its number changes, so it is drawn again.
 
@@ -102,7 +102,24 @@ Like Airbnb: far away, nearby activities are grouped in a circle with their numb
 - **Profile age:** like in the home, the age of the profile being explored becomes the age filter, and the customer can remove its chip (`useProfileSearchFilters`, shared with `CatalogSearch`).
 - The bar, the panel and their logic were in `features/catalog`. Features do not import from other features, so they were moved to `components/filters/` and `lib/` (`git mv`, no change in the home).
 
-## 6. Files
+## 6. Markers per type (#174)
+
+Activities and events can be told apart on the map, also when they are grouped:
+
+| Colour | Means | Single marker |
+|---|---|---|
+| Teal (`colors.primary`, the brand) | Only activities (`whole_year` and `temporary`) | Circle with a group of people |
+| Orange (`#d9731f`) | Only events | Circle with a calendar |
+| Purple (`#7048c4`) | Activities and events together | — (only clusters and places) |
+
+- **Every marker has the colour of what it has inside:** single markers, places (the same address) and clusters. A cluster far away already says if there are events in that zone.
+- **Single markers are a circle with an icon**, not the native pin: the icon tells them apart without seeing the colours (colour blindness), and Android only takes a hue for the native pin, not an exact colour.
+- **Legend** in the bottom left corner (`MapLegend`), above the attribution line. The preview covers it while it is open.
+- **Accessibility:** each marker has a name: "Event: Christmas concert", "12 activities, activities and events".
+- `CircleMarker` is the base of every marker (circle, colour, white border, centred). The colours live in `markerColors.ts`, so the legend does not load the native map module. `MAP_MIXES` and `MAP_MIX_LABELS` (`types.ts`) are the value list of the three kinds.
+- The key of a circle includes its number and its mix: when either changes, it is drawn again (Android, see `tracksViewChanges` in section 4).
+
+## 7. Files
 
 | File | Content |
 |---|---|
@@ -113,7 +130,8 @@ Like Airbnb: far away, nearby activities are grouped in a circle with their numb
 | `mobile/src/features/map/region.ts` | Start region and the corners of a region (rounded and inside the world). |
 | `mobile/src/features/map/clusters.ts` | Places, Supercluster index, zoom of a region and what the map draws. |
 | `mobile/src/features/map/hooks/` | `useStartRegion` (location of the phone) and `useActivitiesInArea` (markers of the area). |
-| `mobile/src/features/map/components/` | `MapTab` (filters and map), `ActivitiesMap` (map, tiles, markers, clusters, banners, preview), `CountMarker` (circle with the number), `MapPreview` and `MapPreviewCard` (preview), `MapAttribution` (OSM and HOT). |
+| `mobile/src/features/map/components/` | `MapTab` (filters and map), `ActivitiesMap` (map, tiles, markers, clusters, banners, preview), `CircleMarker` (base of the markers), `ActivityMarker` (one activity), `CountMarker` (circle with the number), `MapLegend`, `MapPreview` and `MapPreviewCard` (preview), `MapAttribution` (OSM and HOT). |
+| `mobile/src/features/map/markerColors.ts` | The colour of each kind of point. |
 | `mobile/src/components/filters/`, `mobile/src/lib/searchFilters.ts`, `mobile/src/lib/useProfileSearchFilters.ts` | Filters shared with the search of the home. |
 
 Run the SQL tests on the local database:
