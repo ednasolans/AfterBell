@@ -1,6 +1,6 @@
 # Feature guide: activities and events map (C3)
 
-Customers see the published activities and events on an OpenStreetMap map. Only the items in the visible area are loaded, with the same filters as the search. This guide explains the backend (#170), the map tab (#171) and the clustering (#172); the preview and the markers per type (#173, #174) are added here when they are done.
+Customers see the published activities and events on an OpenStreetMap map. Only the items in the visible area are loaded, with the same filters as the search. This guide explains the backend (#170), the map tab (#171), the clustering (#172) and the preview and filters (#173); the markers per type (#174) are added here when they are done.
 
 ## 1. Rules
 
@@ -56,9 +56,9 @@ The **Map** tab of customers (`src/app/(customer)/(tabs)/map.tsx`) shows a map o
 - **Tiles:** the humanitarian style (HOT) of OpenStreetMap France (`https://a.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png`) with `UrlTile` of `react-native-maps`. It is OpenStreetMap data with softer colours than the standard OSM style, and it needs no API key. Android hides the Google base map with `mapType="none"` and iOS replaces the Apple one with `shouldReplaceMapContent`, so only these tiles are seen. Maximum zoom 19. The tiles are 256 px (there are no retina tiles), so they are a little less sharp. CARTO Voyager was tried first, but it now needs an API key and shows "API KEY REQUIRED" without one. A nicer style with retina tiles (Stadia Maps Alidade Smooth or MapTiler) needs a free API key: pending the team's decision.
 - **Attribution:** "© OpenStreetMap contributors" and "Style: HOT" in the bottom right corner, always visible (required by the OSM licence and the terms of the tiles). Each part opens its page (openstreetmap.org/copyright and hotosm.org).
 - **Loading:** when the customer stops moving the map (`onRegionChangeComplete`, plus 300 ms), the app calls `activities_in_bbox` with the corners of the visible area. The corners are rounded outwards to 0.001° (about 100 m), so moving the map a little uses the cached markers. The markers of the previous area stay while the new ones load, with a small spinner.
-- **Markers:** one per activity when the map is close; tapping it shows its title (the preview of #173 will replace it). Far away they are grouped (section 4). If `total_count` is bigger than the number of markers, a banner says "Zoom in to see all the activities".
+- **Markers:** one per activity when the map is close; tapping it shows its preview (section 5). Far away they are grouped (section 4). If `total_count` is bigger than the number of markers, a banner says "Zoom in to see all the activities".
 - **Errors:** a banner with the message; tapping it tries again. The map stays usable.
-- **Filters:** not yet; the map shows every published activity of the area. The backend already accepts them.
+- **Filters:** the same as the search, above the map (section 5).
 - **Web:** not supported (`react-native-maps` only works on Android and iOS); the app is only used on phones.
 
 `react-native-maps` is included in Expo Go, so no development build is needed. A standalone Android build would need a Google Maps API key, even though the Google tiles are not shown. The OpenStreetMap France tile server is free and run by volunteers: it is fine for the project, but an app with many users needs its own tile provider.
@@ -69,8 +69,8 @@ Like Airbnb: far away, nearby activities are grouped in a circle with their numb
 
 | What the map draws | When | Tapping it |
 |---|---|---|
-| **Single** marker (pin) | One activity alone in its position. | Shows its title (#173: the preview card). |
-| **Place**: circle with the number | Several activities at exactly the same position (the same address). They never split, however close the map gets. | Shows "N activities at this address" (#173: the list of the activities). It does not zoom: it would not split them. |
+| **Single** marker (pin) | One activity alone in its position. | Shows its preview card (section 5). |
+| **Place**: circle with the number | Several activities at exactly the same position (the same address). They never split, however close the map gets. | Shows the list of its activities (section 5). It does not zoom: it would not split them. |
 | **Cluster**: circle with the number | Activities of nearby positions while the map is far. | Zooms in, centred on it, to the level where it splits (`getClusterExpansionZoom`). |
 
 - **How it works** (`clusters.ts`): the loaded activities are first grouped by exact position (places), and the places are loaded in a Supercluster index. The index is built once per load of the area; moving the map only reads it, without requests to the database. The groups follow the map at once, while the request of the new area waits for the debounce.
@@ -83,7 +83,26 @@ Like Airbnb: far away, nearby activities are grouped in a circle with their numb
 
 **Dependency:** `supercluster` (with `@types/geojson` for its types). It is published only as an ES module, which Jest does not transform from `node_modules`: `package.json` maps it to its UMD file (`moduleNameMapper`). Metro (the app) uses the normal one.
 
-## 5. Files
+## 5. Preview and filters (#173)
+
+**Preview.** Tapping a marker opens a panel at the bottom of the map (`MapPreview`):
+
+- **One activity:** its card (`MapPreviewCard`) with the image of its category, the name, the type and category ("Event · Music"), the dates (temporary activities and events) and the price.
+- **A place** (several activities at the same address): the title "N activities at this address" and one card per activity. A long list scrolls inside the panel (half of the screen at most), so the map stays visible.
+- **Tapping a card** opens the detail of the activity (`/activities/[id]`, the same screen as the home, with the enrolment request). The screen (`map.tsx`) decides the navigation; the feature only calls `onOpen(id)`.
+- **Closing:** the ✕ of the panel, or tapping the map outside a marker. iOS also tells the map when a marker is tapped (`action: "marker-press"`), and then the panel stays.
+- **Clusters** do not open a preview: they zoom in (section 4).
+- The native callouts (the title over the pin) are not used anymore.
+- Changing the filters closes the preview: its activity may not match them.
+
+**Filters.** Above the map there is the same **Filters** bar as in the home (`FilterBar`: button, chips and "Clear all") and the same panel (`FilterPanel`). There is no search text nor the category row, so the map keeps its space.
+
+- `activities_in_bbox` receives the filters with the same arguments as the search (`toSearchFilterArgs` in `lib/searchFilters.ts`), validated in the app first. They are part of the query key, so changing them loads the markers again.
+- **Own filters:** filtering on the map does not change the home, and the other way round.
+- **Profile age:** like in the home, the age of the profile being explored becomes the age filter, and the customer can remove its chip (`useProfileSearchFilters`, shared with `CatalogSearch`).
+- The bar, the panel and their logic were in `features/catalog`. Features do not import from other features, so they were moved to `components/filters/` and `lib/` (`git mv`, no change in the home).
+
+## 6. Files
 
 | File | Content |
 |---|---|
@@ -94,7 +113,8 @@ Like Airbnb: far away, nearby activities are grouped in a circle with their numb
 | `mobile/src/features/map/region.ts` | Start region and the corners of a region (rounded and inside the world). |
 | `mobile/src/features/map/clusters.ts` | Places, Supercluster index, zoom of a region and what the map draws. |
 | `mobile/src/features/map/hooks/` | `useStartRegion` (location of the phone) and `useActivitiesInArea` (markers of the area). |
-| `mobile/src/features/map/components/` | `MapTab`, `ActivitiesMap` (map, tiles, markers, clusters, banners), `CountMarker` (circle with the number) and `MapAttribution` (OSM and HOT). |
+| `mobile/src/features/map/components/` | `MapTab` (filters and map), `ActivitiesMap` (map, tiles, markers, clusters, banners, preview), `CountMarker` (circle with the number), `MapPreview` and `MapPreviewCard` (preview), `MapAttribution` (OSM and HOT). |
+| `mobile/src/components/filters/`, `mobile/src/lib/searchFilters.ts`, `mobile/src/lib/useProfileSearchFilters.ts` | Filters shared with the search of the home. |
 
 Run the SQL tests on the local database:
 
