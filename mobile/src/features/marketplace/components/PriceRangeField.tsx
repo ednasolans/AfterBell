@@ -1,4 +1,5 @@
 import { Slider } from "@miblanchard/react-native-slider";
+import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
 import { formatAmount } from "@/lib/price";
@@ -27,12 +28,13 @@ type ThumbProps = {
 // One thumb of the slider. Screen readers cannot drag it: they move it one
 // euro at a time with the increment and decrement actions.
 function Thumb({ index, low, high, top, onChange }: Readonly<ThumbProps>) {
+  const { t } = useTranslation();
   const value = index === 0 ? low : high;
   return (
     <View
       accessible
       accessibilityRole="adjustable"
-      accessibilityLabel={index === 0 ? "Minimum price" : "Maximum price"}
+      accessibilityLabel={index === 0 ? t("minimumPrice") : t("maximumPrice")}
       accessibilityValue={{ min: 0, max: top, now: value, text: `${value} €` }}
       accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
       onAccessibilityAction={(event) => {
@@ -58,6 +60,7 @@ export function PriceRangeField({
   priceMax,
   onChange,
 }: Readonly<PriceRangeFieldProps>) {
+  const { t } = useTranslation();
   const low = priceMin ?? 0;
   // The top can go down when items are sold: a limit above it is not shown
   const high = Math.min(priceMax ?? top, top);
@@ -65,7 +68,7 @@ export function PriceRangeField({
   return (
     <View>
       <Text style={styles.title} accessibilityRole="header">
-        Price
+        {t("price")}
       </Text>
       <Text style={styles.range}>
         {`${formatAmount(low)} € – ${formatAmount(high)} €`}

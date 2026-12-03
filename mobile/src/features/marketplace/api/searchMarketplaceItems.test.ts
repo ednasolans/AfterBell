@@ -1,3 +1,4 @@
+import { i18n } from "@/lib/i18n/i18n";
 import { searchTooLongMessage, searchTooShortMessage } from "@/lib/searchText";
 import {
   MARKETPLACE_ITEM,
@@ -5,10 +6,7 @@ import {
 } from "@/test-utils/marketplaceItemFixtures";
 
 import { NO_MARKETPLACE_FILTERS } from "../types";
-import {
-  MARKETPLACE_SEARCH_ERROR_MESSAGES,
-  searchMarketplaceItems,
-} from "./searchMarketplaceItems";
+import { searchMarketplaceItems } from "./searchMarketplaceItems";
 
 const mockRpc = jest.fn();
 jest.mock("@/lib/supabase", () => ({
@@ -69,16 +67,38 @@ describe("searchMarketplaceItems", () => {
     expect(mockRpc).not.toHaveBeenCalled();
   });
 
-  it.each(Object.entries(MARKETPLACE_SEARCH_ERROR_MESSAGES))(
-    "shows the message of the error %s",
-    async (code, message) => {
-      mockRpc.mockResolvedValue({ data: null, error: { message: code } });
+  it.each([
+    ["search_unknown_category", "One of the selected sports does not exist."],
+    ["search_unknown_item_type", "The item type is not valid."],
+    ["search_unknown_clothing_size", "The clothing size is not valid."],
+    ["search_invalid_shoe_size", "The shoe size must be from 16 to 48."],
+    ["search_negative_price", "Prices cannot be negative."],
+    [
+      "search_invalid_price_range",
+      "The minimum price cannot be higher than the maximum price.",
+    ],
+  ])("shows the message of the error %s", async (code, message) => {
+    mockRpc.mockResolvedValue({ data: null, error: { message: code } });
 
+    await expect(
+      searchMarketplaceItems("", NO_MARKETPLACE_FILTERS),
+    ).rejects.toThrow(message);
+  });
+
+  it("shows the error in the language of the interface", async () => {
+    mockRpc.mockResolvedValue({
+      data: null,
+      error: { message: "search_unknown_item_type" },
+    });
+    await i18n.changeLanguage("es");
+    try {
       await expect(
         searchMarketplaceItems("", NO_MARKETPLACE_FILTERS),
-      ).rejects.toThrow(message);
-    },
-  );
+      ).rejects.toThrow("El tipo de artículo no es válido.");
+    } finally {
+      await i18n.changeLanguage("en");
+    }
+  });
 
   it.each([
     ["search_query_too_short", searchTooShortMessage()],

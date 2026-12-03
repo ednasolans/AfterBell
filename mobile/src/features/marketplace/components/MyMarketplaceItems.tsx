@@ -22,11 +22,12 @@ function ItemRow({
   item: MarketplaceItem;
   onEdit: (id: string) => void;
 }) {
+  const { t } = useTranslation();
   return (
     <Pressable
       onPress={() => onEdit(item.id)}
       accessibilityRole="button"
-      accessibilityLabel={`Edit ${item.title}`}
+      accessibilityLabel={t("editTitle", { title: item.title })}
     >
       <MarketplaceItemSummary item={item} />
     </Pressable>
@@ -48,7 +49,7 @@ export function MyMarketplaceItems({
   if (items.isError) {
     return (
       <ErrorView
-        message="Your items could not be loaded."
+        message={t("yourItemsCouldNotBeLoaded")}
         onRetry={() => items.refetch()}
       />
     );
@@ -63,12 +64,12 @@ export function MyMarketplaceItems({
         <View>
           <Text style={styles.eyebrow}>{t("marketplace").toUpperCase()}</Text>
           <Text style={styles.title} accessibilityRole="header">
-            My items
+            {t("myItems")}
           </Text>
           <Pressable
             onPress={onCreate}
             accessibilityRole="button"
-            accessibilityLabel="Sell an item"
+            accessibilityLabel={t("sellAnItem")}
             style={styles.createButton}
           >
             <Ionicons
@@ -76,17 +77,17 @@ export function MyMarketplaceItems({
               size={20}
               color={colors.white}
             />
-            <Text style={styles.createButtonText}>Sell an item</Text>
+            <Text style={styles.createButtonText}>{t("sellAnItem")}</Text>
           </Pressable>
         </View>
       }
       ListEmptyComponent={
         <View style={styles.empty}>
           <Text style={styles.emptyTitle}>
-            You are not selling anything yet.
+            {t("youAreNotSellingAnythingYet")}
           </Text>
           <Text style={styles.emptyText}>
-            Sell what your children no longer use.
+            {t("sellWhatYourChildrenNoLongerUse")}
           </Text>
         </View>
       }

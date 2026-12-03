@@ -1,11 +1,8 @@
+import { tr } from "@/lib/i18n/i18n";
 import { formatAmount } from "@/lib/price";
 
-import {
-  CLOTHING_SIZE_LABELS,
-  MARKETPLACE_ITEM_TYPE_LABELS,
-  type MarketplaceFilters,
-  type MarketplaceItemType,
-} from "./types";
+import { clothingSizeLabel, itemTypeLabel } from "./labels";
+import { type MarketplaceFilters, type MarketplaceItemType } from "./types";
 
 // Changing the type clears the sizes: each size only exists for one type
 // (marketplace_item_size_matches_type)
@@ -37,9 +34,9 @@ function describePrice(min: number | null, max: number | null): string | null {
     return `${formatAmount(min)}–${formatAmount(max)} €`;
   }
   if (min !== null) {
-    return `From ${formatAmount(min)} €`;
+    return tr("fromAmount", { amount: formatAmount(min) });
   }
-  return max === null ? null : `Up to ${formatAmount(max)} €`;
+  return max === null ? null : tr("upToAmount", { amount: formatAmount(max) });
 }
 
 // The applied filters as one line ("Football · Clothing · 8 years · 5–40 €"),
@@ -52,11 +49,13 @@ export function describeMarketplaceFilters(
     filters.categories.length > 0
       ? filters.categories.map((name) => categoryLabel(name)).join(", ")
       : null,
-    filters.type === null ? null : MARKETPLACE_ITEM_TYPE_LABELS[filters.type],
+    filters.type === null ? null : itemTypeLabel(filters.type),
     filters.clothingSize === null
       ? null
-      : CLOTHING_SIZE_LABELS[filters.clothingSize],
-    filters.shoeSize === null ? null : `EU ${filters.shoeSize}`,
+      : clothingSizeLabel(filters.clothingSize),
+    filters.shoeSize === null
+      ? null
+      : tr("euShoeSize", { size: filters.shoeSize }),
     describePrice(filters.priceMin, filters.priceMax),
   ];
   const shown = parts.filter((part) => part !== null);

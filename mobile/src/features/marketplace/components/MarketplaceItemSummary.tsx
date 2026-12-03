@@ -1,11 +1,13 @@
 import { Image } from "expo-image";
+import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
 import { colors } from "@/theme/colors";
 
 import { photoUrl } from "../api/photoStorage";
 import { formatItemKind, formatItemPrice } from "../format";
-import { MARKETPLACE_ITEM_STATUS_LABELS, type MarketplaceItem } from "../types";
+import { itemStatusLabel } from "../labels";
+import { type MarketplaceItem } from "../types";
 
 type MarketplaceItemSummaryProps = {
   item: MarketplaceItem;
@@ -15,6 +17,8 @@ type MarketplaceItemSummaryProps = {
 export function MarketplaceItemSummary({
   item,
 }: Readonly<MarketplaceItemSummaryProps>) {
+  // Subscribes to the language: the price and the kind are translated texts
+  useTranslation();
   return (
     <View style={styles.row}>
       <Image
@@ -30,7 +34,7 @@ export function MarketplaceItemSummary({
         <Text style={styles.rowMeta}>{formatItemKind(item)}</Text>
       </View>
       {item.status === "sold" ? (
-        <Text style={styles.sold}>{MARKETPLACE_ITEM_STATUS_LABELS.sold}</Text>
+        <Text style={styles.sold}>{itemStatusLabel("sold")}</Text>
       ) : null}
     </View>
   );

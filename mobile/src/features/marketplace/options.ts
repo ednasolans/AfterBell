@@ -1,26 +1,28 @@
 import { type SelectOption } from "@/components/Select";
 
+import { clothingSizeLabel, itemTypeLabel } from "./labels";
 import {
-  CLOTHING_SIZE_LABELS,
   CLOTHING_SIZES,
-  MARKETPLACE_ITEM_TYPE_LABELS,
   MARKETPLACE_ITEM_TYPES,
   type ClothingSize,
   type MarketplaceItemType,
 } from "./types";
 import { SHOE_SIZE_MAX, SHOE_SIZE_MIN } from "./validation";
 
-export const ITEM_TYPE_OPTIONS: SelectOption<MarketplaceItemType>[] =
-  MARKETPLACE_ITEM_TYPES.map((type) => ({
+// Functions, not constants: the labels follow the language of the interface
+export function itemTypeOptions(): SelectOption<MarketplaceItemType>[] {
+  return MARKETPLACE_ITEM_TYPES.map((type) => ({
     value: type,
-    label: MARKETPLACE_ITEM_TYPE_LABELS[type],
+    label: itemTypeLabel(type),
   }));
+}
 
-export const CLOTHING_SIZE_OPTIONS: SelectOption<ClothingSize>[] =
-  CLOTHING_SIZES.map((size) => ({
+export function clothingSizeOptions(): SelectOption<ClothingSize>[] {
+  return CLOTHING_SIZES.map((size) => ({
     value: size,
-    label: CLOTHING_SIZE_LABELS[size],
+    label: clothingSizeLabel(size),
   }));
+}
 
 // EU sizes, as text: Select only takes string values
 export const SHOE_SIZE_OPTIONS: SelectOption<string>[] = Array.from(

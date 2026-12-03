@@ -1,4 +1,5 @@
 import { Image } from "expo-image";
+import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
 import { colors } from "@/theme/colors";
@@ -15,6 +16,8 @@ type MarketplaceItemCardProps = {
 export function MarketplaceItemCard({
   item,
 }: Readonly<MarketplaceItemCardProps>) {
+  // Subscribes to the language: the price and the kind are translated texts
+  useTranslation();
   return (
     <View style={styles.card}>
       <Image

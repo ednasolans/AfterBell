@@ -1,3 +1,4 @@
+import { tr, type TranslationKey } from "@/lib/i18n/i18n";
 import {
   searchTooLongMessage,
   searchTooShortMessage,
@@ -13,22 +14,27 @@ import { toMarketplaceItem } from "./toMarketplaceItem";
 // The app shows one page: pagination is pending (docs/features/marketplace.md)
 export const MARKETPLACE_SEARCH_LIMIT = 50;
 
-// The message for each error that search_marketplace_items raises, except
-// the two about the text length: they are translated (searchErrorMessage)
-export const MARKETPLACE_SEARCH_ERROR_MESSAGES: Record<string, string> = {
-  search_unknown_category: "One of the selected sports does not exist.",
-  search_unknown_item_type: "The item type is not valid.",
-  search_unknown_clothing_size: "The clothing size is not valid.",
-  search_invalid_shoe_size: `The shoe size must be from ${SHOE_SIZE_MIN} to ${SHOE_SIZE_MAX}.`,
-  search_negative_price: "Prices cannot be negative.",
-  search_invalid_price_range:
-    "The minimum price cannot be higher than the maximum price.",
+// The translation of each error that search_marketplace_items raises, except
+// the ones about the text length and the shoe size, which have parameters
+const ERROR_KEYS: Readonly<Record<string, TranslationKey | undefined>> = {
+  search_unknown_category: "oneOfTheSelectedSportsDoesNotExist",
+  search_unknown_item_type: "theItemTypeIsNotValid",
+  search_unknown_clothing_size: "theClothingSizeIsNotValid",
+  search_negative_price: "pricesCannotBeNegative",
+  search_invalid_price_range: "invalidPriceRange",
 };
 
-function searchErrorMessage(code: string): string {
+export function marketplaceSearchErrorMessage(code: string): string {
   if (code === "search_query_too_short") return searchTooShortMessage();
   if (code === "search_query_too_long") return searchTooLongMessage();
-  return MARKETPLACE_SEARCH_ERROR_MESSAGES[code] ?? code;
+  if (code === "search_invalid_shoe_size") {
+    return tr("shoeSizeMustBeFromTo", {
+      min: SHOE_SIZE_MIN,
+      max: SHOE_SIZE_MAX,
+    });
+  }
+  const key = ERROR_KEYS[code];
+  return key ? tr(key) : code;
 }
 
 // Published items that match the text and every filter, newest first
@@ -52,7 +58,7 @@ export async function searchMarketplaceItems(
     p_limit: MARKETPLACE_SEARCH_LIMIT,
   });
   if (error) {
-    throw new Error(searchErrorMessage(error.message));
+    throw new Error(marketplaceSearchErrorMessage(error.message));
   }
   return data.map((row) => toMarketplaceItem(row));
 }

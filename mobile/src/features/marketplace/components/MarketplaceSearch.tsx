@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { ErrorView } from "@/components/ErrorView";
@@ -33,22 +34,23 @@ type SearchResults = ReturnType<typeof useSearchMarketplaceItems>;
 
 // What the list shows while it has no items: loading, an error, or no matches
 function EmptyState({ results }: Readonly<{ results: SearchResults }>) {
+  const { t } = useTranslation();
   if (results.isPending) {
     return <LoadingView />;
   }
   if (results.isError) {
     return (
       <ErrorView
-        message="The items could not be loaded."
+        message={t("itemsCouldNotBeLoaded")}
         onRetry={() => results.refetch()}
       />
     );
   }
   return (
     <View style={styles.empty}>
-      <Text style={styles.emptyTitle}>No items match your search.</Text>
+      <Text style={styles.emptyTitle}>{t("noItemsMatchYourSearch")}</Text>
       <Text style={styles.emptyText}>
-        Try other words or remove some filters.
+        {t("tryOtherWordsOrRemoveSomeFilters")}
       </Text>
     </View>
   );
@@ -60,6 +62,7 @@ export function MarketplaceSearch({
   onCreate,
   onOpenMine,
 }: Readonly<MarketplaceSearchProps>) {
+  const { t } = useTranslation();
   const [text, setText] = useState("");
   // The text sent with the keyboard's search key, searched without the pause
   const [submitted, setSubmitted] = useState<string | null>(null);
@@ -98,23 +101,23 @@ export function MarketplaceSearch({
         <Pressable
           onPress={onCreate}
           accessibilityRole="button"
-          accessibilityLabel="Sell an item"
+          accessibilityLabel={t("sellAnItem")}
           style={[styles.button, styles.primaryButton]}
         >
           <Ionicons name="add-circle-outline" size={20} color={colors.white} />
-          <Text style={styles.primaryButtonText}>Sell an item</Text>
+          <Text style={styles.primaryButtonText}>{t("sellAnItem")}</Text>
         </Pressable>
         <Pressable
           onPress={onOpenMine}
           accessibilityRole="button"
-          accessibilityLabel="My items"
+          accessibilityLabel={t("myItems")}
           style={[styles.button, styles.secondaryButton]}
         >
-          <Text style={styles.secondaryButtonText}>My items</Text>
+          <Text style={styles.secondaryButtonText}>{t("myItems")}</Text>
         </Pressable>
       </View>
       <Text style={styles.sectionTitle} accessibilityRole="header">
-        Items for sale
+        {t("itemsForSale")}
       </Text>
     </View>
   );
@@ -129,8 +132,8 @@ export function MarketplaceSearch({
             onChangeText={setText}
             onSubmit={() => setSubmitted(text)}
             onClear={() => setText("")}
-            placeholder="Search second-hand items"
-            accessibilityLabel="Search items"
+            placeholder={t("searchSecondHandItems")}
+            accessibilityLabel={t("searchItems")}
           />
         </View>
         <FiltersButton

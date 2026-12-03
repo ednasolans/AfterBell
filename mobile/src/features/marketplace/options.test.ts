@@ -1,35 +1,42 @@
+import { i18n } from "@/lib/i18n/i18n";
+
 import {
-  CLOTHING_SIZE_LABELS,
-  CLOTHING_SIZES,
-  MARKETPLACE_ITEM_TYPE_LABELS,
-  MARKETPLACE_ITEM_TYPES,
-} from "./types";
-import {
-  CLOTHING_SIZE_OPTIONS,
-  ITEM_TYPE_OPTIONS,
+  clothingSizeOptions,
+  itemTypeOptions,
   SHOE_SIZE_OPTIONS,
 } from "./options";
+import { CLOTHING_SIZES, MARKETPLACE_ITEM_TYPES } from "./types";
 
-describe("ITEM_TYPE_OPTIONS", () => {
+describe("itemTypeOptions", () => {
   it("has one option per type, with its label", () => {
-    expect(ITEM_TYPE_OPTIONS).toEqual(
-      MARKETPLACE_ITEM_TYPES.map((type) => ({
-        value: type,
-        label: MARKETPLACE_ITEM_TYPE_LABELS[type],
-      })),
-    );
-    expect(ITEM_TYPE_OPTIONS).toHaveLength(6);
+    const options = itemTypeOptions();
+
+    expect(options.map(({ value }) => value)).toEqual([
+      ...MARKETPLACE_ITEM_TYPES,
+    ]);
+    expect(options[0]).toEqual({ value: "clothing", label: "Clothing" });
+  });
+
+  it("follows the language of the interface", async () => {
+    await i18n.changeLanguage("es");
+    try {
+      expect(itemTypeOptions()[1]).toEqual({
+        value: "footwear",
+        label: "Calzado",
+      });
+    } finally {
+      await i18n.changeLanguage("en");
+    }
   });
 });
 
-describe("CLOTHING_SIZE_OPTIONS", () => {
+describe("clothingSizeOptions", () => {
   it("has one option per clothing size, with its label", () => {
-    expect(CLOTHING_SIZE_OPTIONS).toEqual(
-      CLOTHING_SIZES.map((size) => ({
-        value: size,
-        label: CLOTHING_SIZE_LABELS[size],
-      })),
-    );
+    const options = clothingSizeOptions();
+
+    expect(options.map(({ value }) => value)).toEqual([...CLOTHING_SIZES]);
+    expect(options[3]).toEqual({ value: "8y", label: "8 years" });
+    expect(options[12]).toEqual({ value: "xl", label: "XL" });
   });
 });
 

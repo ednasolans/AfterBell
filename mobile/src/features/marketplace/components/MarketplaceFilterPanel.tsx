@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   Pressable,
@@ -15,8 +16,8 @@ import { colors } from "@/theme/colors";
 import { changeTypeFilter } from "../filters";
 import { useMarketplaceMaxPrice } from "../hooks/useMarketplaceMaxPrice";
 import {
-  CLOTHING_SIZE_OPTIONS,
-  ITEM_TYPE_OPTIONS,
+  clothingSizeOptions,
+  itemTypeOptions,
   SHOE_SIZE_OPTIONS,
 } from "../options";
 import { NO_MARKETPLACE_FILTERS, type MarketplaceFilters } from "../types";
@@ -37,6 +38,7 @@ export function MarketplaceFilterPanel({
   filters,
   onApply,
 }: Readonly<MarketplaceFilterPanelProps>) {
+  const { t } = useTranslation();
   const [draft, setDraft] = useState(filters);
   const categories = useCategories();
   const { options: categoryOptions } = useCategoryLabels();
@@ -45,7 +47,7 @@ export function MarketplaceFilterPanel({
   return (
     <View style={styles.panel}>
       <OptionList
-        title="Sport"
+        title={t("sport")}
         options={categoryOptions(categories.data)}
         selected={draft.categories}
         onPress={(category) =>
@@ -57,8 +59,8 @@ export function MarketplaceFilterPanel({
         multiple
       />
       <OptionList
-        title="Type"
-        options={ITEM_TYPE_OPTIONS}
+        title={t("itemType")}
+        options={itemTypeOptions()}
         selected={draft.type === null ? [] : [draft.type]}
         onPress={(type) =>
           setDraft(changeTypeFilter(draft, type === draft.type ? null : type))
@@ -67,15 +69,15 @@ export function MarketplaceFilterPanel({
       />
       {draft.type === "clothing" ? (
         <SizeGrid
-          title="Clothing size"
-          options={CLOTHING_SIZE_OPTIONS}
+          title={t("clothingSize")}
+          options={clothingSizeOptions()}
           selected={draft.clothingSize}
           onChange={(clothingSize) => setDraft({ ...draft, clothingSize })}
         />
       ) : null}
       {draft.type === "footwear" ? (
         <SizeGrid
-          title="Shoe size (EU)"
+          title={t("shoeSizeEu")}
           options={SHOE_SIZE_OPTIONS}
           selected={draft.shoeSize === null ? null : String(draft.shoeSize)}
           onChange={(size) =>
@@ -88,16 +90,16 @@ export function MarketplaceFilterPanel({
       ) : null}
       {/* The prices load on their own, so a failure does not block the rest */}
       {maxPrice.isPending ? (
-        <ActivityIndicator accessibilityLabel="Loading prices" />
+        <ActivityIndicator accessibilityLabel={t("loadingPrices")} />
       ) : null}
       {maxPrice.isError ? (
         <View>
-          <Text style={styles.error}>Prices could not be loaded.</Text>
+          <Text style={styles.error}>{t("pricesCouldNotBeLoaded")}</Text>
           <Pressable
             accessibilityRole="button"
             onPress={() => maxPrice.refetch()}
           >
-            <Text style={styles.retry}>Try again</Text>
+            <Text style={styles.retry}>{t("tryAgain")}</Text>
           </Pressable>
         </View>
       ) : null}
@@ -115,14 +117,14 @@ export function MarketplaceFilterPanel({
           onPress={() => setDraft(NO_MARKETPLACE_FILTERS)}
           style={[styles.button, styles.resetButton]}
         >
-          <Text style={styles.resetText}>Reset</Text>
+          <Text style={styles.resetText}>{t("reset")}</Text>
         </Pressable>
         <Pressable
           accessibilityRole="button"
           onPress={() => onApply(draft)}
           style={[styles.button, styles.applyButton]}
         >
-          <Text style={styles.applyText}>Apply filters</Text>
+          <Text style={styles.applyText}>{t("applyFilters")}</Text>
         </Pressable>
       </View>
     </View>

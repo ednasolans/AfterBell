@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text } from "react-native";
 
 import { colors } from "@/theme/colors";
@@ -16,16 +17,19 @@ export function FiltersButton({
   expanded,
   onPress,
 }: Readonly<FiltersButtonProps>) {
+  const { t } = useTranslation();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={count > 0 ? `Filters, ${count} active` : "Filters"}
+      accessibilityLabel={
+        count > 0 ? t("filtersCountActive", { count }) : t("filters")
+      }
       accessibilityState={{ expanded }}
       onPress={onPress}
       style={styles.button}
     >
       <Ionicons name="options-outline" size={18} color={colors.primaryDark} />
-      <Text style={styles.text}>Filters</Text>
+      <Text style={styles.text}>{t("filters")}</Text>
       {count > 0 ? <Text style={styles.badge}>{count}</Text> : null}
     </Pressable>
   );

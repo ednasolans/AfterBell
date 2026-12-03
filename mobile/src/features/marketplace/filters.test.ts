@@ -1,4 +1,5 @@
 import { categoryLabel } from "@/lib/activityCategories";
+import { i18n } from "@/lib/i18n/i18n";
 
 import {
   changeTypeFilter,
@@ -113,6 +114,25 @@ describe("describeMarketplaceFilters", () => {
         label,
       ),
     ).toBe("Footwear · EU 38");
+  });
+
+  it("follows the language of the interface", async () => {
+    await i18n.changeLanguage("es");
+    try {
+      expect(
+        describeMarketplaceFilters(
+          {
+            ...NO_MARKETPLACE_FILTERS,
+            shoeSize: 38,
+            priceMin: 5,
+            priceMax: null,
+          },
+          label,
+        ),
+      ).toBe("UE 38 · Desde 5 €");
+    } finally {
+      await i18n.changeLanguage("en");
+    }
   });
 
   it.each([

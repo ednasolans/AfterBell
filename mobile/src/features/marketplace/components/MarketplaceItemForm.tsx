@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, Text } from "react-native";
 
 import { FormSubmit } from "@/components/FormSubmit";
@@ -12,7 +13,7 @@ import { hasErrors } from "@/lib/validation";
 import { colors } from "@/theme/colors";
 
 import { useMarketplaceItemForm } from "../hooks/useMarketplaceItemForm";
-import { CLOTHING_SIZE_OPTIONS, ITEM_TYPE_OPTIONS } from "../options";
+import { clothingSizeOptions, itemTypeOptions } from "../options";
 import { toSaveErrorMessage } from "../saveErrors";
 import { type MarketplaceItemForm as MarketplaceItemFormValues } from "../types";
 import { PhotosEditor } from "./PhotosEditor";
@@ -37,6 +38,7 @@ export function MarketplaceItemForm({
   saveError,
   onSaved,
 }: MarketplaceItemFormProps) {
+  const { t } = useTranslation();
   const categories = useCategories();
   const { form, updateField, errors, submit } = useMarketplaceItemForm({
     initialForm,
@@ -54,9 +56,9 @@ export function MarketplaceItemForm({
       contentContainerStyle={styles.container}
       keyboardShouldPersistTaps="handled"
     >
-      <Text style={styles.eyebrow}>SECOND-HAND</Text>
+      <Text style={styles.eyebrow}>{t("secondHand").toUpperCase()}</Text>
       <Text style={styles.title} accessibilityRole="header">
-        {initialForm ? "Edit your item" : "Sell an item"}
+        {initialForm ? t("editYourItem") : t("sellAnItem")}
       </Text>
 
       <PhotosEditor
@@ -66,48 +68,48 @@ export function MarketplaceItemForm({
       />
 
       <TextField
-        label="Title"
+        label={t("title")}
         value={form.title}
         onChangeText={(text) => updateField("title", text)}
         error={errors.title}
       />
       <TextField
-        label="Description"
+        label={t("description")}
         value={form.description}
         onChangeText={(text) => updateField("description", text)}
         error={errors.description}
         multiline
       />
       <NumberField
-        label="Price (€)"
+        label={t("priceInEuros")}
         value={form.price}
         onChange={(value) => updateField("price", value)}
         parse={parsePrice}
         keyboardType="decimal-pad"
-        placeholder="0 to give it away"
+        placeholder={t("zeroToGiveItAway")}
         error={errors.price}
       />
       <Select
-        label="Category"
-        placeholder="Choose a category"
+        label={t("category")}
+        placeholder={t("chooseACategory")}
         options={categoryOptions(categories.data)}
         value={form.category}
         onChange={(value) => updateField("category", value)}
         error={errors.category}
       />
       <Select
-        label="Type"
-        placeholder="Choose a type"
-        options={ITEM_TYPE_OPTIONS}
+        label={t("itemType")}
+        placeholder={t("chooseAType")}
+        options={itemTypeOptions()}
         value={form.type}
         onChange={(value) => updateField("type", value)}
         error={errors.type}
       />
       {form.type === "clothing" ? (
         <Select
-          label="Clothing size"
-          placeholder="Choose a size"
-          options={CLOTHING_SIZE_OPTIONS}
+          label={t("clothingSize")}
+          placeholder={t("chooseASize")}
+          options={clothingSizeOptions()}
           value={form.clothingSize}
           onChange={(value) => updateField("clothingSize", value)}
           error={errors.clothingSize}
@@ -115,7 +117,7 @@ export function MarketplaceItemForm({
       ) : null}
       {form.type === "footwear" ? (
         <NumberField
-          label="Shoe size (EU)"
+          label={t("shoeSizeEu")}
           value={form.shoeSize}
           onChange={(value) => updateField("shoeSize", value)}
           parse={parseInteger}
