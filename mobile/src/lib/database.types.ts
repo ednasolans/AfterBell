@@ -233,6 +233,36 @@ export type Database = {
         };
         Relationships: [];
       };
+      content_translations: {
+        Row: {
+          description: string;
+          locale: string;
+          provider_id: string;
+          source_hash: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          description: string;
+          locale: string;
+          provider_id: string;
+          source_hash: string;
+        };
+        Update: {
+          description?: string;
+          locale?: string;
+          provider_id?: string;
+          source_hash?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "content_translations_provider_id_fkey";
+            columns: ["provider_id"];
+            isOneToOne: false;
+            referencedRelation: "provider_profiles";
+            referencedColumns: ["provider_id"];
+          },
+        ];
+      };
       enrolment_requests: {
         Row: {
           activity_id: string;
