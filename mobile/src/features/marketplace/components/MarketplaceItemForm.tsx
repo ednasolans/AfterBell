@@ -2,7 +2,7 @@ import { ScrollView, StyleSheet, Text } from "react-native";
 
 import { FormSubmit } from "@/components/FormSubmit";
 import { NumberField } from "@/components/NumberField";
-import { Select, type SelectOption } from "@/components/Select";
+import { Select } from "@/components/Select";
 import { TextField } from "@/components/TextField";
 import { categoryOptions } from "@/lib/activityCategories";
 import { parseInteger } from "@/lib/numbers";
@@ -12,30 +12,10 @@ import { hasErrors } from "@/lib/validation";
 import { colors } from "@/theme/colors";
 
 import { useMarketplaceItemForm } from "../hooks/useMarketplaceItemForm";
+import { CLOTHING_SIZE_OPTIONS, ITEM_TYPE_OPTIONS } from "../options";
 import { toSaveErrorMessage } from "../saveErrors";
-import {
-  CLOTHING_SIZE_LABELS,
-  CLOTHING_SIZES,
-  MARKETPLACE_ITEM_TYPE_LABELS,
-  MARKETPLACE_ITEM_TYPES,
-  type ClothingSize,
-  type MarketplaceItemForm as MarketplaceItemFormValues,
-  type MarketplaceItemType,
-} from "../types";
+import { type MarketplaceItemForm as MarketplaceItemFormValues } from "../types";
 import { PhotosEditor } from "./PhotosEditor";
-
-const TYPE_OPTIONS: SelectOption<MarketplaceItemType>[] =
-  MARKETPLACE_ITEM_TYPES.map((type) => ({
-    value: type,
-    label: MARKETPLACE_ITEM_TYPE_LABELS[type],
-  }));
-
-const CLOTHING_SIZE_OPTIONS: SelectOption<ClothingSize>[] = CLOTHING_SIZES.map(
-  (size) => ({
-    value: size,
-    label: CLOTHING_SIZE_LABELS[size],
-  }),
-);
 
 type MarketplaceItemFormProps = {
   // Starting values: empty to create, the saved item to edit
@@ -118,7 +98,7 @@ export function MarketplaceItemForm({
       <Select
         label="Type"
         placeholder="Choose a type"
-        options={TYPE_OPTIONS}
+        options={ITEM_TYPE_OPTIONS}
         value={form.type}
         onChange={(value) => updateField("type", value)}
         error={errors.type}
