@@ -1,3 +1,6 @@
+import { tr } from "@/lib/i18n/i18n";
+import { GenerateProfileError } from "../generateProfileError";
+import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { Alert, StyleSheet, Text, View } from "react-native";
@@ -35,6 +38,7 @@ function GenerateSection({
   onPress,
   generate,
 }: GenerateSectionProps) {
+  const { t } = useTranslation();
   if (!hasSheet) {
     return (
       <View style={styles.infoCard}>
@@ -43,9 +47,7 @@ function GenerateSection({
           size={22}
           color={colors.primaryDark}
         />
-        <Text style={styles.hint}>
-          Save your technical sheet first. The AI writes your profile from it.
-        </Text>
+        <Text style={styles.hint}>{t("saveYourTechnicalSheetFirstTheAi")}</Text>
       </View>
     );
   }
@@ -53,7 +55,11 @@ function GenerateSection({
     <View style={styles.generate}>
       {generate.isError ? (
         <Text style={styles.error} accessibilityRole="alert">
-          {generate.error.message}
+          {t(
+            generate.error instanceof GenerateProfileError
+              ? generate.error.translationKey
+              : "profileGenerationFailed",
+          )}
         </Text>
       ) : null}
       <LoadingButton
@@ -69,9 +75,11 @@ function GenerateSection({
 // Text of the generate button for the current profile
 function generateLabel(profile: ProviderProfile | null): string {
   if (profile === null) {
-    return "Generate profile with AI";
+    return tr("generateProfileWithAi");
   }
-  return profile.status === "draft" ? "Generate again" : "Regenerate profile";
+  return profile.status === "draft"
+    ? tr("generateAgain")
+    : tr("regenerateProfile");
 }
 
 // A draft is only seen by the provider: it is generated again directly.
@@ -86,11 +94,11 @@ function regenerateAction(
   }
   return () =>
     Alert.alert(
-      "Regenerate your profile?",
-      "The AI will write a new text from your technical sheet. Families will keep seeing your current profile until you approve the new one.",
+      tr("regenerateYourProfile"),
+      tr("confirmRegenerateProfileDescription"),
       [
-        { text: "Cancel", style: "cancel" },
-        { text: "Regenerate", onPress: generate },
+        { text: tr("cancel"), style: "cancel" },
+        { text: tr("regenerate"), onPress: generate },
       ],
     );
 }
@@ -147,6 +155,7 @@ function ProfileReview({
 }
 
 export function AiProfile() {
+  const { t } = useTranslation();
   const profile = useMyProfile();
   const sheet = useHasTechnicalSheet();
   const generate = useGenerateProfile();
@@ -164,7 +173,7 @@ export function AiProfile() {
   if (profile.isError || sheet.isError) {
     return (
       <ErrorView
-        message="Your profile could not be loaded."
+        message={t("yourProfileCouldNotBeLoaded")}
         onRetry={() => {
           void profile.refetch();
           void sheet.refetch();
@@ -196,7 +205,7 @@ export function AiProfile() {
       <View style={styles.container}>
         {approve.isSuccess ? (
           <Text style={styles.success} accessibilityRole="alert">
-            Your profile is published.
+            {t("yourProfileIsPublished")}
           </Text>
         ) : null}
         {outdatedWarning}
@@ -211,13 +220,11 @@ export function AiProfile() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.eyebrow}>AI PROFILE</Text>
+      <Text style={styles.eyebrow}>{t("aiProfileEyebrow")}</Text>
       <Text style={styles.title} accessibilityRole="header">
-        Your public profile
+        {t("yourPublicProfile")}
       </Text>
-      <Text style={styles.subtitle}>
-        Let AI help you tell families what makes your organisation special.
-      </Text>
+      <Text style={styles.subtitle}>{t("letAiHelpYouTellFamiliesWhat")}</Text>
       {outdatedWarning}
 
       {current ? (
@@ -238,8 +245,7 @@ export function AiProfile() {
             color={colors.primaryDark}
           />
           <Text style={styles.hint}>
-            The AI writes a short presentation of your organisation from your
-            technical sheet. You will review it before families can see it.
+            {t("theAiWritesAShortPresentationOf")}
           </Text>
         </View>
       )}

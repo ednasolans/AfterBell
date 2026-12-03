@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 
@@ -7,6 +8,7 @@ import { authStyles } from "@/features/auth/authStyles";
 // Cover screen: the entry point for users without a session.
 // Signed-in users never see it: AuthGate sends them to their own area.
 export default function Index() {
+  const { t } = useTranslation();
   const router = useRouter();
 
   return (
@@ -15,11 +17,11 @@ export default function Index() {
         <Text style={styles.brandMarkText}>A</Text>
       </View>
       <Text style={authStyles.title}>AfterBell</Text>
-      <Text style={styles.tagline}>Discover something great to do today.</Text>
+      <Text style={styles.tagline}>{t("discoverSomethingGreatToDoToday")}</Text>
 
-      <LoadingButton label="Log in" onPress={() => router.push("/login")} />
+      <LoadingButton label={t("logIn")} onPress={() => router.push("/login")} />
       <LoadingButton
-        label="Sign up"
+        label={t("signUp")}
         variant="outline"
         onPress={() => router.push("/sign-up")}
       />

@@ -1,22 +1,32 @@
-// Messages written for the family in the enrolment functions. Any other error
-// (no connection, a Postgres message) would mean nothing to them.
-const KNOWN_ERRORS = [
-  "This activity is not available for enrolment",
-  "This family profile already has a request for this activity",
-  "This activity is full",
-  "Family profile is not accessible",
-  "Only pending or accepted requests can be cancelled",
-  "There are no places left in this activity",
-  "Only pending requests can be accepted",
-  "Only pending requests can be rejected",
-];
+import { tr, type TranslationKey } from "@/lib/i18n/i18n";
+
+// Messages returned by the enrolment database functions.
+const KNOWN_ERROR_KEYS = new Map<string, TranslationKey>([
+  [
+    "This activity is not available for enrolment",
+    "thisActivityIsNotAvailableForEnrolment",
+  ],
+  [
+    "This family profile already has a request for this activity",
+    "thisFamilyProfileAlreadyHasARequest",
+  ],
+  ["This activity is full", "thisActivityIsFull"],
+  ["Family profile is not accessible", "familyProfileIsNotAccessible"],
+  [
+    "Only pending or accepted requests can be cancelled",
+    "onlyPendingOrAcceptedRequestsCanBe",
+  ],
+  ["There are no places left in this activity", "thereAreNoPlacesLeftInThis"],
+  ["Only pending requests can be accepted", "onlyPendingRequestsCanBeAccepted"],
+  ["Only pending requests can be rejected", "onlyPendingRequestsCanBeRejected"],
+]);
 
 export function toEnrolmentErrorMessage(
   error: Error | null,
   genericMessage: string,
 ): string | null {
-  if (!error) {
-    return null;
-  }
-  return KNOWN_ERRORS.includes(error.message) ? error.message : genericMessage;
+  if (!error) return null;
+
+  const key = KNOWN_ERROR_KEYS.get(error.message);
+  return key ? tr(key) : genericMessage;
 }

@@ -118,7 +118,7 @@ describe("event cards", () => {
       />,
     );
 
-    expect(screen.getByText(/tuesday 17:00–18:00/)).toBeOnTheScreen();
+    expect(screen.getByText(/Tuesday 17:00–18:00/)).toBeOnTheScreen();
   });
 
   it("handles an older event without dates", async () => {

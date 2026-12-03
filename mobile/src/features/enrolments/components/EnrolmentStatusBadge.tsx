@@ -1,10 +1,11 @@
+import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 import { type ComponentProps } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { colors } from "@/theme/colors";
 
-import { ENROLMENT_STATUS_LABELS, type EnrolmentStatus } from "../types";
+import { ENROLMENT_STATUS_LABEL_KEYS, type EnrolmentStatus } from "../types";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
 
@@ -26,12 +27,13 @@ const STATUS_COLORS: Record<EnrolmentStatus, string> = {
 export function EnrolmentStatusBadge({
   status,
 }: Readonly<{ status: EnrolmentStatus }>) {
+  const { t } = useTranslation();
   const color = STATUS_COLORS[status];
   return (
     <View style={styles.badge}>
       <Ionicons name={STATUS_ICONS[status]} size={16} color={color} />
       <Text style={[styles.text, { color }]}>
-        {ENROLMENT_STATUS_LABELS[status]}
+        {t(ENROLMENT_STATUS_LABEL_KEYS[status])}
       </Text>
     </View>
   );

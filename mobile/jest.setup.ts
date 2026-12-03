@@ -10,3 +10,8 @@ jest.mock("@react-native-community/datetimepicker", () => ({
   default: jest.fn(() => null),
   DateTimePickerAndroid: { open: jest.fn() },
 }));
+
+jest.mock("expo-localization", () => ({
+  getLocales: () => [{ languageCode: "en" }],
+  useLocales: () => [{ languageCode: "en" }],
+}));

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   FlatList,
@@ -42,6 +43,7 @@ export function RecommendationsSection({
   onSeeAll,
   actions,
 }: Readonly<RecommendationsSectionProps>) {
+  const { t } = useTranslation();
   const recommendations = useRecommendations(profileId, profileReady);
 
   if (recommendations.isPending) {
@@ -50,7 +52,7 @@ export function RecommendationsSection({
         <SectionTitle />
         <ActivityIndicator
           style={styles.loading}
-          accessibilityLabel="Loading recommendations"
+          accessibilityLabel={t("loadingRecommendations")}
         />
       </View>
     );
@@ -63,7 +65,7 @@ export function RecommendationsSection({
       <View style={styles.section}>
         <SectionTitle />
         <ErrorView
-          message="Your recommendations could not be loaded."
+          message={t("yourRecommendationsCouldNotBeLoaded")}
           onRetry={() => void recommendations.refetch()}
         />
       </View>
@@ -92,11 +94,11 @@ export function RecommendationsSection({
         <SectionTitle />
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="See all recommendations"
+          accessibilityLabel={t("seeAllRecommendations")}
           onPress={onSeeAll}
           hitSlop={8}
         >
-          <Text style={styles.seeAll}>See all</Text>
+          <Text style={styles.seeAll}>{t("seeAll")}</Text>
         </Pressable>
       </View>
       <FlatList
@@ -126,9 +128,10 @@ export function RecommendationsSection({
 }
 
 function SectionTitle() {
+  const { t } = useTranslation();
   return (
     <Text style={styles.title} accessibilityRole="header">
-      Recommended for you
+      {t("recommendedForYou")}
     </Text>
   );
 }

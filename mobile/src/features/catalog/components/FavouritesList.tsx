@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -20,6 +21,7 @@ export function FavouritesList({
   onOpen,
   onExplore,
 }: Readonly<FavouritesListProps>) {
+  const { t } = useTranslation();
   const favourites = useFavourites();
   const profileId = useFavouritesProfileId();
 
@@ -28,7 +30,7 @@ export function FavouritesList({
       <View style={styles.empty}>
         <Ionicons name="heart-outline" size={32} color={colors.textMuted} />
         <Text style={styles.emptyText}>
-          Add a family profile to save favourites.
+          {t("addAFamilyProfileToSaveFavourites")}
         </Text>
       </View>
     );
@@ -41,7 +43,7 @@ export function FavouritesList({
   if (favourites.isError) {
     return (
       <ErrorView
-        message="Your favourites could not be loaded."
+        message={t("yourFavouritesCouldNotBeLoaded")}
         onRetry={() => favourites.refetch()}
       />
     );
@@ -60,10 +62,10 @@ export function FavouritesList({
         <View style={styles.empty}>
           <Ionicons name="heart-outline" size={32} color={colors.textMuted} />
           <Text style={styles.emptyText}>
-            You have not saved any activities yet.
+            {t("youHaveNotSavedAnyActivitiesYet")}
           </Text>
           <Pressable accessibilityRole="button" onPress={onExplore}>
-            <Text style={styles.link}>Browse activities</Text>
+            <Text style={styles.link}>{t("browseActivities")}</Text>
           </Pressable>
         </View>
       }

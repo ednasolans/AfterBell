@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 import { Modal, Pressable, ScrollView, StyleSheet, Text } from "react-native";
 
@@ -26,6 +27,7 @@ export function OptionsModal<T extends string>({
   onClose,
   multiple = false,
 }: OptionsModalProps<T>) {
+  const { t } = useTranslation();
   return (
     <Modal
       visible={visible}
@@ -76,7 +78,7 @@ export function OptionsModal<T extends string>({
               onPress={onClose}
               accessibilityRole="button"
             >
-              <Text style={styles.doneText}>Done</Text>
+              <Text style={styles.doneText}>{t("done")}</Text>
             </Pressable>
           ) : null}
         </Pressable>

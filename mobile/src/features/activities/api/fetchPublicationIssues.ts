@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/i18n";
 import { supabase } from "@/lib/supabase";
 
 import { type PublicationIssue } from "../types";
@@ -15,7 +16,7 @@ export async function fetchPublicationIssues(
   }
   // The function returns NULL for activities that are not the caller's
   if (data === null) {
-    throw new Error("The activity does not exist or you cannot publish it");
+    throw new Error(tr("activityPublishForbidden"));
   }
   // The database function only returns these codes
   return data as PublicationIssue[];
