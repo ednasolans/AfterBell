@@ -113,3 +113,27 @@ export interface MarketplaceItem {
   status: MarketplaceItemStatus;
   createdAt: string;
 }
+
+// Filters of the marketplace search (search_marketplace_items). null (or an
+// empty list of categories) means the filter is not applied.
+export interface MarketplaceFilters {
+  // Names of the category catalogue (the same sports as activities)
+  categories: string[];
+  type: MarketplaceItemType | null;
+  // Only with type "clothing"
+  clothingSize: ClothingSize | null;
+  // Only with type "footwear"
+  shoeSize: number | null;
+  // Limits included. null: no limit (the slider is at that end)
+  priceMin: number | null;
+  priceMax: number | null;
+}
+
+export const NO_MARKETPLACE_FILTERS: MarketplaceFilters = {
+  categories: [],
+  type: null,
+  clothingSize: null,
+  shoeSize: null,
+  priceMin: null,
+  priceMax: null,
+};
