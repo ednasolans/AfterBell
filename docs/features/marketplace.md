@@ -40,7 +40,7 @@ Bucket `marketplace-photos`: public, 5 MB per file, only `image/jpeg`, `image/pn
 
 ## 3. App
 
-Nothing in the app uses it yet. The migration only adds the types to `mobile/src/lib/database.types.ts`. The value lists (`as const` arrays of types and sizes with their labels) are created by #183 when the form needs them; their values must match the `CHECK` constraints above exactly.
+The publish and edit form, the photo upload and a provisional list of the family's own items are in `mobile/src/features/marketplace/` (#183, see section 6). The value lists (`as const` arrays of types and sizes with their labels) are in `types.ts`; their values match the `CHECK` constraints above exactly. The search and filters (#184), the detail and chat (#185) and marking as sold (#186) come later.
 
 ## 4. Tests
 
@@ -56,8 +56,46 @@ Nothing in the app uses it yet. The migration only adds the types to `mobile/src
 
 ## 5. Pending
 
-- Value lists and labels in the app, the form and the photo upload (#183).
 - Text search and filters by sport, type and size (#184). Add the indexes that those queries need then.
 - Seller side of the screens: my items, mark as sold and delete with its photos (#186).
 - Chat (#223): `conversations.marketplace_item_id` has no foreign key yet. It goes in a later migration, and it must choose `ON DELETE CASCADE` or `NO ACTION`, because sellers can delete items. `my_conversations` must read the title of the item itself (it is `SECURITY DEFINER`), because a buyer cannot read a sold item through the table.
 - If the app fails between deleting an item and deleting its photos, the files stay in the bucket. The files are not checked against the row either (a path can point to a file that does not exist).
+- AI ad from a photo (#187): it can reuse `MarketplaceItemForm` by passing the suggested values in `initialForm`. `pickFromLibrary()` and `takePhoto()` in `photoPicker.ts` already exist.
+- If the app is closed in the middle of an upload, the files already uploaded stay in the bucket without an item.
+
+## 6. Publish and edit form (#183)
+
+### What was built
+
+- The **Marketplace tab** shows "My items" (photo, title, price, "Sold" label) and a "Sell an item" button. It is provisional: #184 adds the search and #186 the seller actions.
+- A **form to publish** an item (`/marketplace-items/new`) and to **edit** it (`/marketplace-items/[id]/edit`), with photos from the library ("Choose photos") or the camera ("Take photo").
+- The clothing size is asked only for clothing and the shoe size only for footwear.
+
+### Decisions
+
+- **Photos are uploaded before the row**, because the row needs their paths. If the insert fails, the photos just uploaded are deleted.
+- **When editing, removed photos are deleted after the row is updated**, so an item never points to a file that no longer exists.
+- **Photo names are `randomUUID()`** (`expo-crypto`): the bucket is public, so the name must not be guessable.
+- **iOS HEIC photos are converted to JPEG** (`preferredAssetRepresentationMode: compatible`), and the quality is 0.7. Formats outside JPEG, PNG and WebP, and files over 5 MB, are discarded with a message.
+- **Changing the type clears the sizes**, in the form and in the row (`toMarketplaceItemInsert`), so the database constraint is never broken.
+- **`currentUserId` moved to `src/lib/`** because ai-profile and marketplace both use it.
+
+### Files
+
+- `src/features/marketplace/`: `types.ts`, `validation.ts`, `format.ts`, `photoPicker.ts`, `saveErrors.ts`, `api/` (photo storage, mappers, create, update, fetch), `hooks/`, `components/` (`PhotosEditor`, `MarketplaceItemForm`, `EditMarketplaceItem`, `MyMarketplaceItems`).
+- `src/app/(customer)/marketplace-items/new.tsx` and `[id]/edit.tsx`, `src/app/(customer)/(tabs)/marketplace.tsx` and the two new screens in `src/app/(customer)/_layout.tsx`.
+- `src/lib/currentUserId.ts` (moved from `features/ai-profile/api/`).
+- `src/test-utils/marketplaceItemFixtures.ts`.
+
+### New dependencies
+
+`expo-image-picker` and `expo-crypto`. Both are included in Expo Go. `app.json` has the `expo-image-picker` plugin with the permission texts.
+
+### How to test
+
+1. Start Supabase (`npx supabase start`) and the app on a phone with a customer account.
+2. Open the Marketplace tab: the empty list shows "Sell an item".
+3. Publish a clothing item (size 8 years) with photos from the library and the camera. It appears in the list, the bucket has one `.jpg` per photo in `<user id>/`, and the row has their paths.
+4. Edit it: change the type to footwear (the clothing size is replaced by the shoe size), enter 38, remove one photo and add another. The row has `clothing_size = NULL` and `shoe_size = 38`, and the removed file is gone from the bucket.
+5. Saving without photos or title shows the errors under each field; price `0` is accepted and shown as "Free"; with the camera permission denied, "Take photo" shows a message.
+6. A provider account cannot open `/marketplace-items/new`.
