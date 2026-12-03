@@ -8,9 +8,8 @@ import {
   View,
 } from "react-native";
 
+import { SEARCH_MAX_LENGTH } from "@/lib/searchText";
 import { colors } from "@/theme/colors";
-
-import { SEARCH_MAX_LENGTH } from "../api/searchActivities";
 
 type SearchBarProps = {
   value: string;
@@ -18,7 +17,9 @@ type SearchBarProps = {
   // The keyboard's search key: search at once, without waiting for the pause
   onSubmit: () => void;
   onClear: () => void;
-  // To focus the input from outside (e.g. "Search activities")
+  placeholder: string;
+  accessibilityLabel: string;
+  // To focus the input from outside
   ref?: Ref<TextInputInstance>;
 };
 
@@ -27,6 +28,8 @@ export function SearchBar({
   onChangeText,
   onSubmit,
   onClear,
+  placeholder,
+  accessibilityLabel,
   ref,
 }: Readonly<SearchBarProps>) {
   return (
@@ -38,13 +41,13 @@ export function SearchBar({
         value={value}
         onChangeText={onChangeText}
         onSubmitEditing={onSubmit}
-        placeholder="Search activities, tutors or providers"
+        placeholder={placeholder}
         placeholderTextColor={colors.textMuted}
         returnKeyType="search"
         autoCorrect={false}
         // One more than the limit, so the "too long" message can be seen
         maxLength={SEARCH_MAX_LENGTH + 1}
-        accessibilityLabel="Search activities"
+        accessibilityLabel={accessibilityLabel}
       />
       {value.length > 0 ? (
         <Pressable
