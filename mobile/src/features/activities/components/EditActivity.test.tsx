@@ -24,6 +24,10 @@ jest.mock("../api/fetchMyAddresses", () => ({
 jest.mock("@/lib/categories", () => ({
   fetchCategories: jest.fn().mockResolvedValue([]),
 }));
+// Publishing notifies the families (#160): never a real request in tests
+jest.mock("@/features/notifications/api/notifyNewActivity", () => ({
+  notifyNewActivity: () => Promise.resolve(),
+}));
 jest.mock("../api/changeActivityStatus", () => ({
   changeActivityStatus: jest.fn(),
 }));

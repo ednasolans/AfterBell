@@ -856,6 +856,16 @@ export type Database = {
         Args: { p_request_id: string };
         Returns: undefined;
       };
+      claim_notifications: {
+        Args: {
+          p_account_ids: string[];
+          p_activity_id: string;
+          p_body: string;
+          p_source: string;
+          p_title: string;
+        };
+        Returns: string[];
+      };
       count_search_activities: {
         Args: {
           p_age_max?: number;
@@ -928,6 +938,14 @@ export type Database = {
       my_profile_is_outdated: {
         Args: Record<PropertyKey, never>;
         Returns: boolean;
+      };
+      notification_recipients: {
+        Args: { p_activity_id: string };
+        Returns: {
+          account_id: string;
+          language: string;
+          token: string;
+        }[];
       };
       provider_activity_capacities: {
         Args: Record<PropertyKey, never>;
