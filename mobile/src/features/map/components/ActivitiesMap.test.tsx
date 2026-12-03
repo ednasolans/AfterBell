@@ -138,6 +138,17 @@ describe("ActivitiesMap", () => {
     expect(screen.queryByText(/Zoom in/)).toBeNull();
   });
 
+  it("tells activities and events apart, with a legend", async () => {
+    mockArea({
+      data: { activities: [MAP_ACTIVITY, MAP_EVENT], totalCount: 2 },
+    });
+    await render(<ActivitiesMap onOpen={mockOpen} initialRegion={CLOSE} />);
+
+    expect(screen.getByLabelText("Activity: Swimming for kids")).toBeTruthy();
+    expect(screen.getByLabelText("Event: Christmas concert")).toBeTruthy();
+    expect(screen.getByLabelText("Map legend")).toBeTruthy();
+  });
+
   it("shows the preview of a marker and opens its detail", async () => {
     mockArea({
       data: { activities: [MAP_ACTIVITY, MAP_EVENT], totalCount: 2 },
@@ -211,7 +222,9 @@ describe("ActivitiesMap", () => {
     await render(<ActivitiesMap onOpen={mockOpen} initialRegion={FAR} />);
 
     expect(screen.getAllByTestId("marker")).toHaveLength(1);
-    expect(screen.getByLabelText("2 activities")).toBeTruthy();
+    expect(
+      screen.getByLabelText("2 activities, activities and events"),
+    ).toBeTruthy();
   });
 
   it("zooms in until the group splits when it is tapped", async () => {
@@ -240,7 +253,9 @@ describe("ActivitiesMap", () => {
 
     await fireEvent(screen.getByTestId("map"), "regionChangeComplete", FAR);
 
-    expect(screen.getByLabelText("2 activities")).toBeTruthy();
+    expect(
+      screen.getByLabelText("2 activities, activities and events"),
+    ).toBeTruthy();
   });
 
   it("lists the activities of the same address when it is tapped", async () => {
@@ -254,7 +269,7 @@ describe("ActivitiesMap", () => {
     });
     await render(<ActivitiesMap onOpen={mockOpen} initialRegion={CLOSE} />);
 
-    await fireEvent.press(screen.getByLabelText("2 activities"));
+    await fireEvent.press(screen.getByLabelText("2 activities, activities"));
 
     expect(mockAnimateToRegion).not.toHaveBeenCalled();
     expect(

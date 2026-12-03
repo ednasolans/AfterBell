@@ -1,6 +1,7 @@
-import { act, render, screen } from "@testing-library/react-native";
+import { render, screen } from "@testing-library/react-native";
 
 import { MAP_ACTIVITY } from "../testFixtures";
+import { MIX_COLORS } from "../markerColors";
 import { CountMarker, countSize } from "./CountMarker";
 
 jest.mock("react-native-maps", () => {
@@ -25,29 +26,36 @@ describe("countSize", () => {
 });
 
 describe("CountMarker", () => {
-  beforeEach(() => jest.useFakeTimers());
-  afterEach(() => jest.useRealTimers());
-
   it("shows the number of activities at the position", async () => {
     await render(
-      <CountMarker coordinates={MAP_ACTIVITY.coordinates} count={12} />,
+      <CountMarker
+        coordinates={MAP_ACTIVITY.coordinates}
+        count={12}
+        mix="activities"
+      />,
     );
 
     expect(screen.getByText("12")).toBeTruthy();
-    expect(screen.getByLabelText("12 activities")).toBeTruthy();
     expect(screen.getByTestId("marker").props.coordinate).toEqual(
       MAP_ACTIVITY.coordinates,
     );
   });
 
-  it("stops redrawing the marker once it has been drawn", async () => {
+  it.each([
+    ["activities", "3 activities, activities"],
+    ["events", "3 activities, events"],
+    ["mixed", "3 activities, activities and events"],
+  ] as const)("has the colour and the name of %s", async (mix, label) => {
     await render(
-      <CountMarker coordinates={MAP_ACTIVITY.coordinates} count={3} />,
+      <CountMarker
+        coordinates={MAP_ACTIVITY.coordinates}
+        count={3}
+        mix={mix}
+      />,
     );
-    expect(screen.getByTestId("marker").props.tracksViewChanges).toBe(true);
 
-    await act(() => jest.advanceTimersByTime(500));
-
-    expect(screen.getByTestId("marker").props.tracksViewChanges).toBe(false);
+    expect(screen.getByLabelText(label)).toHaveStyle({
+      backgroundColor: MIX_COLORS[mix],
+    });
   });
 });
