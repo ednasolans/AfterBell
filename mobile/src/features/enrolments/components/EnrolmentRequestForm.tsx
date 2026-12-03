@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { FormSubmit } from "@/components/FormSubmit";
@@ -28,6 +29,7 @@ export function EnrolmentRequestForm({
   sendError,
   onSent,
 }: Readonly<EnrolmentRequestFormProps>) {
+  const { t } = useTranslation();
   const { form, updateField, errors, submit } = useEnrolmentRequestForm({
     onSubmit,
   });
@@ -41,8 +43,8 @@ export function EnrolmentRequestForm({
   return (
     <View>
       <MultiSelect
-        label="Who would attend"
-        placeholder="Choose family profiles"
+        label={t("whoWouldAttend")}
+        placeholder={t("chooseFamilyProfiles")}
         options={profiles.map((profile) => ({
           value: profile.id,
           label: profile.firstName,
@@ -52,21 +54,18 @@ export function EnrolmentRequestForm({
         error={errors.profileIds}
       />
       <TextField
-        label="Message (optional)"
+        label={t("messageOptional")}
         value={form.message}
         onChangeText={(message) => updateField("message", message)}
         error={errors.message}
         multiline
       />
       <FormSubmit
-        label="Send request"
+        label={t("sendRequest")}
         onPress={handleSend}
         isSaving={isSending}
         hasFieldErrors={hasErrors(errors)}
-        saveError={toEnrolmentErrorMessage(
-          sendError,
-          "The request could not be sent. Please try again.",
-        )}
+        saveError={toEnrolmentErrorMessage(sendError, t("enrolmentSendFailed"))}
       />
     </View>
   );

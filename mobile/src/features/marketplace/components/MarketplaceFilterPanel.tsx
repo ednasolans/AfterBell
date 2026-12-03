@@ -7,9 +7,9 @@ import {
   View,
 } from "react-native";
 
-import { categoryOptions } from "@/lib/activityCategories";
 import { toggleItemInArray } from "@/lib/arrays";
 import { useCategories } from "@/lib/useCategories";
+import { useCategoryLabels } from "@/lib/useCategoryLabels";
 import { colors } from "@/theme/colors";
 
 import { changeTypeFilter } from "../filters";
@@ -39,6 +39,7 @@ export function MarketplaceFilterPanel({
 }: Readonly<MarketplaceFilterPanelProps>) {
   const [draft, setDraft] = useState(filters);
   const categories = useCategories();
+  const { options: categoryOptions } = useCategoryLabels();
   const maxPrice = useMarketplaceMaxPrice();
 
   return (

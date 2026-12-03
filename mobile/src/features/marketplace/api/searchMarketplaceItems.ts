@@ -1,6 +1,6 @@
 import {
-  SEARCH_TOO_LONG_MESSAGE,
-  SEARCH_TOO_SHORT_MESSAGE,
+  searchTooLongMessage,
+  searchTooShortMessage,
   trimSearchQuery,
   validateSearchQuery,
 } from "@/lib/searchText";
@@ -13,10 +13,9 @@ import { toMarketplaceItem } from "./toMarketplaceItem";
 // The app shows one page: pagination is pending (docs/features/marketplace.md)
 export const MARKETPLACE_SEARCH_LIMIT = 50;
 
-// The message for each error that search_marketplace_items raises
+// The message for each error that search_marketplace_items raises, except
+// the two about the text length: they are translated (searchErrorMessage)
 export const MARKETPLACE_SEARCH_ERROR_MESSAGES: Record<string, string> = {
-  search_query_too_short: SEARCH_TOO_SHORT_MESSAGE,
-  search_query_too_long: SEARCH_TOO_LONG_MESSAGE,
   search_unknown_category: "One of the selected sports does not exist.",
   search_unknown_item_type: "The item type is not valid.",
   search_unknown_clothing_size: "The clothing size is not valid.",
@@ -25,6 +24,12 @@ export const MARKETPLACE_SEARCH_ERROR_MESSAGES: Record<string, string> = {
   search_invalid_price_range:
     "The minimum price cannot be higher than the maximum price.",
 };
+
+function searchErrorMessage(code: string): string {
+  if (code === "search_query_too_short") return searchTooShortMessage();
+  if (code === "search_query_too_long") return searchTooLongMessage();
+  return MARKETPLACE_SEARCH_ERROR_MESSAGES[code] ?? code;
+}
 
 // Published items that match the text and every filter, newest first
 export async function searchMarketplaceItems(
@@ -47,9 +52,7 @@ export async function searchMarketplaceItems(
     p_limit: MARKETPLACE_SEARCH_LIMIT,
   });
   if (error) {
-    throw new Error(
-      MARKETPLACE_SEARCH_ERROR_MESSAGES[error.message] ?? error.message,
-    );
+    throw new Error(searchErrorMessage(error.message));
   }
   return data.map((row) => toMarketplaceItem(row));
 }

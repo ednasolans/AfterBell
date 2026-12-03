@@ -1,4 +1,4 @@
-import { SEARCH_TOO_SHORT_MESSAGE } from "@/lib/searchText";
+import { searchTooLongMessage, searchTooShortMessage } from "@/lib/searchText";
 import {
   MARKETPLACE_ITEM,
   MARKETPLACE_ITEM_ROW,
@@ -64,7 +64,7 @@ describe("searchMarketplaceItems", () => {
   it("rejects a text that is too short without calling the database", async () => {
     await expect(
       searchMarketplaceItems(" a ", NO_MARKETPLACE_FILTERS),
-    ).rejects.toThrow(SEARCH_TOO_SHORT_MESSAGE);
+    ).rejects.toThrow(searchTooShortMessage());
 
     expect(mockRpc).not.toHaveBeenCalled();
   });
@@ -79,6 +79,17 @@ describe("searchMarketplaceItems", () => {
       ).rejects.toThrow(message);
     },
   );
+
+  it.each([
+    ["search_query_too_short", searchTooShortMessage()],
+    ["search_query_too_long", searchTooLongMessage()],
+  ])("shows the translated message of the error %s", async (code, message) => {
+    mockRpc.mockResolvedValue({ data: null, error: { message: code } });
+
+    await expect(
+      searchMarketplaceItems("", NO_MARKETPLACE_FILTERS),
+    ).rejects.toThrow(message);
+  });
 
   it("keeps the message of an unknown error", async () => {
     mockRpc.mockResolvedValue({ data: null, error: { message: "boom" } });

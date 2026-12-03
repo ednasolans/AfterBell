@@ -1,3 +1,5 @@
+import { categoryLabel } from "@/lib/activityCategories";
+
 import {
   changeTypeFilter,
   countMarketplaceFilters,
@@ -86,23 +88,30 @@ describe("countMarketplaceFilters", () => {
 });
 
 describe("describeMarketplaceFilters", () => {
+  const label = (name: string) => categoryLabel(name);
+
   it("is null without filters", () => {
-    expect(describeMarketplaceFilters(NO_MARKETPLACE_FILTERS)).toBeNull();
+    expect(
+      describeMarketplaceFilters(NO_MARKETPLACE_FILTERS, label),
+    ).toBeNull();
   });
 
   it("joins the sports, the type, the size and the price", () => {
-    expect(describeMarketplaceFilters(ALL_FILTERS)).toBe(
+    expect(describeMarketplaceFilters(ALL_FILTERS, label)).toBe(
       "Football, Swimming · Clothing · 8 years · 5–40 €",
     );
   });
 
   it("describes a shoe size", () => {
     expect(
-      describeMarketplaceFilters({
-        ...NO_MARKETPLACE_FILTERS,
-        type: "footwear",
-        shoeSize: 38,
-      }),
+      describeMarketplaceFilters(
+        {
+          ...NO_MARKETPLACE_FILTERS,
+          type: "footwear",
+          shoeSize: 38,
+        },
+        label,
+      ),
     ).toBe("Footwear · EU 38");
   });
 
@@ -112,7 +121,10 @@ describe("describeMarketplaceFilters", () => {
     [{ priceMin: 9.5, priceMax: 40 }, "9,50–40 €"],
   ])("describes the price %j", (price, expected) => {
     expect(
-      describeMarketplaceFilters({ ...NO_MARKETPLACE_FILTERS, ...price }),
+      describeMarketplaceFilters(
+        { ...NO_MARKETPLACE_FILTERS, ...price },
+        label,
+      ),
     ).toBe(expected);
   });
 });

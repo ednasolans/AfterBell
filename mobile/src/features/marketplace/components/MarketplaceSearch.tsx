@@ -10,6 +10,7 @@ import {
   trimSearchQuery,
   validateSearchQuery,
 } from "@/lib/searchText";
+import { useCategoryLabels } from "@/lib/useCategoryLabels";
 import { useDebouncedValue } from "@/lib/useDebouncedValue";
 import { colors } from "@/theme/colors";
 
@@ -67,6 +68,7 @@ export function MarketplaceSearch({
     NO_MARKETPLACE_FILTERS,
   );
   const [isPanelOpen, setIsPanelOpen] = useState(false);
+  const { label: categoryLabel } = useCategoryLabels();
 
   const query =
     trimSearchQuery(text) === "" || text === submitted
@@ -76,7 +78,7 @@ export function MarketplaceSearch({
   // An invalid text is not searched, but the filters still are
   const searched = invalid ? "" : query;
   const results = useSearchMarketplaceItems(searched, filters);
-  const summary = describeMarketplaceFilters(filters);
+  const summary = describeMarketplaceFilters(filters, categoryLabel);
 
   // Scrolled with the items. The search bar stays outside: the list changes
   // when a search starts, and an input inside it would lose the keyboard.

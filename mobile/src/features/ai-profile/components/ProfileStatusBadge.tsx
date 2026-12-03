@@ -1,18 +1,20 @@
+import { useTranslation } from "react-i18next";
 import { StyleSheet, Text } from "react-native";
 
-import { PROFILE_STATUS_LABELS, type ProfileStatus } from "../types";
+import { PROFILE_STATUS_LABEL_KEYS, type ProfileStatus } from "../types";
 
 type ProfileStatusBadgeProps = { status: ProfileStatus };
 
 export function ProfileStatusBadge({ status }: ProfileStatusBadgeProps) {
-  const label = PROFILE_STATUS_LABELS[status];
+  const { t } = useTranslation();
+  const label = t(PROFILE_STATUS_LABEL_KEYS[status]);
   return (
     <Text
       style={[
         styles.badge,
         status === "approved" ? styles.published : styles.draft,
       ]}
-      accessibilityLabel={`Status: ${label}`}
+      accessibilityLabel={t("statusStatus", { status: label })}
     >
       {label}
     </Text>

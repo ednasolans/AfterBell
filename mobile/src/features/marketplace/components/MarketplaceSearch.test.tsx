@@ -5,7 +5,7 @@ import {
   waitFor,
 } from "@testing-library/react-native";
 
-import { SEARCH_TOO_SHORT_MESSAGE } from "@/lib/searchText";
+import { searchTooShortMessage } from "@/lib/searchText";
 import { MARKETPLACE_ITEM } from "@/test-utils/marketplaceItemFixtures";
 import {
   createQueryClientWrapper,
@@ -214,7 +214,7 @@ describe("MarketplaceSearch", () => {
     await fireEvent.changeText(input, "a");
     await fireEvent(input, "submitEditing");
 
-    expect(await screen.findByText(SEARCH_TOO_SHORT_MESSAGE)).toBeOnTheScreen();
+    expect(await screen.findByText(searchTooShortMessage())).toBeOnTheScreen();
     await expectLastSearch("", {});
   });
 

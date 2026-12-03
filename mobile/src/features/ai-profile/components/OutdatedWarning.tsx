@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -8,20 +9,20 @@ type OutdatedWarningProps = {
 // Same amber tones as the draft badge (ProfileStatusBadge)
 // Shown when the technical sheet changed after the AI wrote the profile
 export function OutdatedWarning({ onRegenerate }: OutdatedWarningProps) {
+  const { t } = useTranslation();
   return (
     <View style={styles.card} accessibilityRole="alert">
       <Ionicons name="alert-circle-outline" size={22} color="#92400e" />
       <View style={styles.body}>
         <Text style={styles.text}>
-          Your technical sheet changed after this profile was written. It may
-          not describe your organisation as it is now.
+          {t("yourTechnicalSheetChangedAfterThisProfile")}
         </Text>
         <Pressable
           onPress={onRegenerate}
           accessibilityRole="button"
           hitSlop={8}
         >
-          <Text style={styles.link}>Regenerate now</Text>
+          <Text style={styles.link}>{t("regenerateNow")}</Text>
         </Pressable>
       </View>
     </View>

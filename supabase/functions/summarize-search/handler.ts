@@ -3,6 +3,7 @@
 // the LLM. All the logic lives here, with its dependencies passed in, so it
 // can be tested without Supabase or a real LLM. index.ts connects the real ones.
 
+import { type AiLocale, DEFAULT_AI_LOCALE, isAiLocale } from "../_shared/locale.ts";
 import { LlmError, type LlmResult } from "../_shared/llm.ts";
 import type { ChatMessage } from "../_shared/prompts.ts";
 import {
@@ -140,10 +141,10 @@ function optionalCategories(value: unknown): string[] | null {
 
 /**
  * The body has the same filters as the search: { query, categories, ageMin, ageMax,
- * city, postalCode, priceMin, priceMax, pricePeriod }. The rules between them
+ * city, postalCode, priceMin, priceMax, pricePeriod } plus the optional locale. The rules between them
  * (e.g. minimum not above maximum) are checked by search_activities.
  */
-export async function parseFilters(req: Request): Promise<SearchFilters> {
+async function parseRequest(req: Request): Promise<{ filters: SearchFilters; locale: AiLocale }> {
   let body: unknown;
   try {
     body = await req.json();
@@ -154,32 +155,40 @@ export async function parseFilters(req: Request): Promise<SearchFilters> {
     throw new HttpError(400, "invalid_request", "The body must be a JSON object");
   }
   const input = body as Record<string, unknown>;
+  const { locale = DEFAULT_AI_LOCALE } = input;
+  if (!isAiLocale(locale)) {
+    throw new HttpError(400, "invalid_request", '"locale" must be ca, es or en');
+  }
   const query = optionalText(input.query, "query", TEXT_MAX_CHARS);
   if (query !== null && query.length < QUERY_MIN_CHARS) {
     throw new HttpError(400, "invalid_request", `"query" must have at least ${QUERY_MIN_CHARS} characters`);
   }
   return {
-    query,
-    categories: optionalCategories(input.categories),
-    ageMin: optionalAge(input.ageMin, "ageMin"),
-    ageMax: optionalAge(input.ageMax, "ageMax"),
-    city: optionalText(input.city, "city", TEXT_MAX_CHARS),
-    postalCode: optionalText(input.postalCode, "postalCode", TEXT_MAX_CHARS),
-    priceMin: optionalPrice(input.priceMin, "priceMin"),
-    priceMax: optionalPrice(input.priceMax, "priceMax"),
-    pricePeriod: optionalText(input.pricePeriod, "pricePeriod", TEXT_MAX_CHARS),
+    locale,
+    filters: {
+      query,
+      categories: optionalCategories(input.categories),
+      ageMin: optionalAge(input.ageMin, "ageMin"),
+      ageMax: optionalAge(input.ageMax, "ageMax"),
+      city: optionalText(input.city, "city", TEXT_MAX_CHARS),
+      postalCode: optionalText(input.postalCode, "postalCode", TEXT_MAX_CHARS),
+      priceMin: optionalPrice(input.priceMin, "priceMin"),
+      priceMax: optionalPrice(input.priceMax, "priceMax"),
+      pricePeriod: optionalText(input.pricePeriod, "pricePeriod", TEXT_MAX_CHARS),
+    },
   };
 }
 
 /**
- * Same search and same results -> same key. Text is compared without case or
+ * Same locale, search and results -> same key. Text is compared without case or
  * extra spaces, and the ids of the results make a new key as soon as the
  * results change. The key is a hash: the search text is not stored.
  */
-export async function cacheKey(filters: SearchFilters, results: SearchResult[]): Promise<string> {
+export async function cacheKey(filters: SearchFilters, results: SearchResult[], locale: AiLocale = DEFAULT_AI_LOCALE): Promise<string> {
   const normalise = (text: string | null) => text?.toLowerCase().replace(/\s+/g, " ").trim() ?? null;
   const source = JSON.stringify([
     SUMMARY_PROMPT_VERSION,
+    locale,
     normalise(filters.query),
     filters.categories,
     filters.ageMin,
@@ -200,8 +209,8 @@ function defaultLog(event: SummaryLogEvent): void {
 }
 
 /** Calls the LLM once. The caller decides the status from the error. */
-async function generate(deps: Deps, filters: SearchFilters, results: SearchResult[]): Promise<string> {
-  const result = await deps.llm(buildSummaryMessages(filters, results), SUMMARY_TIMEOUT_MS);
+async function generate(deps: Deps, filters: SearchFilters, results: SearchResult[], locale: AiLocale): Promise<string> {
+  const result = await deps.llm(buildSummaryMessages(filters, results, locale), SUMMARY_TIMEOUT_MS);
   return parseSummary(result.content);
 }
 
@@ -226,7 +235,7 @@ export async function handleRequest(req: Request, deps: Deps): Promise<Response>
   };
 
   try {
-    const filters = await parseFilters(req);
+    const { filters, locale } = await parseRequest(req);
     const userId = await deps.repo.getUserId();
     if (!userId) throw new HttpError(401, "unauthorized", "Invalid or expired session");
     if (!deps.enabled) return reply("disabled", "UNAVAILABLE");
@@ -235,7 +244,7 @@ export async function handleRequest(req: Request, deps: Deps): Promise<Response>
     const results = await deps.repo.search(filters, SUMMARY_MAX_RESULTS);
     if (results.length === 0) return reply("no_results", "NO_RESULTS");
 
-    const key = await cacheKey(filters, results);
+    const key = await cacheKey(filters, results, locale);
     const cached = await deps.cache.get(key);
     if (cached !== null) return reply("cache_hit", "READY", cached);
 
@@ -244,7 +253,7 @@ export async function handleRequest(req: Request, deps: Deps): Promise<Response>
 
     let summary: string;
     try {
-      summary = await generate(deps, filters, results);
+      summary = await generate(deps, filters, results, locale);
     } catch (err) {
       const outcome = failureOutcome(err);
       if (outcome === null) throw err;

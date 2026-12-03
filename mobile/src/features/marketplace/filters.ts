@@ -1,4 +1,3 @@
-import { categoryLabel } from "@/lib/activityCategories";
 import { formatAmount } from "@/lib/price";
 
 import {
@@ -47,10 +46,11 @@ function describePrice(min: number | null, max: number | null): string | null {
 // or null when none is applied
 export function describeMarketplaceFilters(
   filters: MarketplaceFilters,
+  categoryLabel: (name: string) => string,
 ): string | null {
   const parts: (string | null)[] = [
     filters.categories.length > 0
-      ? filters.categories.map(categoryLabel).join(", ")
+      ? filters.categories.map((name) => categoryLabel(name)).join(", ")
       : null,
     filters.type === null ? null : MARKETPLACE_ITEM_TYPE_LABELS[filters.type],
     filters.clothingSize === null

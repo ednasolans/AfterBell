@@ -1,3 +1,4 @@
+import { type TranslationKey } from "@/lib/i18n/i18n";
 // Same values as the CHECK of enrolment_requests.status
 export const ENROLMENT_STATUSES = [
   "pending",
@@ -7,11 +8,14 @@ export const ENROLMENT_STATUSES = [
 ] as const;
 export type EnrolmentStatus = (typeof ENROLMENT_STATUSES)[number];
 
-export const ENROLMENT_STATUS_LABELS: Record<EnrolmentStatus, string> = {
-  pending: "Pending",
-  accepted: "Accepted",
-  rejected: "Rejected",
-  cancelled: "Cancelled",
+export const ENROLMENT_STATUS_LABEL_KEYS: Record<
+  EnrolmentStatus,
+  TranslationKey
+> = {
+  pending: "pending",
+  accepted: "accepted",
+  rejected: "rejected",
+  cancelled: "cancelled",
 };
 
 // A request of the logged-in family, as the app uses it

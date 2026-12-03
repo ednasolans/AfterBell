@@ -1,11 +1,19 @@
+import { tr } from "@/lib/i18n/i18n";
+
 export const SEARCH_MIN_LENGTH = 2;
 export const SEARCH_MAX_LENGTH = 100;
 
 // Pause after the last key before searching
 export const SEARCH_DEBOUNCE_MS = 300;
 
-export const SEARCH_TOO_SHORT_MESSAGE = `Type at least ${SEARCH_MIN_LENGTH} characters to search.`;
-export const SEARCH_TOO_LONG_MESSAGE = `The search can have at most ${SEARCH_MAX_LENGTH} characters.`;
+// Functions, not constants: the text follows the language of the interface
+export function searchTooShortMessage() {
+  return tr("searchQueryTooShort", { min: SEARCH_MIN_LENGTH });
+}
+
+export function searchTooLongMessage() {
+  return tr("searchQueryTooLong", { max: SEARCH_MAX_LENGTH });
+}
 
 // The text of the search with the spaces removed from both ends; '' means
 // "no text", so every published item is returned
@@ -21,7 +29,7 @@ export function validateSearchQuery(query: string): string | null {
     return null;
   }
   if (length < SEARCH_MIN_LENGTH) {
-    return SEARCH_TOO_SHORT_MESSAGE;
+    return searchTooShortMessage();
   }
-  return length > SEARCH_MAX_LENGTH ? SEARCH_TOO_LONG_MESSAGE : null;
+  return length > SEARCH_MAX_LENGTH ? searchTooLongMessage() : null;
 }

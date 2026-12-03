@@ -1,7 +1,7 @@
 import {
   SEARCH_MAX_LENGTH,
-  SEARCH_TOO_LONG_MESSAGE,
-  SEARCH_TOO_SHORT_MESSAGE,
+  searchTooLongMessage,
+  searchTooShortMessage,
   trimSearchQuery,
   validateSearchQuery,
 } from "./searchText";
@@ -18,7 +18,7 @@ describe("validateSearchQuery", () => {
   });
 
   it("rejects one character, even with spaces around", () => {
-    expect(validateSearchQuery(" a ")).toBe(SEARCH_TOO_SHORT_MESSAGE);
+    expect(validateSearchQuery(" a ")).toBe(searchTooShortMessage());
   });
 
   it("accepts two characters", () => {
@@ -28,7 +28,7 @@ describe("validateSearchQuery", () => {
   it("accepts the maximum length and rejects one more", () => {
     expect(validateSearchQuery("a".repeat(SEARCH_MAX_LENGTH))).toBeNull();
     expect(validateSearchQuery("a".repeat(SEARCH_MAX_LENGTH + 1))).toBe(
-      SEARCH_TOO_LONG_MESSAGE,
+      searchTooLongMessage(),
     );
   });
 });

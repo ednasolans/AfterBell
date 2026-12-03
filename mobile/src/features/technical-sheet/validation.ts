@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/i18n";
 import {
   hasErrors,
   isBlank,
@@ -36,16 +37,18 @@ function validateIdentity(
   errors: SheetErrors,
 ): void {
   if (isBlank(sheet.name)) {
-    errors.name = "Name is required";
+    errors.name = tr("nameIsRequired");
   } else if (isTooLong(sheet.name, NAME_MAX_LENGTH)) {
-    errors.name = `Name must be at most ${NAME_MAX_LENGTH} characters`;
+    errors.name = tr("nameMustBeAtMostMaxCharacters", { max: NAME_MAX_LENGTH });
   }
   if (sheet.providerType === null) {
-    errors.providerType = "Select a provider type";
+    errors.providerType = tr("selectAProviderType");
   }
   // The description is optional
   if (isTooLong(sheet.description, DESCRIPTION_MAX_LENGTH)) {
-    errors.description = `Description must be at most ${DESCRIPTION_MAX_LENGTH} characters`;
+    errors.description = tr("descriptionMustBeAtMostMaxCharacters", {
+      max: DESCRIPTION_MAX_LENGTH,
+    });
   }
 }
 
@@ -70,21 +73,25 @@ function validateContact(sheet: TechnicalSheetForm, errors: SheetErrors): void {
   const hasEmail = !isBlank(sheet.email);
 
   if (!hasPhone && !hasEmail) {
-    errors.phoneNumber = "Enter a phone number or an email";
+    errors.phoneNumber = tr("enterAPhoneNumberOrAnEmail");
   } else if (hasPhone && !isValidPhoneNumber(sheet.phoneNumber.trim())) {
-    errors.phoneNumber = "Enter a valid phone number";
+    errors.phoneNumber = tr("enterAValidPhoneNumber");
   }
 
   if (hasEmail && isTooLong(sheet.email, EMAIL_MAX_LENGTH)) {
-    errors.email = `Email must be at most ${EMAIL_MAX_LENGTH} characters`;
+    errors.email = tr("emailMustBeAtMostMaxCharacters", {
+      max: EMAIL_MAX_LENGTH,
+    });
   } else if (hasEmail && !isValidEmail(sheet.email.trim())) {
-    errors.email = "Enter a valid email";
+    errors.email = tr("enterAValidEmail");
   }
 
   if (isTooLong(sheet.website, WEBSITE_MAX_LENGTH)) {
-    errors.website = `Website must be at most ${WEBSITE_MAX_LENGTH} characters`;
+    errors.website = tr("websiteMustBeAtMostMaxCharacters", {
+      max: WEBSITE_MAX_LENGTH,
+    });
   } else if (!isBlank(sheet.website) && !isValidWebsite(sheet.website.trim())) {
-    errors.website = "The website must start with http:// or https://";
+    errors.website = tr("websiteProtocolRequired");
   }
 }
 
@@ -94,7 +101,7 @@ function validateActivity(
   errors: SheetErrors,
 ): void {
   if (sheet.activityTypes.length === 0) {
-    errors.activityTypes = "At least one activity type is required";
+    errors.activityTypes = tr("activityTypeRequired");
   }
 }
 

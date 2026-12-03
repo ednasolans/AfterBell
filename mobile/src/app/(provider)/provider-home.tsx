@@ -1,56 +1,50 @@
+import { useTranslation } from "react-i18next";
+import { LanguageSelector } from "@/features/language/components/LanguageSelector";
 import { Link } from "expo-router";
-import { StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import LogoutButton from "@/components/LogoutButton";
 import { colors } from "@/theme/colors";
 
 export default function ProviderHomeScreen() {
+  const { t } = useTranslation();
   return (
-    <View style={styles.container}>
-      <Text style={styles.eyebrow}>PROVIDER SPACE</Text>
-      <Text style={styles.title}>Grow your community</Text>
-      <Text style={styles.subtitle}>
-        Manage your activities and public profile.
-      </Text>
+    <ScrollView contentContainerStyle={styles.container}>
+      <Text style={styles.eyebrow}>{t("providerSpace")}</Text>
+      <Text style={styles.title}>{t("providerTitle")}</Text>
+      <Text style={styles.subtitle}>{t("providerSubtitle")}</Text>
+      <LanguageSelector />
       <LogoutButton />
       <View style={styles.card}>
         <Link href="/activities" style={styles.link}>
-          My activities
+          {t("myActivities")}
         </Link>
-        <Text style={styles.cardText}>
-          Create and manage the activities you offer.
-        </Text>
+        <Text style={styles.cardText}>{t("manageActivities")}</Text>
       </View>
       <View style={styles.card}>
         <Link href="/requests" style={styles.link}>
-          Enrolment requests
+          {t("enrolmentRequests")}
         </Link>
-        <Text style={styles.cardText}>
-          Accept or reject the families that want to join.
-        </Text>
+        <Text style={styles.cardText}>{t("manageRequests")}</Text>
       </View>
       <View style={styles.card}>
         <Link href="/ai-profile" style={styles.link}>
-          AI profile
+          {t("aiProfile")}
         </Link>
-        <Text style={styles.cardText}>
-          Turn your technical sheet into a profile.
-        </Text>
+        <Text style={styles.cardText}>{t("createAiProfile")}</Text>
       </View>
       <View style={styles.card}>
         <Link href="/technical-sheet" style={styles.link}>
-          Technical sheet
+          {t("technicalSheet")}
         </Link>
-        <Text style={styles.cardText}>
-          Describe your centre: addresses, contact and facilities.
-        </Text>
+        <Text style={styles.cardText}>{t("describeCentre")}</Text>
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    flexGrow: 1,
     padding: 24,
     gap: 12,
     backgroundColor: colors.background,

@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { type Ref } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Pressable,
   StyleSheet,
@@ -32,6 +33,7 @@ export function SearchBar({
   accessibilityLabel,
   ref,
 }: Readonly<SearchBarProps>) {
+  const { t } = useTranslation();
   return (
     <View style={styles.bar}>
       <Ionicons name="search" size={20} color={colors.primaryDark} />
@@ -52,7 +54,7 @@ export function SearchBar({
       {value.length > 0 ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Clear search"
+          accessibilityLabel={t("clearSearch")}
           onPress={onClear}
           hitSlop={8}
         >

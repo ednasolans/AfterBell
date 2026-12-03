@@ -1,8 +1,9 @@
+import { tr, type TranslationKey } from "@/lib/i18n/i18n";
 import { type Activity, toActivity } from "@/lib/activity";
 import { NO_SEARCH_FILTERS, type SearchFilters } from "@/lib/searchFilters";
 import {
-  SEARCH_TOO_LONG_MESSAGE,
-  SEARCH_TOO_SHORT_MESSAGE,
+  searchTooLongMessage,
+  searchTooShortMessage,
   trimSearchQuery,
   validateSearchQuery,
 } from "@/lib/searchText";
@@ -10,20 +11,23 @@ import { supabase } from "@/lib/supabase";
 
 export const SEARCH_PAGE_SIZE = 20;
 
-// The message for each error that search_activities raises for invalid values
-export const SEARCH_ERROR_MESSAGES: Record<string, string> = {
-  search_query_too_short: SEARCH_TOO_SHORT_MESSAGE,
-  search_query_too_long: SEARCH_TOO_LONG_MESSAGE,
-  search_unknown_category: "One of the selected categories does not exist.",
-  search_negative_age: "Ages cannot be negative.",
-  search_invalid_age_range:
-    "The minimum age cannot be higher than the maximum age.",
-  search_negative_price: "Prices cannot be negative.",
-  search_invalid_price_range:
-    "The minimum price cannot be higher than the maximum price.",
-  search_unknown_price_period: "The price period is not valid.",
-  search_price_period_required: "Choose a price period to filter by price.",
-};
+const SEARCH_ERROR_KEYS: Readonly<Record<string, TranslationKey | undefined>> =
+  {
+    search_unknown_category: "oneOfTheSelectedCategoriesDoesNot",
+    search_negative_age: "agesCannotBeNegative",
+    search_invalid_age_range: "invalidAgeRange",
+    search_negative_price: "pricesCannotBeNegative",
+    search_invalid_price_range: "invalidPriceRange",
+    search_unknown_price_period: "thePricePeriodIsNotValid",
+    search_price_period_required: "chooseAPricePeriodToFilterBy",
+  };
+
+export function searchErrorMessage(code: string): string {
+  if (code === "search_query_too_short") return searchTooShortMessage();
+  if (code === "search_query_too_long") return searchTooLongMessage();
+  const key = SEARCH_ERROR_KEYS[code];
+  return key ? tr(key) : code;
+}
 
 // Error code when the minimum or maximum is negative, or the minimum is higher
 function validateRange(
@@ -48,7 +52,7 @@ export function searchFilterErrors(filters: SearchFilters): SearchFilterErrors {
     invalid: "search_invalid_age_range",
   });
   if (ageCode) {
-    errors.age = SEARCH_ERROR_MESSAGES[ageCode];
+    errors.age = searchErrorMessage(ageCode);
   }
   const hasPrice = filters.priceMin !== null || filters.priceMax !== null;
   const priceCode =
@@ -60,7 +64,7 @@ export function searchFilterErrors(filters: SearchFilters): SearchFilterErrors {
       ? "search_price_period_required"
       : null);
   if (priceCode) {
-    errors.price = SEARCH_ERROR_MESSAGES[priceCode];
+    errors.price = searchErrorMessage(priceCode);
   }
   return errors;
 }
@@ -99,7 +103,7 @@ function toSearchArgs(query: string, filters: SearchFilters) {
 }
 
 function toSearchError(error: { message: string }): Error {
-  return new Error(SEARCH_ERROR_MESSAGES[error.message] ?? error.message);
+  return new Error(searchErrorMessage(error.message));
 }
 
 // One page of published activities (tutor offers included) of providers with

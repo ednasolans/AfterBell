@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/i18n";
 import { supabase } from "@/lib/supabase";
 import { type Activity, toActivity } from "@/lib/activity";
 
@@ -8,7 +9,7 @@ export async function fetchMyActivities(): Promise<Activity[]> {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    throw new Error("You must be logged in to see your activities");
+    throw new Error(tr("signInToViewActivities"));
   }
 
   const { data, error } = await supabase

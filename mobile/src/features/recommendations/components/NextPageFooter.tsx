@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   Pressable,
@@ -20,11 +21,12 @@ export function NextPageFooter({
   failed,
   onRetry,
 }: Readonly<NextPageFooterProps>) {
+  const { t } = useTranslation();
   if (loading) {
     return (
       <ActivityIndicator
         style={styles.footer}
-        accessibilityLabel="Loading more recommendations"
+        accessibilityLabel={t("loadingMoreRecommendations")}
       />
     );
   }
@@ -32,10 +34,10 @@ export function NextPageFooter({
     return (
       <View style={styles.footer}>
         <Text style={styles.message}>
-          More recommendations could not be loaded.
+          {t("moreRecommendationsCouldNotBeLoaded")}
         </Text>
         <Pressable accessibilityRole="button" onPress={onRetry} hitSlop={8}>
-          <Text style={styles.retry}>Try again</Text>
+          <Text style={styles.retry}>{t("tryAgain")}</Text>
         </Pressable>
       </View>
     );

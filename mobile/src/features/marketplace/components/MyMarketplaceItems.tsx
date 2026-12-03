@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { ErrorView } from "@/components/ErrorView";
@@ -37,6 +38,7 @@ export function MyMarketplaceItems({
   onCreate,
   onEdit,
 }: MyMarketplaceItemsProps) {
+  const { t } = useTranslation();
   const items = useMyMarketplaceItems();
 
   if (items.isPending) {
@@ -59,7 +61,7 @@ export function MyMarketplaceItems({
       keyExtractor={(item) => item.id}
       ListHeaderComponent={
         <View>
-          <Text style={styles.eyebrow}>MARKETPLACE</Text>
+          <Text style={styles.eyebrow}>{t("marketplace").toUpperCase()}</Text>
           <Text style={styles.title} accessibilityRole="header">
             My items
           </Text>

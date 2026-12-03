@@ -1,3 +1,4 @@
+import { type TranslationKey } from "@/lib/i18n/i18n";
 import { type ActivityCategory } from "@/lib/activityCategories";
 import { EMPTY_ADDRESS_FORM, type AddressForm } from "@/lib/addresses";
 
@@ -29,19 +30,19 @@ export const FACILITIES = [
 
 export type Facility = (typeof FACILITIES)[number];
 
-export const FACILITY_LABELS: Record<Facility, string> = {
-  parking: "Parking",
-  changing_rooms: "Changing rooms",
-  showers: "Showers",
-  lockers: "Lockers",
-  waiting_area: "Waiting area for families",
-  cafeteria: "Cafeteria",
-  wifi: "Wi-Fi",
-  air_conditioning: "Air conditioning",
-  outdoor_space: "Outdoor space",
-  wheelchair_access: "Wheelchair access",
-  outdoor_field: "Outdoor field",
-  indoor_court: "Indoor court",
+export const FACILITY_LABEL_KEYS: Record<Facility, TranslationKey> = {
+  parking: "parking",
+  changing_rooms: "changingRooms",
+  showers: "showers",
+  lockers: "lockers",
+  waiting_area: "waitingAreaForFamilies",
+  cafeteria: "cafeteria",
+  wifi: "wiFi",
+  air_conditioning: "airConditioning",
+  outdoor_space: "outdoorSpace",
+  wheelchair_access: "wheelchairAccess",
+  outdoor_field: "outdoorField",
+  indoor_court: "indoorCourt",
 };
 
 export interface TechnicalSheetForm {
@@ -70,11 +71,11 @@ export const EMPTY_TECHNICAL_SHEET_FORM: TechnicalSheetForm = {
   facilities: [],
 };
 
-export const PROVIDER_TYPE_LABELS: Record<ProviderType, string> = {
-  sports_club: "Sports club",
-  music_school: "Music school",
-  language_school: "Language school",
-  art_school: "Art school",
-  tutoring_academy: "Tutoring academy",
-  private_tutor: "Private tutor",
+export const PROVIDER_TYPE_LABEL_KEYS: Record<ProviderType, TranslationKey> = {
+  sports_club: "sportsClub",
+  music_school: "musicSchool",
+  language_school: "languageSchool",
+  art_school: "artSchool",
+  tutoring_academy: "tutoringAcademy",
+  private_tutor: "privateTutor",
 };

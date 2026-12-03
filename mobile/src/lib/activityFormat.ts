@@ -1,3 +1,4 @@
+import { tr, type TranslationKey } from "@/lib/i18n/i18n";
 import {
   AGE_RANGE_BOUNDS,
   AGE_RANGES,
@@ -8,11 +9,13 @@ import { formatPrice as formatPriceValue } from "@/lib/price";
 import { type TimeSlot, WEEK_DAYS, type WeekDay } from "@/lib/schedule";
 
 export function formatAgeRanges(ranges: AgeRange[]): string {
-  return ranges.join(", ");
+  return ranges
+    .map((range) => (range === "adult" ? tr("adults") : range))
+    .join(", ");
 }
 
 export function formatAgeRange(minAge: number, maxAge: number): string {
-  return `${minAge}–${maxAge} years`;
+  return tr("ageRangeInYears", { min: minAge, max: maxAge });
 }
 
 export function formatActivityPrice(
@@ -23,7 +26,7 @@ export function formatActivityPrice(
 }
 
 export function formatPrice(price: number): string {
-  return price === 0 ? "Free" : `${price} €`;
+  return price === 0 ? tr("free") : `${price} €`;
 }
 
 export { formatDateRange } from "@/lib/dates";
@@ -33,7 +36,7 @@ export { formatDateRange } from "@/lib/dates";
 // 'all_publics' (every age), which the app does not list.
 export function formatAgeSummary(ranges: readonly string[]): string | null {
   if (ranges.includes("all_publics")) {
-    return "All ages";
+    return tr("allAges");
   }
   const bounds = AGE_RANGES.filter((range) => ranges.includes(range)).map(
     (range) => AGE_RANGE_BOUNDS[range],
@@ -42,7 +45,7 @@ export function formatAgeSummary(ranges: readonly string[]): string | null {
     return null;
   }
   if (bounds.length === 1 && bounds[0].ageMax === null) {
-    return "Adults";
+    return tr("adults");
   }
   const spans: AgeBounds[] = [];
   for (const next of bounds) {
@@ -58,17 +61,17 @@ export function formatAgeSummary(ranges: readonly string[]): string | null {
       ageMax === null ? `${ageMin}+` : `${ageMin}–${ageMax}`,
     )
     .join(", ");
-  return `Ages ${text}`;
+  return tr("ageSummary", { ages: text });
 }
 
-const SHORT_DAY_LABELS: Record<WeekDay, string> = {
-  monday: "Mon",
-  tuesday: "Tue",
-  wednesday: "Wed",
-  thursday: "Thu",
-  friday: "Fri",
-  saturday: "Sat",
-  sunday: "Sun",
+const SHORT_DAY_LABEL_KEYS: Record<WeekDay, TranslationKey> = {
+  monday: "mon",
+  tuesday: "tue",
+  wednesday: "wed",
+  thursday: "thu",
+  friday: "fri",
+  saturday: "sat",
+  sunday: "sun",
 };
 
 // "Mon & Wed, 17:00": the days in week order, and the start time when every
@@ -81,11 +84,14 @@ export function formatScheduleSummary(
   }
   const days = WEEK_DAYS.filter((day) =>
     schedule.some((slot) => slot.day === day),
-  ).map((day) => SHORT_DAY_LABELS[day]);
+  ).map((day) => tr(SHORT_DAY_LABEL_KEYS[day]));
   const dayText =
     days.length === 1
       ? days[0]
-      : `${days.slice(0, -1).join(", ")} & ${days.at(-1)}`;
+      : tr("joinLastWeekday", {
+          first: days.slice(0, -1).join(", "),
+          last: days.at(-1),
+        });
   const startTimes = new Set(schedule.map((slot) => slot.startTime));
   return startTimes.size === 1
     ? `${dayText}, ${schedule[0].startTime}`

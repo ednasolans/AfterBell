@@ -1,5 +1,6 @@
+import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
-import { type ComponentProps } from "react";
+import { type ComponentProps, type ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import LogoutButton from "@/components/LogoutButton";
@@ -8,6 +9,7 @@ import { colors } from "@/theme/colors";
 type IconName = ComponentProps<typeof Ionicons>["name"];
 
 type ProfileMenuProps = {
+  settings?: ReactNode;
   onOpenFamilyProfiles: () => void;
   onOpenFavourites: () => void;
   onOpenRequests: () => void;
@@ -15,29 +17,32 @@ type ProfileMenuProps = {
 
 // Entry point of the customer's own data. Issue #219 will turn it into tabs
 export function ProfileMenu({
+  settings,
   onOpenFamilyProfiles,
   onOpenFavourites,
   onOpenRequests,
 }: Readonly<ProfileMenuProps>) {
+  const { t } = useTranslation();
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.card}>
         <MenuRow
           icon="people-outline"
-          label="Family profiles"
+          label={t("familyProfiles")}
           onPress={onOpenFamilyProfiles}
         />
         <MenuRow
           icon="heart-outline"
-          label="Favourites"
+          label={t("favourites")}
           onPress={onOpenFavourites}
         />
         <MenuRow
           icon="document-text-outline"
-          label="My requests"
+          label={t("myRequests")}
           onPress={onOpenRequests}
         />
       </View>
+      {settings}
       <LogoutButton />
     </ScrollView>
   );

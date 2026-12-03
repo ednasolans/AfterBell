@@ -1,3 +1,4 @@
+import { GenerateProfileError } from "../generateProfileError";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { usePreventRemove } from "expo-router";
 import { Alert, type AlertButton } from "react-native";
@@ -102,9 +103,7 @@ describe("AiProfile", () => {
     jest.mocked(fetchMyProfile).mockResolvedValue(null);
     jest
       .mocked(generateProfile)
-      .mockRejectedValue(
-        new Error("The AI took too long to answer. Please try again."),
-      );
+      .mockRejectedValue(new GenerateProfileError("llm_timeout"));
     await renderAiProfile();
 
     await fireEvent.press(
@@ -215,7 +214,7 @@ describe("AiProfile", () => {
     jest.mocked(fetchMyProfile).mockResolvedValue(PUBLISHED);
     jest
       .mocked(generateProfile)
-      .mockRejectedValue(new Error("The AI is not available right now."));
+      .mockRejectedValue(new GenerateProfileError("llm_unavailable"));
     await renderAiProfile();
 
     await fireEvent.press(
@@ -224,7 +223,9 @@ describe("AiProfile", () => {
     await pressAlertButton("Regenerate");
 
     expect(
-      await screen.findByText("The AI is not available right now."),
+      await screen.findByText(
+        "The AI is not available right now. Please try again later.",
+      ),
     ).toBeTruthy();
     expect(screen.getByText(DRAFT.headline)).toBeTruthy();
   });

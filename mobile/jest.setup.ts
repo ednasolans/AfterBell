@@ -33,3 +33,8 @@ jest.mock("@miblanchard/react-native-slider", () => {
       ),
   };
 });
+
+jest.mock("expo-localization", () => ({
+  getLocales: () => [{ languageCode: "en" }],
+  useLocales: () => [{ languageCode: "en" }],
+}));

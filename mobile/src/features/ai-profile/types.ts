@@ -1,3 +1,4 @@
+import { type TranslationKey } from "@/lib/i18n/i18n";
 // draft: never approved. pending_approval: new text (regenerated or edited)
 // waiting for approval while customers keep the approved one. approved: published.
 export const PROFILE_STATUSES = [
@@ -7,11 +8,12 @@ export const PROFILE_STATUSES = [
 ] as const;
 export type ProfileStatus = (typeof PROFILE_STATUSES)[number];
 
-export const PROFILE_STATUS_LABELS: Record<ProfileStatus, string> = {
-  draft: "Draft",
-  pending_approval: "Pending approval",
-  approved: "Published",
-};
+export const PROFILE_STATUS_LABEL_KEYS: Record<ProfileStatus, TranslationKey> =
+  {
+    draft: "draft",
+    pending_approval: "pendingApproval",
+    approved: "published",
+  };
 
 // AI-generated public profile of the logged-in provider
 export type ProviderProfile = {
