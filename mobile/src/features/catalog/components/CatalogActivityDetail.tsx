@@ -1,3 +1,4 @@
+import { useProviderTranslation } from "../hooks/useProviderTranslation";
 import { useCategoryLabels } from "@/lib/useCategoryLabels";
 import { formatTimeSlot } from "@/lib/schedule";
 import { useTranslation } from "react-i18next";
@@ -186,12 +187,15 @@ function ProviderSection({
 }: Readonly<{ provider: Detail["provider"] }>) {
   const { t } = useTranslation();
   const { contact } = provider;
+  const translation = useProviderTranslation(provider);
   return (
     <>
       <Text style={styles.sectionTitle}>{t("provider")}</Text>
       {contact ? <Text style={styles.providerName}>{contact.name}</Text> : null}
       <Text style={styles.headline}>{provider.headline}</Text>
-      <Text style={styles.description}>{provider.description}</Text>
+      <Text style={styles.description}>
+        {translation.data ?? provider.description}
+      </Text>
       {contact?.email ? (
         <DetailRow label={t("email")} value={contact.email} />
       ) : null}

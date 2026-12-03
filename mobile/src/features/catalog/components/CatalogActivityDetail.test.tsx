@@ -1,6 +1,7 @@
-import { fireEvent, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, waitFor } from "@testing-library/react-native";
 import { Text } from "react-native";
 
+import { i18n } from "@/lib/i18n/i18n";
 import { formatDate } from "@/lib/dates";
 
 import {
@@ -10,10 +11,15 @@ import {
   renderWithQuery,
   TEST_PROFILE_ID,
 } from "../testFixtures";
+import { fetchProviderTranslation } from "../api/fetchProviderTranslation";
 import { type CatalogActivityDetail as Detail } from "../types";
 import { CatalogActivityDetail } from "./CatalogActivityDetail";
 
 const mockFetch = jest.fn();
+
+jest.mock("../api/fetchProviderTranslation", () => ({
+  fetchProviderTranslation: jest.fn().mockResolvedValue(null),
+}));
 
 jest.mock("../api/fetchCatalogActivity", () => ({
   fetchCatalogActivity: (id: string) => mockFetch(id),
@@ -64,6 +70,37 @@ describe("CatalogActivityDetail", () => {
     expect(getByText("club@example.com")).toBeTruthy();
     expect(getByText("600000000")).toBeTruthy();
     expect(getByText("https://club.example.com")).toBeTruthy();
+  });
+
+  it("updates the approved description when the active language changes", async () => {
+    const detail = makeDetail();
+    mockFetch.mockResolvedValue(detail);
+    jest
+      .mocked(fetchProviderTranslation)
+      .mockImplementation(async (_id, _source, locale) =>
+        locale === "ca" ? "L’escola ofereix classes de piano." : null,
+      );
+
+    const { findByText, unmount } = await renderWithQuery(
+      <CatalogActivityDetail id="a1" />,
+    );
+    try {
+      expect(await findByText(detail.provider.description)).toBeTruthy();
+      await act(() => i18n.changeLanguage("ca"));
+      expect(
+        await findByText("L’escola ofereix classes de piano."),
+      ).toBeTruthy();
+      expect(fetchProviderTranslation).toHaveBeenLastCalledWith(
+        detail.provider.id,
+        detail.provider.description,
+        "ca",
+        expect.anything(),
+      );
+    } finally {
+      await unmount();
+      await i18n.changeLanguage("en");
+      jest.mocked(fetchProviderTranslation).mockResolvedValue(null);
+    }
   });
 
   it("shows tutoring and the saved language levels in the activity detail", async () => {
