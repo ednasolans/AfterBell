@@ -7,23 +7,24 @@ import {
 } from "react";
 import { StyleSheet, Text, type TextInputInstance, View } from "react-native";
 
+import { SearchBar } from "@/components/SearchBar";
 import { type AgeBounds } from "@/lib/ages";
 import { toggleItemInArray } from "@/lib/arrays";
 import { NO_SEARCH_FILTERS, type SearchFilters } from "@/lib/searchFilters";
+import {
+  SEARCH_DEBOUNCE_MS,
+  trimSearchQuery,
+  validateSearchQuery,
+} from "@/lib/searchText";
 import { useDebouncedValue } from "@/lib/useDebouncedValue";
 import { colors } from "@/theme/colors";
 
-import { trimSearchQuery, validateSearchQuery } from "../api/searchActivities";
 import { activeFilterChips } from "../filterChips";
 import { CatalogList } from "./CatalogList";
 import { CategoryShortcuts } from "./CategoryShortcuts";
 import { FilterBar } from "./FilterBar";
 import { FilterPanel } from "./FilterPanel";
-import { SearchBar } from "./SearchBar";
 import { SearchResults } from "./SearchResults";
-
-// Pause after the last key before searching
-export const SEARCH_DEBOUNCE_MS = 300;
 
 // What another part of the screen can ask the search to do (e.g. the
 // recommendations when nothing fits the family)
@@ -138,6 +139,8 @@ export function CatalogSearch({
         onChangeText={setText}
         onSubmit={() => setSubmitted(text)}
         onClear={() => setText("")}
+        placeholder="Search activities, tutors or providers"
+        accessibilityLabel="Search activities"
       />
       {invalid ? <Text style={styles.invalid}>{invalid}</Text> : null}
       {searched === "" && !hasFilters ? (

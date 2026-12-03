@@ -1,13 +1,14 @@
 import { type Activity, toActivity } from "@/lib/activity";
 import { NO_SEARCH_FILTERS, type SearchFilters } from "@/lib/searchFilters";
+import {
+  SEARCH_TOO_LONG_MESSAGE,
+  SEARCH_TOO_SHORT_MESSAGE,
+  trimSearchQuery,
+  validateSearchQuery,
+} from "@/lib/searchText";
 import { supabase } from "@/lib/supabase";
 
-export const SEARCH_MIN_LENGTH = 2;
-export const SEARCH_MAX_LENGTH = 100;
 export const SEARCH_PAGE_SIZE = 20;
-
-export const SEARCH_TOO_SHORT_MESSAGE = `Type at least ${SEARCH_MIN_LENGTH} characters to search.`;
-export const SEARCH_TOO_LONG_MESSAGE = `The search can have at most ${SEARCH_MAX_LENGTH} characters.`;
 
 // The message for each error that search_activities raises for invalid values
 export const SEARCH_ERROR_MESSAGES: Record<string, string> = {
@@ -23,25 +24,6 @@ export const SEARCH_ERROR_MESSAGES: Record<string, string> = {
   search_unknown_price_period: "The price period is not valid.",
   search_price_period_required: "Choose a price period to filter by price.",
 };
-
-// The text of the search with the spaces removed from both ends; '' means
-// "no text", so every published activity is returned
-export function trimSearchQuery(query: string): string {
-  return query.trim();
-}
-
-// null when the text can be searched, otherwise the message for the customer.
-// The database checks the same limits: this only avoids a useless request.
-export function validateSearchQuery(query: string): string | null {
-  const length = trimSearchQuery(query).length;
-  if (length === 0) {
-    return null;
-  }
-  if (length < SEARCH_MIN_LENGTH) {
-    return SEARCH_TOO_SHORT_MESSAGE;
-  }
-  return length > SEARCH_MAX_LENGTH ? SEARCH_TOO_LONG_MESSAGE : null;
-}
 
 // Error code when the minimum or maximum is negative, or the minimum is higher
 function validateRange(

@@ -1,18 +1,17 @@
 import { type Tables } from "@/lib/database.types";
 import { NO_SEARCH_FILTERS, type SearchFilters } from "@/lib/searchFilters";
+import {
+  SEARCH_TOO_LONG_MESSAGE,
+  SEARCH_TOO_SHORT_MESSAGE,
+} from "@/lib/searchText";
 
 import {
   SEARCH_ERROR_MESSAGES,
-  SEARCH_MAX_LENGTH,
   SEARCH_PAGE_SIZE,
-  SEARCH_TOO_LONG_MESSAGE,
-  SEARCH_TOO_SHORT_MESSAGE,
   countSearchActivities,
   searchActivities,
   searchFilterErrors,
-  trimSearchQuery,
   validateSearchFilters,
-  validateSearchQuery,
 } from "./searchActivities";
 
 const mockRpc = jest.fn();
@@ -44,33 +43,6 @@ const ROW: Tables<"activities"> = {
 };
 
 beforeEach(() => mockRpc.mockReset());
-
-describe("trimSearchQuery", () => {
-  it("removes the spaces at both ends only", () => {
-    expect(trimSearchQuery("  futbol  nens ")).toBe("futbol  nens");
-  });
-});
-
-describe("validateSearchQuery", () => {
-  it("accepts an empty text (no text filter)", () => {
-    expect(validateSearchQuery("   ")).toBeNull();
-  });
-
-  it("rejects one character, even with spaces around", () => {
-    expect(validateSearchQuery(" a ")).toBe(SEARCH_TOO_SHORT_MESSAGE);
-  });
-
-  it("accepts two characters", () => {
-    expect(validateSearchQuery("ab")).toBeNull();
-  });
-
-  it("accepts the maximum length and rejects one more", () => {
-    expect(validateSearchQuery("a".repeat(SEARCH_MAX_LENGTH))).toBeNull();
-    expect(validateSearchQuery("a".repeat(SEARCH_MAX_LENGTH + 1))).toBe(
-      SEARCH_TOO_LONG_MESSAGE,
-    );
-  });
-});
 
 describe("searchActivities", () => {
   it("sends the trimmed text and the page to the database", async () => {
