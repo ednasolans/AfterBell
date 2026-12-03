@@ -8,6 +8,7 @@ import {
 import { StyleSheet, Text, type TextInputInstance, View } from "react-native";
 
 import { type AgeBounds } from "@/lib/ages";
+import { useSaveSearchInterests } from "@/features/notifications/hooks/useSaveSearchInterests";
 import { toggleItemInArray } from "@/lib/arrays";
 import { NO_SEARCH_FILTERS, type SearchFilters } from "@/lib/searchFilters";
 import { useDebouncedValue } from "@/lib/useDebouncedValue";
@@ -61,6 +62,9 @@ export function CatalogSearch({
   const [filters, setFilters] = useState<SearchFilters>(NO_SEARCH_FILTERS);
   const [isPanelOpen, setIsPanelOpen] = useState(false);
   const inputRef = useRef<TextInputInstance>(null);
+
+  // The categories searched become interests for the notifications (#159)
+  useSaveSearchInterests(filters.categories);
 
   useImperativeHandle(ref, () => ({
     focusSearch: () => inputRef.current?.focus(),

@@ -29,6 +29,11 @@ const mockSearch = jest.fn();
 const mockCount = jest.fn();
 const mockSummary = jest.fn();
 
+const mockSaveInterest = jest.fn();
+jest.mock("@/features/notifications/api/saveSearchInterest", () => ({
+  saveSearchInterest: (...args: unknown[]) => mockSaveInterest(...args),
+}));
+
 jest.mock("../api/fetchCatalogActivities", () => ({
   fetchCatalogActivities: () => mockList(),
 }));
@@ -93,6 +98,7 @@ beforeEach(() => {
   mockList.mockResolvedValue([FULL_LIST]);
   mockCount.mockResolvedValue(2);
   mockSummary.mockResolvedValue({ status: "UNAVAILABLE" });
+  mockSaveInterest.mockResolvedValue(undefined);
 });
 
 afterEach(() => {
@@ -488,6 +494,18 @@ describe("CatalogSearch", () => {
   });
 
   describe("profile and categories", () => {
+    it("saves a searched category as an interest of the customer", async () => {
+      mockSearch.mockResolvedValue([]);
+      const screen = await renderSearch();
+      expect(mockSaveInterest).not.toHaveBeenCalled();
+
+      await fireEvent.press(screen.getByRole("checkbox", { name: "Music" }));
+
+      await waitFor(() =>
+        expect(mockSaveInterest).toHaveBeenCalledWith("music"),
+      );
+    });
+
     it("shows the section title", async () => {
       const screen = await renderSearch();
 
