@@ -3,11 +3,7 @@ import Supercluster from "supercluster";
 import { type Coordinates } from "@/lib/location";
 
 import { type MapRegion, regionToBounds } from "./region";
-import { type MapActivity } from "./types";
-
-// What a point of the map has inside: only activities (whole_year and
-// temporary), only events, or both. Each one has its own colour (#174).
-export type MapMix = "activities" | "events" | "mixed";
+import { type MapActivity, type MapMix } from "./types";
 
 // What the map draws:
 // - single: one activity alone in its position

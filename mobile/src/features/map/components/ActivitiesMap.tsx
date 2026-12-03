@@ -8,7 +8,7 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import MapView, { Marker, UrlTile } from "react-native-maps";
+import MapView, { UrlTile } from "react-native-maps";
 
 import { NO_SEARCH_FILTERS, type SearchFilters } from "@/lib/searchFilters";
 import { useDebouncedValue } from "@/lib/useDebouncedValue";
@@ -23,8 +23,10 @@ import {
 import { useActivitiesInArea } from "../hooks/useActivitiesInArea";
 import { type MapRegion, regionToBounds } from "../region";
 import { type MapActivity } from "../types";
+import { ActivityMarker } from "./ActivityMarker";
 import { CountMarker } from "./CountMarker";
 import { MapAttribution } from "./MapAttribution";
+import { MapLegend } from "./MapLegend";
 import { MapPreview } from "./MapPreview";
 
 // Humanitarian style (HOT) of OpenStreetMap France: OSM data with softer
@@ -103,30 +105,29 @@ export function ActivitiesMap({
     switch (item.kind) {
       case "single":
         return (
-          <Marker
+          <ActivityMarker
             key={item.key}
-            identifier={item.activity.id}
-            coordinate={item.coordinates}
-            pinColor={colors.primary}
-            tracksViewChanges={false}
+            activity={item.activity}
             onPress={() => select([item.activity])}
           />
         );
       case "place":
         return (
           <CountMarker
-            key={`${item.key}-${item.activities.length}`}
+            key={`${item.key}-${item.activities.length}-${item.mix}`}
             coordinates={item.coordinates}
             count={item.activities.length}
+            mix={item.mix}
             onPress={() => select(item.activities)}
           />
         );
       case "cluster":
         return (
           <CountMarker
-            key={`${item.key}-${item.count}`}
+            key={`${item.key}-${item.count}-${item.mix}`}
             coordinates={item.coordinates}
             count={item.count}
+            mix={item.mix}
             onPress={() => zoomInto(item)}
           />
         );
@@ -191,6 +192,7 @@ export function ActivitiesMap({
         />
       ) : null}
 
+      <MapLegend />
       <MapAttribution />
 
       {selected ? (

@@ -2,6 +2,17 @@ import { type ActivityType } from "@/lib/activityTypes";
 import { type Coordinates } from "@/lib/location";
 import { type PricePeriod } from "@/lib/price";
 
+// What a point of the map has inside: only activities (whole_year and
+// temporary), only events, or both. Each one has its own colour.
+export const MAP_MIXES = ["activities", "events", "mixed"] as const;
+export type MapMix = (typeof MAP_MIXES)[number];
+
+export const MAP_MIX_LABELS: Record<MapMix, string> = {
+  activities: "Activities",
+  events: "Events",
+  mixed: "Activities and events",
+};
+
 // The corners of the visible area of the map: south-west and north-east
 export interface MapBounds {
   minLongitude: number;
