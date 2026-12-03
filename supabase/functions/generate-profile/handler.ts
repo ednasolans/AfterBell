@@ -2,6 +2,7 @@
 // All the logic lives here, with its dependencies passed in, so it can be
 // tested without Supabase or a real LLM. index.ts connects the real ones.
 
+import { type AiLocale, DEFAULT_AI_LOCALE, isAiLocale } from "../_shared/locale.ts";
 import { LlmError, type LlmResult } from "../_shared/llm.ts";
 import { buildMessages, type ChatMessage } from "../_shared/prompts.ts";
 import { parseProfile, ProfileValidationError } from "../_shared/profile.ts";
@@ -99,9 +100,30 @@ function toHttpError(err: LlmError): HttpError {
   return new HttpError(502, "llm_unavailable", "The AI service is not available. Try again later.");
 }
 
+/** Older clients send no body. A supplied locale must be supported. */
+async function readLocale(req: Request): Promise<AiLocale> {
+  const text = await req.text();
+  if (text.trim() === "") return DEFAULT_AI_LOCALE;
+
+  let body: unknown;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    throw new HttpError(400, "invalid_request", "The body must be JSON");
+  }
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    throw new HttpError(400, "invalid_request", "The body must be a JSON object");
+  }
+  const { locale = DEFAULT_AI_LOCALE } = body as { locale?: unknown };
+  if (!isAiLocale(locale)) {
+    throw new HttpError(400, "invalid_request", '"locale" must be ca, es or en');
+  }
+  return locale;
+}
+
 /** Calls the LLM. If the answer is not valid it tries once more. */
-async function generate(deps: Deps, sheet: SheetForPrompt): Promise<GeneratedProfile> {
-  const messages = buildMessages(sheet);
+async function generate(deps: Deps, sheet: SheetForPrompt, locale: AiLocale): Promise<GeneratedProfile> {
+  const messages = buildMessages(sheet, locale);
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
       const result = await deps.llm(messages);
@@ -122,8 +144,9 @@ export async function handleRequest(req: Request, deps: Deps): Promise<Response>
 
   try {
     const { userId, sheet } = await loadSheet(deps.repo);
+    const locale = await readLocale(req);
     const status = await checkCanGenerate(deps, userId);
-    const profile = await generate(deps, sheet);
+    const profile = await generate(deps, sheet, locale);
     // Saved only after a valid answer: if the LLM fails, nothing is written.
     const saved = await deps.repo.saveProfile(userId, profile, deps.model, status);
     return json(200, { profile: saved });
