@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import MapView, { Marker, UrlTile } from "react-native-maps";
 
+import { NO_SEARCH_FILTERS, type SearchFilters } from "@/lib/searchFilters";
 import { useDebouncedValue } from "@/lib/useDebouncedValue";
 import { colors } from "@/theme/colors";
 
@@ -21,8 +22,10 @@ import {
 } from "../clusters";
 import { useActivitiesInArea } from "../hooks/useActivitiesInArea";
 import { type MapRegion, regionToBounds } from "../region";
+import { type MapActivity } from "../types";
 import { CountMarker } from "./CountMarker";
 import { MapAttribution } from "./MapAttribution";
+import { MapPreview } from "./MapPreview";
 
 // Humanitarian style (HOT) of OpenStreetMap France: OSM data with softer
 // colours than the standard OSM style, and no API key. CARTO Voyager was
@@ -39,15 +42,24 @@ type ActivitiesMapProps = {
   initialRegion: MapRegion;
   // Shows the blue dot of the phone, only when the permission was given
   showsUserLocation?: boolean;
+  filters?: SearchFilters;
+  // Opens the detail of an activity from its preview
+  onOpen: (id: string) => void;
 };
+
+// The activities of the tapped marker, with the filters they were chosen with
+type Selection = { activities: MapActivity[]; filters: SearchFilters };
 
 // The map (OpenStreetMap data, humanitarian style) with the activities and events of
 // the visible area. Far away, nearby ones are grouped in circles with their
 // number; tapping a circle zooms in until it splits. Activities at the same
-// address stay together. Tapping a single marker shows its title.
+// address stay together. Tapping a marker or a place shows a preview at the
+// bottom, which opens the detail.
 export function ActivitiesMap({
   initialRegion,
   showsUserLocation = false,
+  filters = NO_SEARCH_FILTERS,
+  onOpen,
 }: Readonly<ActivitiesMapProps>) {
   const mapRef = useRef<MapView>(null);
   const { width } = useWindowDimensions();
@@ -55,8 +67,17 @@ export function ActivitiesMap({
   // Memoised: a new object on every render would restart the debounce
   const bounds = useMemo(() => regionToBounds(region), [region]);
   const debouncedBounds = useDebouncedValue(bounds, AREA_DEBOUNCE_MS);
-  const { data, error, isFetching, refetch } =
-    useActivitiesInArea(debouncedBounds);
+  const { data, error, isFetching, refetch } = useActivitiesInArea(
+    debouncedBounds,
+    filters,
+  );
+  const [selection, setSelection] = useState<Selection | null>(null);
+  // New filters close the preview: its activities may not match them
+  const selected = selection?.filters === filters ? selection.activities : null;
+
+  function select(activities: MapActivity[]) {
+    setSelection({ activities, filters });
+  }
 
   const activities = data?.activities ?? NO_ACTIVITIES;
   const hiddenCount = (data?.totalCount ?? 0) - activities.length;
@@ -71,6 +92,7 @@ export function ActivitiesMap({
     clusterId: number;
     coordinates: MapItem["coordinates"];
   }) {
+    setSelection(null);
     mapRef.current?.animateToRegion(
       clusterRegion(index, cluster, region, width),
       ZOOM_ANIMATION_MS,
@@ -85,19 +107,18 @@ export function ActivitiesMap({
             key={item.key}
             identifier={item.activity.id}
             coordinate={item.coordinates}
-            title={item.activity.title}
             pinColor={colors.primary}
             tracksViewChanges={false}
+            onPress={() => select([item.activity])}
           />
         );
       case "place":
-        // The list of the place comes with the preview (#173)
         return (
           <CountMarker
             key={`${item.key}-${item.activities.length}`}
             coordinates={item.coordinates}
             count={item.activities.length}
-            title={`${item.activities.length} activities at this address`}
+            onPress={() => select(item.activities)}
           />
         );
       case "cluster":
@@ -118,7 +139,7 @@ export function ActivitiesMap({
         ref={mapRef}
         style={styles.map}
         initialRegion={initialRegion}
-        // Only the Voyager tiles: Android hides the Google base map
+        // Only these tiles: Android hides the Google base map
         // with "none", iOS replaces the Apple one with shouldReplaceMapContent
         mapType={Platform.OS === "android" ? "none" : "standard"}
         maxZoomLevel={MAP_MAX_ZOOM}
@@ -127,6 +148,13 @@ export function ActivitiesMap({
         rotateEnabled={false}
         pitchEnabled={false}
         onRegionChangeComplete={setRegion}
+        // Tapping the map outside a marker closes the preview. iOS also calls
+        // it when a marker is tapped, with the action "marker-press".
+        onPress={(event) => {
+          if (event.nativeEvent.action !== "marker-press") {
+            setSelection(null);
+          }
+        }}
       >
         <UrlTile
           urlTemplate={MAP_TILE_URL}
@@ -164,6 +192,14 @@ export function ActivitiesMap({
       ) : null}
 
       <MapAttribution />
+
+      {selected ? (
+        <MapPreview
+          activities={selected}
+          onOpen={onOpen}
+          onClose={() => setSelection(null)}
+        />
+      ) : null}
     </View>
   );
 }

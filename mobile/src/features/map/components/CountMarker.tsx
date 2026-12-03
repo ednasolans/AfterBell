@@ -14,8 +14,6 @@ const TRACK_VIEW_MS = 500;
 type CountMarkerProps = {
   coordinates: Coordinates;
   count: number;
-  // Native callout when it is tapped (places at the same address)
-  title?: string;
   onPress?: () => void;
 };
 
@@ -31,7 +29,6 @@ export function countSize(count: number): number {
 export function CountMarker({
   coordinates,
   count,
-  title,
   onPress,
 }: Readonly<CountMarkerProps>) {
   const [tracksViewChanges, setTracksViewChanges] = useState(true);
@@ -46,7 +43,6 @@ export function CountMarker({
   return (
     <Marker
       coordinate={coordinates}
-      title={title}
       onPress={onPress}
       tracksViewChanges={tracksViewChanges}
       anchor={{ x: 0.5, y: 0.5 }}
