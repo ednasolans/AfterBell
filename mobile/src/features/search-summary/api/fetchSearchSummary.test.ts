@@ -34,19 +34,19 @@ describe("fetchSearchSummary", () => {
       error: null,
     });
     const signal = new AbortController().signal;
-    await expect(fetchSearchSummary(FILTERS, signal)).resolves.toEqual({
+    await expect(fetchSearchSummary(FILTERS, "ca", signal)).resolves.toEqual({
       status: "READY",
       summary: "Two activities.",
     });
     expect(supabase.functions.invoke).toHaveBeenCalledWith("summarize-search", {
-      body: FILTERS,
+      body: { ...FILTERS, locale: "ca" },
       signal,
     });
   });
 
   it("throws a clear error when the function fails", async () => {
     invokeReturns({ data: null, error: new Error("401") });
-    await expect(fetchSearchSummary(FILTERS)).rejects.toThrow(
+    await expect(fetchSearchSummary(FILTERS, "en")).rejects.toThrow(
       "The search summary could not be loaded.",
     );
   });

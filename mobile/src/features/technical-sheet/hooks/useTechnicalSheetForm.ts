@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 
 import { saveTechnicalSheet } from "../api/saveTechnicalSheet";
@@ -7,12 +8,14 @@ import { hasErrors } from "@/lib/validation";
 import { validateTechnicalSheet } from "../validation";
 
 export function useTechnicalSheetForm() {
+  const { t } = useTranslation();
   const [form, setForm] = useState<TechnicalSheetForm>(
     EMPTY_TECHNICAL_SHEET_FORM,
   );
   const [submitted, setSubmitted] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const saveError = saveFailed ? t("technicalSheetSaveFailed") : null;
 
   // Errors are only shown after the first attempt to save, then they update while typing
   const errors = submitted ? validateTechnicalSheet(form) : {};
@@ -32,12 +35,12 @@ export function useTechnicalSheetForm() {
     }
 
     setIsSaving(true);
-    setSaveError(null);
+    setSaveFailed(false);
     try {
       await saveTechnicalSheet(form);
       return true;
     } catch {
-      setSaveError("The technical sheet could not be saved. Please try again.");
+      setSaveFailed(true);
       return false;
     } finally {
       setIsSaving(false);

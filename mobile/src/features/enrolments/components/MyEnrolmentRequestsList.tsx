@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useRef } from "react";
 import {
@@ -28,6 +29,7 @@ type MyEnrolmentRequestsListProps = {
 export function MyEnrolmentRequestsList({
   onExplore,
 }: Readonly<MyEnrolmentRequestsListProps>) {
+  const { t } = useTranslation();
   const requests = useMyEnrolmentRequests();
   const cancel = useCancelEnrolmentRequest();
   const { refetch } = requests;
@@ -47,12 +49,15 @@ export function MyEnrolmentRequestsList({
 
   function confirmCancel(request: EnrolmentRequest) {
     Alert.alert(
-      "Cancel request",
-      `Cancel the request of ${request.familyProfileName} for ${request.activityTitle}?`,
+      t("cancelRequest"),
+      t("confirmCancelEnrolmentRequest", {
+        name: request.familyProfileName,
+        title: request.activityTitle,
+      }),
       [
-        { text: "Keep it", style: "cancel" },
+        { text: t("keepIt"), style: "cancel" },
         {
-          text: "Cancel request",
+          text: t("cancelRequest"),
           style: "destructive",
           onPress: () => cancel.mutate(request.id),
         },
@@ -66,7 +71,7 @@ export function MyEnrolmentRequestsList({
   if (requests.isError) {
     return (
       <ErrorView
-        message="Your requests could not be loaded."
+        message={t("yourRequestsCouldNotBeLoaded")}
         onRetry={() => refetch()}
       />
     );
@@ -74,7 +79,7 @@ export function MyEnrolmentRequestsList({
 
   const cancelError = toEnrolmentErrorMessage(
     cancel.error,
-    "The request could not be cancelled. Please try again.",
+    t("enrolmentCancellationFailed"),
   );
 
   return (
@@ -92,9 +97,9 @@ export function MyEnrolmentRequestsList({
       }
       ListEmptyComponent={
         <View style={styles.empty}>
-          <Text style={styles.text}>You have not sent any requests yet.</Text>
+          <Text style={styles.text}>{t("noSentRequests")}</Text>
           <Pressable accessibilityRole="button" onPress={onExplore}>
-            <Text style={styles.link}>Explore activities</Text>
+            <Text style={styles.link}>{t("exploreActivities")}</Text>
           </Pressable>
         </View>
       }
@@ -105,11 +110,13 @@ export function MyEnrolmentRequestsList({
             <EnrolmentStatusBadge status={item.status} />
           </View>
           {item.activityAvailable ? null : (
-            <Text style={styles.unavailable}>No longer available</Text>
+            <Text style={styles.unavailable}>{t("noLongerAvailable")}</Text>
           )}
-          <Text style={styles.text}>{`For ${item.familyProfileName}`}</Text>
           <Text style={styles.text}>
-            {`Sent on ${formatDate(item.createdAt.slice(0, 10))}`}
+            {t("forName", { name: item.familyProfileName })}
+          </Text>
+          <Text style={styles.text}>
+            {t("sentOnDate", { date: formatDate(item.createdAt.slice(0, 10)) })}
           </Text>
           {item.message ? (
             <Text style={styles.message}>{item.message}</Text>
@@ -117,13 +124,16 @@ export function MyEnrolmentRequestsList({
           {isActiveStatus(item.status) ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`Cancel the request of ${item.familyProfileName} for ${item.activityTitle}`}
+              accessibilityLabel={t("cancelEnrolmentRequestForActivity", {
+                name: item.familyProfileName,
+                title: item.activityTitle,
+              })}
               accessibilityState={{ disabled: cancel.isPending }}
               disabled={cancel.isPending}
               onPress={() => confirmCancel(item)}
               hitSlop={8}
             >
-              <Text style={styles.cancel}>Cancel request</Text>
+              <Text style={styles.cancel}>{t("cancelRequest")}</Text>
             </Pressable>
           ) : null}
         </View>

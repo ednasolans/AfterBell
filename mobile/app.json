@@ -43,6 +43,14 @@
         {
           "locationWhenInUsePermission": "AfterBell uses your location to find your town and show activities near you."
         }
+      ],
+      "expo-localization",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "AfterBell uses your photos so you can add them to the items you sell.",
+          "cameraPermission": "AfterBell uses the camera so you can take photos of the items you sell."
+        }
       ]
     ],
     "experiments": {

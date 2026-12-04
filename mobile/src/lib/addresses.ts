@@ -1,3 +1,4 @@
+import { tr, type TranslationKey } from "@/lib/i18n/i18n";
 import { type Coordinates, toPoint } from "./location";
 import { emptyToNull } from "./text";
 import { type Tables, type TablesInsert } from "./database.types";
@@ -61,7 +62,7 @@ export const SHORT_FIELD_MAX_LENGTH = 20;
 
 type AddressRule = {
   field: keyof AddressForm;
-  label: string;
+  label: TranslationKey;
   maxLength: number;
   required: boolean;
 };
@@ -71,44 +72,44 @@ type AddressRule = {
 const ADDRESS_RULES: AddressRule[] = [
   {
     field: "street",
-    label: "Street",
+    label: "street",
     maxLength: STREET_MAX_LENGTH,
     required: true,
   },
   {
     field: "number",
-    label: "Number",
+    label: "number",
     maxLength: SHORT_FIELD_MAX_LENGTH,
     required: true,
   },
   {
     field: "floor",
-    label: "Floor",
+    label: "floor",
     maxLength: SHORT_FIELD_MAX_LENGTH,
     required: false,
   },
   {
     field: "door",
-    label: "Door",
+    label: "door",
     maxLength: SHORT_FIELD_MAX_LENGTH,
     required: false,
   },
   {
     field: "postalCode",
-    label: "Postal code",
+    label: "postalCode",
     maxLength: SHORT_FIELD_MAX_LENGTH,
     required: true,
   },
-  { field: "city", label: "City", maxLength: CITY_MAX_LENGTH, required: true },
+  { field: "city", label: "city", maxLength: CITY_MAX_LENGTH, required: true },
   {
     field: "province",
-    label: "Province",
+    label: "province",
     maxLength: PROVINCE_MAX_LENGTH,
     required: true,
   },
   {
     field: "country",
-    label: "Country",
+    label: "country",
     maxLength: COUNTRY_MAX_LENGTH,
     required: true,
   },
@@ -118,9 +119,12 @@ export function validateAddress(form: AddressForm): AddressErrors {
   const errors: AddressErrors = {};
   for (const { field, label, maxLength, required } of ADDRESS_RULES) {
     if (required && isBlank(form[field])) {
-      errors[field] = `${label} is required`;
+      errors[field] = tr("addressFieldRequired", { label: tr(label) });
     } else if (form[field].trim().length > maxLength) {
-      errors[field] = `${label} must be at most ${maxLength} characters`;
+      errors[field] = tr("addressFieldMaxLength", {
+        label: tr(label),
+        max: maxLength,
+      });
     }
   }
   return errors;

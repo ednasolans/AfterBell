@@ -1,3 +1,4 @@
+import { type TranslationKey } from "@/lib/i18n/i18n";
 import { type RecommendationStatus } from "./types";
 
 // Why there are no recommendations; OK always has a page of them
@@ -11,36 +12,36 @@ export type RecommendationAction =
   | "searchActivities"
   | "seeAllActivities";
 
-export const RECOMMENDATION_ACTION_LABELS: Record<
+export const RECOMMENDATION_ACTION_LABEL_KEYS: Record<
   RecommendationAction,
-  string
+  TranslationKey
 > = {
-  setTown: "Set your town",
-  addProfile: "Add a profile",
-  completeProfile: "Add interests",
-  searchActivities: "Search activities",
-  seeAllActivities: "See all activities",
+  setTown: "setYourTown",
+  addProfile: "addAProfile",
+  completeProfile: "addInterests",
+  searchActivities: "searchActivities",
+  seeAllActivities: "seeAllActivities",
 };
 
 // One message per status of the endpoint, never guessed by the app
 export const EMPTY_RECOMMENDATIONS: Record<
   EmptyRecommendationStatus,
-  { message: string; actions: readonly RecommendationAction[] }
+  { message: TranslationKey; actions: readonly RecommendationAction[] }
 > = {
   NO_CITY: {
-    message: "Set your town to see activities near you.",
+    message: "recommendationsNeedTown",
     actions: ["setTown"],
   },
   NO_PROFILES: {
-    message: "Add a family profile to get activities for their age.",
+    message: "recommendationsNeedFamilyProfile",
     actions: ["addProfile"],
   },
   INCOMPLETE_PROFILES: {
-    message: "Add interests to a profile to get suggestions.",
+    message: "recommendationsNeedInterests",
     actions: ["completeProfile"],
   },
   NO_MATCHES: {
-    message: "No activities fit your family in your town yet.",
+    message: "noMatchingRecommendations",
     actions: ["searchActivities", "seeAllActivities"],
   },
 };

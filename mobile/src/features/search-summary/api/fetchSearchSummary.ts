@@ -1,3 +1,5 @@
+import { tr } from "@/lib/i18n/i18n";
+import { type Language } from "@/lib/i18n/language";
 import { supabase } from "@/lib/supabase";
 
 import { type SearchSummaryFilters, type SearchSummaryResult } from "../types";
@@ -21,14 +23,15 @@ export function toSearchSummaryResult(data: unknown): SearchSummaryResult {
 // reaches the app. The signal cancels the request when the search changes.
 export async function fetchSearchSummary(
   filters: SearchSummaryFilters,
+  locale: Language,
   signal?: AbortSignal,
 ): Promise<SearchSummaryResult> {
   const { data, error } = await supabase.functions.invoke("summarize-search", {
-    body: filters,
+    body: { ...filters, locale },
     signal,
   });
   if (error) {
-    throw new Error("The search summary could not be loaded.");
+    throw new Error(tr("theSearchSummaryCouldNotBeLoaded"));
   }
   return toSearchSummaryResult(data);
 }

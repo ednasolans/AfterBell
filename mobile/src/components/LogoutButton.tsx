@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
@@ -8,6 +9,7 @@ import { queryClient } from "@/lib/queryClient";
 import { supabase } from "@/lib/supabase";
 
 export default function LogoutButton() {
+  const { t } = useTranslation();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
@@ -29,7 +31,7 @@ export default function LogoutButton() {
 
   return (
     <LoadingButton
-      label="Log out"
+      label={t("logOut")}
       variant="outline"
       onPress={handleLogout}
       loading={loading}

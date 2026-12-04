@@ -101,6 +101,9 @@ erDiagram
         uuid id PK
         text name "unique, immutable"
         text category_type "individual | collective"
+        text label_ca
+        text label_es
+        text label_en
     }
     LANGUAGES {
         uuid id PK
@@ -315,6 +318,15 @@ The source of truth is always the migrations in `supabase/migrations/`. To see t
 | **Messages cannot be edited or deleted** | Editing and deleting | Simpler, and both sides always see the same conversation. |
 | **`marketplace_item_id` was created without a foreign key, added in a later migration** (`ON DELETE CASCADE`) | Waiting for `marketplace_items` (#182) | The chat was ready first. When the seller deletes an item, its chats go with it. |
 | **A sold item cannot start a new chat; existing ones go on** | Closing them after the sale | Team decision: the buyer and the seller may still need to arrange the handover. |
+
+### Map (C3)
+
+| Decision | Alternatives considered | Why |
+|---|---|---|
+| **The map is a function (`activities_in_bbox`) that reuses the search filters** (`search_activity_matches`) | Its own query with its own filters | The map and the search always show the same activities: published, from approved providers and matching the same filters. |
+| **Only the visible area is loaded** | Loading every activity once | The app only receives what is on the screen. The search filters run first and the area is checked on their result, so the spatial index of `addresses.location` is not used; if the number of activities grows a lot, filter by area inside `search_activity_matches`. |
+| **Finished activities and events are not shown** | The same as the search | Team decision (#170): a past event is useless on a map. |
+| **At most 1000 items, the closest to the centre first, with the total** | No limit | Keeps the answer small when zoomed out; `total_count` lets the app ask the user to zoom in. |
 
 ### AI profiles
 

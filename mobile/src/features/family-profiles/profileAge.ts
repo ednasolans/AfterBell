@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/i18n";
 import { type AgeBounds, ageOn } from "@/lib/ages";
 
 import { type FamilyProfile } from "./types";
@@ -16,5 +17,5 @@ export function profileAgeBounds(
 
 // "Age 8"
 export function profileAgeLabel(profile: ProfileBirth, today: Date): string {
-  return `Age ${ageOn(profile.date_of_birth, today)}`;
+  return tr("ageAge", { age: ageOn(profile.date_of_birth, today) });
 }
