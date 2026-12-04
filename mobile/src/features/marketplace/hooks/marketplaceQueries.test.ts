@@ -11,6 +11,7 @@ import {
 
 import { createMarketplaceItem } from "../api/createMarketplaceItem";
 import { fetchMarketplaceItem } from "../api/fetchMarketplaceItem";
+import { fetchMarketplaceItemDetail } from "../api/fetchMarketplaceItemDetail";
 import { fetchMarketplaceMaxPrice } from "../api/fetchMarketplaceMaxPrice";
 import { fetchMyMarketplaceItems } from "../api/fetchMyMarketplaceItems";
 import { searchMarketplaceItems } from "../api/searchMarketplaceItems";
@@ -19,6 +20,7 @@ import { NO_MARKETPLACE_FILTERS } from "../types";
 import { marketplaceKeys } from "./marketplaceKeys";
 import { useCreateMarketplaceItem } from "./useCreateMarketplaceItem";
 import { useMarketplaceItem } from "./useMarketplaceItem";
+import { useMarketplaceItemDetail } from "./useMarketplaceItemDetail";
 import { useMarketplaceMaxPrice } from "./useMarketplaceMaxPrice";
 import { useMyMarketplaceItems } from "./useMyMarketplaceItems";
 import { useSearchMarketplaceItems } from "./useSearchMarketplaceItems";
@@ -29,6 +31,9 @@ jest.mock("../api/fetchMyMarketplaceItems", () => ({
 }));
 jest.mock("../api/fetchMarketplaceItem", () => ({
   fetchMarketplaceItem: jest.fn(),
+}));
+jest.mock("../api/fetchMarketplaceItemDetail", () => ({
+  fetchMarketplaceItemDetail: jest.fn(),
 }));
 jest.mock("../api/fetchMarketplaceMaxPrice", () => ({
   fetchMarketplaceMaxPrice: jest.fn(),
@@ -81,6 +86,21 @@ describe("marketplace queries", () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(fetchMarketplaceItem).toHaveBeenCalledWith("item-1");
     expect(result.current.data).toEqual(MARKETPLACE_ITEM);
+  });
+
+  it("loads the detail of an item", async () => {
+    const detail = { item: MARKETPLACE_ITEM, isMine: false };
+    jest.mocked(fetchMarketplaceItemDetail).mockResolvedValue(detail);
+    const { wrapper } = setup();
+
+    const { result } = await renderHook(
+      () => useMarketplaceItemDetail("item-1"),
+      { wrapper },
+    );
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(fetchMarketplaceItemDetail).toHaveBeenCalledWith("item-1");
+    expect(result.current.data).toEqual(detail);
   });
 });
 
