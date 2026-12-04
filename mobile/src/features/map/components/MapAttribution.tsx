@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Linking, StyleSheet, Text, View } from "react-native";
 
 import { colors } from "@/theme/colors";
@@ -5,17 +6,22 @@ import { colors } from "@/theme/colors";
 export const OSM_COPYRIGHT_URL = "https://www.openstreetmap.org/copyright";
 export const HOT_ATTRIBUTION_URL = "https://www.hotosm.org/";
 
-const SOURCES = [
-  { label: "© OpenStreetMap contributors", url: OSM_COPYRIGHT_URL },
-  { label: "Style: HOT", url: HOT_ATTRIBUTION_URL },
-];
-
 // The licence of the map data (OpenStreetMap) and the terms of its style
-// (Humanitarian OpenStreetMap Team) require this text wherever the tiles are shown
+// (Humanitarian OpenStreetMap Team) require this text wherever the tiles are
+// shown. The OpenStreetMap line is kept in English, as its licence writes it.
 export function MapAttribution() {
+  const { t } = useTranslation();
+  const sources = [
+    { label: "© OpenStreetMap contributors", url: OSM_COPYRIGHT_URL },
+    {
+      label: t("mapStyleAttribution", { name: "HOT" }),
+      url: HOT_ATTRIBUTION_URL,
+    },
+  ];
+
   return (
     <View style={styles.container}>
-      {SOURCES.map(({ label, url }) => (
+      {sources.map(({ label, url }) => (
         <Text
           key={url}
           onPress={() => void Linking.openURL(url)}

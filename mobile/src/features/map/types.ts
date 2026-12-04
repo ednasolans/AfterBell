@@ -1,4 +1,5 @@
 import { type ActivityType } from "@/lib/activityTypes";
+import { type TranslationKey } from "@/lib/i18n/i18n";
 import { type Coordinates } from "@/lib/location";
 import { type PricePeriod } from "@/lib/price";
 
@@ -7,10 +8,10 @@ import { type PricePeriod } from "@/lib/price";
 export const MAP_MIXES = ["activities", "events", "mixed"] as const;
 export type MapMix = (typeof MAP_MIXES)[number];
 
-export const MAP_MIX_LABELS: Record<MapMix, string> = {
-  activities: "Activities",
-  events: "Events",
-  mixed: "Activities and events",
+export const MAP_MIX_LABEL_KEYS: Record<MapMix, TranslationKey> = {
+  activities: "mapLegendActivities",
+  events: "mapLegendEvents",
+  mixed: "mapLegendMixed",
 };
 
 // The corners of the visible area of the map: south-west and north-east

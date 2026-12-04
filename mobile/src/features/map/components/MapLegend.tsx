@@ -1,18 +1,21 @@
+import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
 import { colors } from "@/theme/colors";
 
-import { MAP_MIX_LABELS, MAP_MIXES } from "../types";
+import { MAP_MIX_LABEL_KEYS, MAP_MIXES } from "../types";
 import { MIX_COLORS } from "../markerColors";
 
 // What each colour of the markers means, in a corner of the map
 export function MapLegend() {
+  const { t } = useTranslation();
+
   return (
-    <View style={styles.legend} accessibilityLabel="Map legend">
+    <View style={styles.legend} accessibilityLabel={t("mapLegend")}>
       {MAP_MIXES.map((mix) => (
         <View key={mix} style={styles.row}>
           <View style={[styles.dot, { backgroundColor: MIX_COLORS[mix] }]} />
-          <Text style={styles.label}>{MAP_MIX_LABELS[mix]}</Text>
+          <Text style={styles.label}>{t(MAP_MIX_LABEL_KEYS[mix])}</Text>
         </View>
       ))}
     </View>

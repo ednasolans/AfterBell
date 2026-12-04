@@ -1,4 +1,5 @@
 import { type ActivityType } from "@/lib/activityTypes";
+import { tr, type TranslationKey } from "@/lib/i18n/i18n";
 import { type Database } from "@/lib/database.types";
 import { type PricePeriod } from "@/lib/price";
 import {
@@ -14,19 +15,20 @@ import { type MapActivity, type MapArea, type MapBounds } from "../types";
 type AreaRow =
   Database["public"]["Functions"]["activities_in_bbox"]["Returns"][number];
 
-export const MAP_LOAD_ERROR = "The activities of the map could not be loaded.";
-
-const MAP_ERROR_MESSAGES: Readonly<Record<string, string | undefined>> = {
-  map_invalid_bounds: "The visible area of the map is not valid.",
-  map_unknown_type: "One of the selected types does not exist.",
+const MAP_ERROR_KEYS: Readonly<Record<string, TranslationKey | undefined>> = {
+  map_invalid_bounds: "mapInvalidBounds",
+  map_unknown_type: "mapUnknownType",
 };
 
-// The message for each error that activities_in_bbox raises. The filters
-// raise the same errors as the search.
+// The message, in the language of the interface, for each error that
+// activities_in_bbox raises. The filters raise the same errors as the search;
+// any other failure (e.g. no connection) gets a general message.
 export function mapErrorMessage(code: string): string {
-  return (
-    MAP_ERROR_MESSAGES[code] ?? searchFilterErrorMessage(code) ?? MAP_LOAD_ERROR
-  );
+  const key = MAP_ERROR_KEYS[code];
+  if (key) {
+    return tr(key);
+  }
+  return searchFilterErrorMessage(code) ?? tr("mapLoadError");
 }
 
 // whole_year activities have no dates: the generated types do not say so

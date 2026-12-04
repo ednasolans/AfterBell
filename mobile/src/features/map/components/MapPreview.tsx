@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { colors } from "@/theme/colors";
@@ -20,6 +21,7 @@ export function MapPreview({
   onOpen,
   onClose,
 }: Readonly<MapPreviewProps>) {
+  const { t } = useTranslation();
   const isPlace = activities.length > 1;
 
   return (
@@ -27,7 +29,7 @@ export function MapPreview({
       <View style={styles.header}>
         {isPlace ? (
           <Text style={styles.title} accessibilityRole="header">
-            {activities.length} activities at this address
+            {t("mapActivitiesAtThisAddress", { count: activities.length })}
           </Text>
         ) : (
           <View style={styles.title} />
@@ -35,7 +37,7 @@ export function MapPreview({
         <Pressable
           onPress={onClose}
           accessibilityRole="button"
-          accessibilityLabel="Close preview"
+          accessibilityLabel={t("closePreview")}
           hitSlop={10}
         >
           <Ionicons name="close" size={22} color={colors.textMuted} />

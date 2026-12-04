@@ -1,13 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
+import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { categoryLabel } from "@/lib/activityCategories";
 import { formatActivityPrice } from "@/lib/activityFormat";
 import { ACTIVITY_TYPE_LABEL_KEYS } from "@/lib/activityTypes";
-import { tr } from "@/lib/i18n/i18n";
 import { activityImage } from "@/lib/activityVisuals";
 import { formatDateRange } from "@/lib/dates";
+import { useCategoryLabels } from "@/lib/useCategoryLabels";
 import { colors } from "@/theme/colors";
 
 import { type MapActivity } from "../types";
@@ -23,13 +23,15 @@ export function MapPreviewCard({
   activity,
   onPress,
 }: Readonly<MapPreviewCardProps>) {
+  const { t } = useTranslation();
+  const { label: categoryLabel } = useCategoryLabels();
   const dates = formatDateRange(activity.startDate, activity.endDate);
 
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`Open ${activity.title}`}
+      accessibilityLabel={t("openTitle", { title: activity.title })}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
       <Image
@@ -42,7 +44,7 @@ export function MapPreviewCard({
           {activity.title}
         </Text>
         <Text style={styles.type}>
-          {tr(ACTIVITY_TYPE_LABEL_KEYS[activity.type])} ·{" "}
+          {t(ACTIVITY_TYPE_LABEL_KEYS[activity.type])} ·{" "}
           {categoryLabel(activity.category)}
         </Text>
         {dates ? (

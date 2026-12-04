@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 
 import { ACTIVITY_TYPE_LABEL_KEYS } from "@/lib/activityTypes";
-import { tr } from "@/lib/i18n/i18n";
 import { colors } from "@/theme/colors";
 
 import { type MapActivity } from "../types";
@@ -21,6 +21,7 @@ export function ActivityMarker({
   activity,
   onPress,
 }: Readonly<ActivityMarkerProps>) {
+  const { t } = useTranslation();
   const isEvent = activity.type === "event";
 
   return (
@@ -29,7 +30,7 @@ export function ActivityMarker({
       identifier={activity.id}
       mix={isEvent ? "events" : "activities"}
       size={ACTIVITY_MARKER_SIZE}
-      accessibilityLabel={`${tr(ACTIVITY_TYPE_LABEL_KEYS[activity.type])}: ${activity.title}`}
+      accessibilityLabel={`${t(ACTIVITY_TYPE_LABEL_KEYS[activity.type])}: ${activity.title}`}
       onPress={onPress}
     >
       <Ionicons

@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   Platform,
@@ -63,6 +64,7 @@ export function ActivitiesMap({
   filters = NO_SEARCH_FILTERS,
   onOpen,
 }: Readonly<ActivitiesMapProps>) {
+  const { t } = useTranslation();
   const mapRef = useRef<MapView>(null);
   const { width } = useWindowDimensions();
   const [region, setRegion] = useState(initialRegion);
@@ -172,14 +174,14 @@ export function ActivitiesMap({
             accessibilityRole="button"
             style={[styles.banner, styles.errorBanner]}
           >
-            <Text style={styles.errorText}>{error.message} Tap to retry.</Text>
+            <Text style={styles.errorText}>
+              {t("mapTapToRetry", { message: error.message })}
+            </Text>
           </Pressable>
         ) : null}
         {!error && hiddenCount > 0 ? (
           <View style={styles.banner}>
-            <Text style={styles.bannerText}>
-              Zoom in to see all the activities
-            </Text>
+            <Text style={styles.bannerText}>{t("mapZoomInToSeeAll")}</Text>
           </View>
         ) : null}
       </View>
@@ -188,7 +190,7 @@ export function ActivitiesMap({
         <ActivityIndicator
           style={styles.loading}
           color={colors.primaryDark}
-          accessibilityLabel="Loading activities"
+          accessibilityLabel={t("loadingActivities")}
         />
       ) : null}
 

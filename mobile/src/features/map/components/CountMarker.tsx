@@ -1,9 +1,10 @@
+import { useTranslation } from "react-i18next";
 import { StyleSheet, Text } from "react-native";
 
 import { type Coordinates } from "@/lib/location";
 import { colors } from "@/theme/colors";
 
-import { MAP_MIX_LABELS, type MapMix } from "../types";
+import { MAP_MIX_LABEL_KEYS, type MapMix } from "../types";
 import { CircleMarker } from "./CircleMarker";
 
 type CountMarkerProps = {
@@ -29,12 +30,17 @@ export function CountMarker({
   mix,
   onPress,
 }: Readonly<CountMarkerProps>) {
+  const { t } = useTranslation();
+
   return (
     <CircleMarker
       coordinates={coordinates}
       mix={mix}
       size={countSize(count)}
-      accessibilityLabel={`${count} activities, ${MAP_MIX_LABELS[mix].toLowerCase()}`}
+      accessibilityLabel={t("mapCountMarker", {
+        count,
+        mix: t(MAP_MIX_LABEL_KEYS[mix]).toLowerCase(),
+      })}
       onPress={onPress}
     >
       <Text style={styles.count}>{count}</Text>
