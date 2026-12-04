@@ -1,14 +1,11 @@
+import { i18n } from "@/lib/i18n/i18n";
 import {
   NO_SEARCH_FILTERS,
   searchFilterErrorMessage,
 } from "@/lib/searchFilters";
 
 import { BOUNDS, MAP_ACTIVITY, MAP_EVENT } from "../testFixtures";
-import {
-  mapErrorMessage,
-  MAP_LOAD_ERROR,
-  fetchActivitiesInArea,
-} from "./mapApi";
+import { mapErrorMessage, fetchActivitiesInArea } from "./mapApi";
 
 const mockRpc = jest.fn();
 jest.mock("@/lib/supabase", () => ({
@@ -117,9 +114,12 @@ describe("fetchActivitiesInArea", () => {
   });
 
   it.each([
-    ["map_invalid_bounds", mapErrorMessage("map_invalid_bounds")],
-    ["map_unknown_type", mapErrorMessage("map_unknown_type")],
-    ["search_invalid_age_range", mapErrorMessage("search_invalid_age_range")],
+    ["map_invalid_bounds", "The visible area of the map is not valid."],
+    ["map_unknown_type", "One of the selected types does not exist."],
+    [
+      "search_invalid_age_range",
+      searchFilterErrorMessage("search_invalid_age_range") ?? "",
+    ],
   ])("translates the error %s", async (code, message) => {
     mockRpc.mockResolvedValue({ data: null, error: { message: code } });
 
@@ -132,6 +132,25 @@ describe("fetchActivitiesInArea", () => {
       error: { message: "connection refused" },
     });
 
-    await expect(fetchActivitiesInArea(BOUNDS)).rejects.toThrow(MAP_LOAD_ERROR);
+    await expect(fetchActivitiesInArea(BOUNDS)).rejects.toThrow(
+      "The activities of the map could not be loaded.",
+    );
+  });
+});
+
+describe("mapErrorMessage", () => {
+  afterEach(async () => {
+    await i18n.changeLanguage("en");
+  });
+
+  it("is in the language of the interface", async () => {
+    await i18n.changeLanguage("ca");
+
+    expect(mapErrorMessage("map_invalid_bounds")).toBe(
+      "La zona visible del mapa no és vàlida.",
+    );
+    expect(mapErrorMessage("connection refused")).toBe(
+      "No s'han pogut carregar les activitats del mapa.",
+    );
   });
 });
