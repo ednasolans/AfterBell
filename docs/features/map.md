@@ -48,6 +48,8 @@ When there are more items than the limit, the ones **closest to the centre** of 
 | `map_unknown_type` | A type that is not `whole_year`, `temporary` or `event` |
 | `search_*` | The same errors as the search filters (for example `search_query_too_short`) |
 
+The app shows each code translated to the language of the interface (`mapErrorMessage` in `mapApi.ts`; the filter codes come from `searchFilterErrorMessage`). Any other failure, such as no connection, shows "The activities of the map could not be loaded."
+
 ## 3. Map tab (#171)
 
 The **Map** tab of customers (`src/app/(customer)/(tabs)/map.tsx`) shows a map of OpenStreetMap data with a marker for every activity and event of the visible area.
@@ -116,8 +118,12 @@ Activities and events can be told apart on the map, also when they are grouped:
 - **Single markers are a circle with an icon**, not the native pin: the icon tells them apart without seeing the colours (colour blindness), and Android only takes a hue for the native pin, not an exact colour.
 - **Legend** in the bottom left corner (`MapLegend`), above the attribution line. The preview covers it while it is open.
 - **Accessibility:** each marker has a name: "Event: Christmas concert", "12 activities, activities and events".
-- `CircleMarker` is the base of every marker (circle, colour, white border, centred). The colours live in `markerColors.ts`, so the legend does not load the native map module. `MAP_MIXES` and `MAP_MIX_LABELS` (`types.ts`) are the value list of the three kinds.
+- `CircleMarker` is the base of every marker (circle, colour, white border, centred). The colours live in `markerColors.ts`, so the legend does not load the native map module. `MAP_MIXES` and `MAP_MIX_LABEL_KEYS` (`types.ts`) are the value list of the three kinds and their translation keys.
 - The key of a circle includes its number and its mix: when either changes, it is drawn again (Android, see `tracksViewChanges` in section 4).
+
+### Language
+
+Every text of the map (legend, banners, preview, accessibility names of the markers and errors) comes from the translation catalogs (`lib/i18n/locales`, keys starting with `map`, plus `closePreview` and `loadingActivities`), so it follows the language of the interface (#163). Only the "© OpenStreetMap contributors" line stays in English, as the licence of the data writes it.
 
 ## 7. Files
 
