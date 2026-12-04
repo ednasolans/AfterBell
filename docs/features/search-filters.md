@@ -46,9 +46,10 @@ await supabase.rpc("search_activities", {
 ### Errors
 
 Invalid values raise an error with SQLSTATE `22023` and a code as the message.
-The app checks the same rules before the request (`validateSearchFilters`),
-except whether a category exists, and shows the message of each code
-(`SEARCH_ERROR_MESSAGES`).
+The app checks the same rules before the request (`validateSearchFilters` in
+`lib/searchFilters.ts`), except whether a category exists, and shows the
+translated message of each code (`searchErrorMessage`; the filter errors come
+from `searchFilterErrorMessage`, shared with the map).
 
 | Error                          | When                                              | App message                                                  |
 | ------------------------------ | ------------------------------------------------- | ------------------------------------------------------------ |
@@ -147,7 +148,7 @@ No arguments. Returns one JSON object:
 ## Filter panel (#104)
 
 A **Filters** button under the search bar of the customer home opens a panel
-(`features/catalog/components/FilterPanel.tsx`) that slides up from the
+(`components/filters/FilterPanel.tsx`) that slides up from the
 bottom:
 
 - **Category:** several can be chosen. The options come from
@@ -170,7 +171,8 @@ Decisions:
   "Reset" empties the panel without applying; the ✕ closes it without changes.
 - **Validation in the panel.** After the first "Apply filters", each range
   shows its error under its fields (`searchFilterErrors`, the same rules as
-  `validateSearchFilters` and the database) and the panel stays open.
+  `validateSearchFilters` in `lib/searchFilters.ts` and the database) and the
+  panel stays open.
 - **Number fields, no slider:** a slider with two handles would be a new
   dependency, and it is awkward with decimals.
 - **Options that fail do not block the panel:** while the cities and prices
@@ -190,22 +192,28 @@ Decisions:
   (`ExploringForCard`, "Exploring for: Marc, Age 8") and uses its age as the
   age filter (`useActiveProfileAges`): its exact age, from the date of birth. It is a normal chip ("Age 8"), so the
   customer can remove it; it is applied again when another profile is chosen.
-  The profile list is the one of #21 (`ProfileSwitchModal`).
+  The profile list is the one of #21 (`ProfileSwitchModal`). The rule lives in
+  `useProfileSearchFilters`, which the map (#173) also uses.
 - **Kept when an activity is opened:** the filters live in `CatalogSearch`, as
   the text, which stays mounted under the activity detail.
+- **Shared with the map (#173):** the bar, the panel and their logic are in
+  `components/filters/` and `lib/`, so the map uses the same ones (features do
+  not import from other features). The map keeps its own filters.
 
-| File                                                       | What it does                                 |
-| ---------------------------------------------------------- | -------------------------------------------- |
-| `features/catalog/api/fetchAvailableFilters.ts`            | Calls `available_activity_filters`           |
-| `features/catalog/hooks/useAvailableFilters.ts`            | Query of the above                           |
-| `features/catalog/hooks/useFilterForm.ts`                  | Draft of the panel, validation and apply     |
-| `features/catalog/filterChips.ts`                          | Label and removal of each active filter      |
-| `features/catalog/components/FilterPanel.tsx`              | The panel                                    |
-| `features/catalog/components/FilterBar.tsx`                | Filters button, chips and "Clear all"        |
-| `features/catalog/components/CatalogSearch.tsx`            | Keeps the text and the filters, picks a list |
-| `features/catalog/components/CategoryShortcuts.tsx`        | Category row                                 |
-| `features/family-profiles/components/ExploringForCard.tsx` | Active profile at the top of the home        |
-| `features/family-profiles/profileAge.ts`                   | Age and age label of a profile               |
+| File                                                       | What it does                                   |
+| ---------------------------------------------------------- | ---------------------------------------------- |
+| `lib/availableFilters.ts`                                  | Calls `available_activity_filters`             |
+| `lib/useAvailableFilters.ts`                               | Query of the above                             |
+| `lib/useFilterForm.ts`                                     | Draft of the panel, validation and apply       |
+| `lib/filterChips.ts`                                       | Label and removal of each active filter        |
+| `lib/searchFilters.ts`                                     | Filters, their validation and their arguments  |
+| `lib/useProfileSearchFilters.ts`                           | Filters that follow the explored profile's age |
+| `components/filters/FilterPanel.tsx`                       | The panel                                      |
+| `components/filters/FilterBar.tsx`                         | Filters button, chips and "Clear all"          |
+| `features/catalog/components/CatalogSearch.tsx`            | Keeps the text and the filters, picks a list   |
+| `features/catalog/components/CategoryShortcuts.tsx`        | Category row                                   |
+| `features/family-profiles/components/ExploringForCard.tsx` | Active profile at the top of the home          |
+| `features/family-profiles/profileAge.ts`                   | Age and age label of a profile                 |
 
 How to test in the app: open the customer home, press **Filters**, choose a
 category, ages, a city and a price period and range, and apply. The results

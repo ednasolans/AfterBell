@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/i18n";
 import { isBlank } from "@/lib/validation";
 
 import { type MarketplaceItemForm } from "./types";
@@ -21,12 +22,14 @@ function validateDetails(
   errors: MarketplaceItemErrors,
 ): void {
   if (isBlank(form.title)) {
-    errors.title = "Enter the title of the item";
+    errors.title = tr("enterTheTitleOfTheItem");
   } else if (form.title.trim().length > TITLE_MAX_LENGTH) {
-    errors.title = `The title can have up to ${TITLE_MAX_LENGTH} characters`;
+    errors.title = tr("itemTitleMaxLength", { max: TITLE_MAX_LENGTH });
   }
   if (form.description.trim().length > DESCRIPTION_MAX_LENGTH) {
-    errors.description = `The description can have up to ${DESCRIPTION_MAX_LENGTH} characters`;
+    errors.description = tr("itemDescriptionMaxLength", {
+      max: DESCRIPTION_MAX_LENGTH,
+    });
   }
 }
 
@@ -36,11 +39,11 @@ function validatePrice(
   errors: MarketplaceItemErrors,
 ): void {
   if (form.price === null) {
-    errors.price = "Enter the price (0 to give it away)";
+    errors.price = tr("enterThePriceZeroToGiveItAway");
   } else if (form.price < 0) {
-    errors.price = "The price must be 0 or more";
+    errors.price = tr("priceMustBeZeroOrMore");
   } else if (form.price > PRICE_MAX) {
-    errors.price = "The price must be less than 1,000,000 €";
+    errors.price = tr("priceMustBeBelowOneMillion");
   }
 }
 
@@ -60,16 +63,19 @@ function validateKind(
   errors: MarketplaceItemErrors,
 ): void {
   if (form.category === null) {
-    errors.category = "Choose a category";
+    errors.category = tr("chooseACategory");
   }
   if (form.type === null) {
-    errors.type = "Choose a type";
+    errors.type = tr("chooseAType");
   }
   if (form.type === "clothing" && form.clothingSize === null) {
-    errors.clothingSize = "Choose a clothing size";
+    errors.clothingSize = tr("chooseAClothingSize");
   }
   if (form.type === "footwear" && !isValidShoeSize(form.shoeSize)) {
-    errors.shoeSize = `Enter a shoe size from ${SHOE_SIZE_MIN} to ${SHOE_SIZE_MAX}`;
+    errors.shoeSize = tr("enterAShoeSizeFromTo", {
+      min: SHOE_SIZE_MIN,
+      max: SHOE_SIZE_MAX,
+    });
   }
 }
 
@@ -78,9 +84,9 @@ function validatePhotos(
   errors: MarketplaceItemErrors,
 ): void {
   if (form.photos.length === 0) {
-    errors.photos = "Add at least one photo";
+    errors.photos = tr("addAtLeastOnePhoto");
   } else if (form.photos.length > MAX_PHOTOS) {
-    errors.photos = `You can add up to ${MAX_PHOTOS} photos`;
+    errors.photos = tr("youCanAddUpToPhotos", { max: MAX_PHOTOS });
   }
 }
 

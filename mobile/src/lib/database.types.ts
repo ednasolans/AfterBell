@@ -831,6 +831,38 @@ export type Database = {
         Args: { p_request_id: string };
         Returns: undefined;
       };
+      activities_in_bbox: {
+        Args: {
+          p_age_max?: number;
+          p_age_min?: number;
+          p_categories?: string[];
+          p_city?: string;
+          p_limit?: number;
+          p_max_lat: number;
+          p_max_lng: number;
+          p_min_lat: number;
+          p_min_lng: number;
+          p_postal_code?: string;
+          p_price_max?: number;
+          p_price_min?: number;
+          p_price_period?: string;
+          p_query?: string;
+          p_types?: string[];
+        };
+        Returns: {
+          category: string;
+          end_date: string;
+          id: string;
+          latitude: number;
+          longitude: number;
+          price: number;
+          price_period: string;
+          start_date: string;
+          title: string;
+          total_count: number;
+          type: string;
+        }[];
+      };
       activity_capacity: {
         Args: { p_activity_id: string };
         Returns: {
@@ -899,6 +931,10 @@ export type Database = {
         Returns: boolean;
       };
       is_valid_schedule: { Args: { schedule: Json }; Returns: boolean };
+      marketplace_max_price: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
       my_enrolment_requests: {
         Args: { p_limit?: number; p_offset?: number };
         Returns: {
@@ -1107,6 +1143,38 @@ export type Database = {
           activity_id: string;
           relevance: number;
         }[];
+      };
+      search_marketplace_items: {
+        Args: {
+          p_categories?: string[];
+          p_clothing_size?: string;
+          p_limit?: number;
+          p_price_max?: number;
+          p_price_min?: number;
+          p_query?: string;
+          p_shoe_size?: number;
+          p_type?: string;
+        };
+        Returns: {
+          category: string;
+          clothing_size: string | null;
+          created_at: string;
+          description: string | null;
+          id: string;
+          photos: string[];
+          price: number;
+          seller_id: string;
+          shoe_size: number | null;
+          status: string;
+          title: string;
+          type: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "marketplace_items";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
       };
       send_enrolment_request: {
         Args: {

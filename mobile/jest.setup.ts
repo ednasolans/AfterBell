@@ -11,6 +11,29 @@ jest.mock("@react-native-community/datetimepicker", () => ({
   DateTimePickerAndroid: { open: jest.fn() },
 }));
 
+// The range slider is plain JS shipped as ES modules, which Jest does not
+// transform. A plain view instead: tests move it with
+// fireEvent(screen.getByTestId("price-slider"), "valueChange", [min, max]),
+// and its thumbs are rendered so their accessibility can be tested.
+jest.mock("@miblanchard/react-native-slider", () => {
+  const React = jest.requireActual("react");
+  const { View } = jest.requireActual("react-native");
+  return {
+    Slider: ({
+      renderThumbComponent,
+      ...props
+    }: {
+      renderThumbComponent?: (index: number) => unknown;
+    }) =>
+      React.createElement(
+        View,
+        { ...props, testID: "price-slider" },
+        renderThumbComponent?.(0),
+        renderThumbComponent?.(1),
+      ),
+  };
+});
+
 jest.mock("expo-localization", () => ({
   getLocales: () => [{ languageCode: "en" }],
   useLocales: () => [{ languageCode: "en" }],

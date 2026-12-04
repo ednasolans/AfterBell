@@ -1,4 +1,4 @@
-import { fetchAvailableFilters } from "./fetchAvailableFilters";
+import { fetchAvailableFilters } from "./availableFilters";
 
 const mockRpc = jest.fn();
 jest.mock("@/lib/supabase", () => ({

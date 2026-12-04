@@ -51,11 +51,15 @@ export default function GroupLayout() {
             />
             <Stack.Screen
               name="marketplace-items/new"
-              options={{ title: "Sell an item" }}
+              options={{ title: t("sellAnItem") }}
             />
             <Stack.Screen
               name="marketplace-items/[id]/edit"
-              options={{ title: "Edit item" }}
+              options={{ title: t("editItem") }}
+            />
+            <Stack.Screen
+              name="marketplace-items/mine"
+              options={{ title: t("myItems") }}
             />
             <Stack.Screen
               name="my-requests"

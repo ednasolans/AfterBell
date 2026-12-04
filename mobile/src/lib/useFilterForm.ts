@@ -1,9 +1,11 @@
 import { useState } from "react";
 
-import { NO_SEARCH_FILTERS, type SearchFilters } from "@/lib/searchFilters";
+import {
+  NO_SEARCH_FILTERS,
+  type SearchFilters,
+  searchFilterErrors,
+} from "@/lib/searchFilters";
 import { hasErrors } from "@/lib/validation";
-
-import { searchFilterErrors } from "../api/searchActivities";
 
 type UseFilterFormOptions = {
   // The filters applied now: the panel starts from them

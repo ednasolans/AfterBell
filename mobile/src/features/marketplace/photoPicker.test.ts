@@ -1,10 +1,10 @@
 import * as ImagePicker from "expo-image-picker";
 
 import {
-  CAMERA_DENIED_MESSAGE,
+  cameraDeniedMessage,
   MAX_PHOTO_BYTES,
   pickFromLibrary,
-  REJECTED_PHOTOS_MESSAGE,
+  rejectedPhotosMessage,
   takePhoto,
 } from "./photoPicker";
 
@@ -57,7 +57,7 @@ describe("pickFromLibrary", () => {
 
     expect(await pickFromLibrary(5)).toEqual({
       photos: [],
-      message: REJECTED_PHOTOS_MESSAGE,
+      message: rejectedPhotosMessage(),
     });
   });
 
@@ -78,7 +78,7 @@ describe("pickFromLibrary", () => {
       "image/png",
       "image/webp",
     ]);
-    expect(message).toBe(REJECTED_PHOTOS_MESSAGE);
+    expect(message).toBe(rejectedPhotosMessage());
   });
 
   it("accepts a photo of exactly 5 MB and rejects one more byte", async () => {
@@ -90,7 +90,7 @@ describe("pickFromLibrary", () => {
     const { photos, message } = await pickFromLibrary(5);
 
     expect(photos).toHaveLength(1);
-    expect(message).toBe(REJECTED_PHOTOS_MESSAGE);
+    expect(message).toBe(rejectedPhotosMessage());
   });
 
   it("accepts a photo of unknown size", async () => {
@@ -130,7 +130,7 @@ describe("takePhoto", () => {
 
     expect(await takePhoto()).toEqual({
       photos: [],
-      message: CAMERA_DENIED_MESSAGE,
+      message: cameraDeniedMessage(),
     });
     expect(ImagePicker.launchCameraAsync).not.toHaveBeenCalled();
   });

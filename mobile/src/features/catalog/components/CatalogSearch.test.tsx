@@ -3,6 +3,7 @@ import { createRef } from "react";
 import { Text, TextInput } from "react-native";
 
 import { NO_SEARCH_FILTERS } from "@/lib/searchFilters";
+import { SEARCH_DEBOUNCE_MS } from "@/lib/searchText";
 import {
   createQueryClientWrapper,
   createTestQueryClient,
@@ -15,11 +16,7 @@ import {
   renderWithQuery,
   TEST_PROFILE_ID,
 } from "../testFixtures";
-import {
-  CatalogSearch,
-  type CatalogSearchHandle,
-  SEARCH_DEBOUNCE_MS,
-} from "./CatalogSearch";
+import { CatalogSearch, type CatalogSearchHandle } from "./CatalogSearch";
 
 // The tests never reach the database: every request is mocked below
 jest.mock("@/lib/supabase", () => ({ supabase: {} }));
@@ -50,7 +47,7 @@ jest.mock("../api/searchCatalogActivities", () => ({
     return mockSearch(query, filters, page);
   },
 }));
-jest.mock("../api/fetchAvailableFilters", () => ({
+jest.mock("@/lib/availableFilters", () => ({
   fetchAvailableFilters: () =>
     Promise.resolve({
       categories: ["music", "swimming"],

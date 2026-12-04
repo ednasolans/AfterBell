@@ -11,12 +11,17 @@ import {
 
 import { createMarketplaceItem } from "../api/createMarketplaceItem";
 import { fetchMarketplaceItem } from "../api/fetchMarketplaceItem";
+import { fetchMarketplaceMaxPrice } from "../api/fetchMarketplaceMaxPrice";
 import { fetchMyMarketplaceItems } from "../api/fetchMyMarketplaceItems";
+import { searchMarketplaceItems } from "../api/searchMarketplaceItems";
 import { updateMarketplaceItem } from "../api/updateMarketplaceItem";
+import { NO_MARKETPLACE_FILTERS } from "../types";
 import { marketplaceKeys } from "./marketplaceKeys";
 import { useCreateMarketplaceItem } from "./useCreateMarketplaceItem";
 import { useMarketplaceItem } from "./useMarketplaceItem";
+import { useMarketplaceMaxPrice } from "./useMarketplaceMaxPrice";
 import { useMyMarketplaceItems } from "./useMyMarketplaceItems";
+import { useSearchMarketplaceItems } from "./useSearchMarketplaceItems";
 import { useUpdateMarketplaceItem } from "./useUpdateMarketplaceItem";
 
 jest.mock("../api/fetchMyMarketplaceItems", () => ({
@@ -24,6 +29,12 @@ jest.mock("../api/fetchMyMarketplaceItems", () => ({
 }));
 jest.mock("../api/fetchMarketplaceItem", () => ({
   fetchMarketplaceItem: jest.fn(),
+}));
+jest.mock("../api/fetchMarketplaceMaxPrice", () => ({
+  fetchMarketplaceMaxPrice: jest.fn(),
+}));
+jest.mock("../api/searchMarketplaceItems", () => ({
+  searchMarketplaceItems: jest.fn(),
 }));
 jest.mock("../api/createMarketplaceItem", () => ({
   createMarketplaceItem: jest.fn(),
@@ -70,6 +81,39 @@ describe("marketplace queries", () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(fetchMarketplaceItem).toHaveBeenCalledWith("item-1");
     expect(result.current.data).toEqual(MARKETPLACE_ITEM);
+  });
+});
+
+describe("useSearchMarketplaceItems", () => {
+  it("searches with the text and the filters", async () => {
+    jest.mocked(searchMarketplaceItems).mockResolvedValue([MARKETPLACE_ITEM]);
+    const { wrapper } = setup();
+
+    const { result } = await renderHook(
+      () => useSearchMarketplaceItems("shirt", NO_MARKETPLACE_FILTERS),
+      { wrapper },
+    );
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(searchMarketplaceItems).toHaveBeenCalledWith(
+      "shirt",
+      NO_MARKETPLACE_FILTERS,
+    );
+    expect(result.current.data).toEqual([MARKETPLACE_ITEM]);
+  });
+});
+
+describe("useMarketplaceMaxPrice", () => {
+  it("loads the top of the price slider", async () => {
+    jest.mocked(fetchMarketplaceMaxPrice).mockResolvedValue(61);
+    const { wrapper } = setup();
+
+    const { result } = await renderHook(() => useMarketplaceMaxPrice(), {
+      wrapper,
+    });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data).toBe(61);
   });
 });
 

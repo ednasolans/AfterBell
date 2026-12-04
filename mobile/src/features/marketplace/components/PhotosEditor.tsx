@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import LoadingButton from "@/components/LoadingButton";
@@ -26,6 +27,7 @@ function photoKey(photo: ItemPhoto): string {
 }
 
 export function PhotosEditor({ photos, onChange, error }: PhotosEditorProps) {
+  const { t } = useTranslation();
   // Why some photos were not added (UI state, not part of the form)
   const [pickMessage, setPickMessage] = useState<string | null>(null);
   const remaining = MAX_PHOTOS - photos.length;
@@ -41,11 +43,9 @@ export function PhotosEditor({ photos, onChange, error }: PhotosEditorProps) {
   return (
     <View style={styles.container}>
       <Text style={styles.title} accessibilityRole="header">
-        Photos
+        {t("itemPhotos")}
       </Text>
-      <Text style={styles.help}>
-        Up to {MAX_PHOTOS} photos. The first one is the cover.
-      </Text>
+      <Text style={styles.help}>{t("photosHelp", { max: MAX_PHOTOS })}</Text>
 
       <ScrollView horizontal contentContainerStyle={styles.thumbnails}>
         {photos.map((photo, index) => (
@@ -54,12 +54,12 @@ export function PhotosEditor({ photos, onChange, error }: PhotosEditorProps) {
               source={{ uri: photoSource(photo) }}
               style={styles.image}
               contentFit="cover"
-              accessibilityLabel={`Photo ${index + 1}`}
+              accessibilityLabel={t("photoNumber", { number: index + 1 })}
             />
             <Pressable
               onPress={() => onChange(photos.filter((_, i) => i !== index))}
               accessibilityRole="button"
-              accessibilityLabel={`Remove photo ${index + 1}`}
+              accessibilityLabel={t("removePhotoNumber", { number: index + 1 })}
               hitSlop={8}
               style={styles.remove}
             >
@@ -71,14 +71,14 @@ export function PhotosEditor({ photos, onChange, error }: PhotosEditorProps) {
 
       <View style={styles.buttons}>
         <LoadingButton
-          label="Choose photos"
+          label={t("choosePhotos")}
           variant="outline"
           disabled={remaining === 0}
           onPress={() => addPhotos(() => pickFromLibrary(remaining))}
           style={styles.button}
         />
         <LoadingButton
-          label="Take photo"
+          label={t("takePhoto")}
           variant="outline"
           disabled={remaining === 0}
           onPress={() => addPhotos(takePhoto)}
