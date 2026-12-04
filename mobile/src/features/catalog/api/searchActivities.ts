@@ -1,6 +1,10 @@
-import { tr, type TranslationKey } from "@/lib/i18n/i18n";
 import { type Activity, toActivity } from "@/lib/activity";
-import { NO_SEARCH_FILTERS, type SearchFilters } from "@/lib/searchFilters";
+import {
+  NO_SEARCH_FILTERS,
+  searchFilterErrorMessage,
+  type SearchFilters,
+  toSearchFilterArgs,
+} from "@/lib/searchFilters";
 import {
   searchTooLongMessage,
   searchTooShortMessage,
@@ -11,95 +15,22 @@ import { supabase } from "@/lib/supabase";
 
 export const SEARCH_PAGE_SIZE = 20;
 
-const SEARCH_ERROR_KEYS: Readonly<Record<string, TranslationKey | undefined>> =
-  {
-    search_unknown_category: "oneOfTheSelectedCategoriesDoesNot",
-    search_negative_age: "agesCannotBeNegative",
-    search_invalid_age_range: "invalidAgeRange",
-    search_negative_price: "pricesCannotBeNegative",
-    search_invalid_price_range: "invalidPriceRange",
-    search_unknown_price_period: "thePricePeriodIsNotValid",
-    search_price_period_required: "chooseAPricePeriodToFilterBy",
-  };
-
+// The message for the customer of each error that search_activities raises
+// for an invalid text or invalid filters
 export function searchErrorMessage(code: string): string {
   if (code === "search_query_too_short") return searchTooShortMessage();
   if (code === "search_query_too_long") return searchTooLongMessage();
-  const key = SEARCH_ERROR_KEYS[code];
-  return key ? tr(key) : code;
-}
-
-// Error code when the minimum or maximum is negative, or the minimum is higher
-function validateRange(
-  min: number | null,
-  max: number | null,
-  codes: { negative: string; invalid: string },
-): string | null {
-  if ((min !== null && min < 0) || (max !== null && max < 0)) {
-    return codes.negative;
-  }
-  return min !== null && max !== null && min > max ? codes.invalid : null;
-}
-
-export type SearchFilterErrors = { age?: string; price?: string };
-
-// The message for the customer of each invalid range, to show it next to its
-// fields. The database checks the same rules, and also that the categories exist.
-export function searchFilterErrors(filters: SearchFilters): SearchFilterErrors {
-  const errors: SearchFilterErrors = {};
-  const ageCode = validateRange(filters.ageMin, filters.ageMax, {
-    negative: "search_negative_age",
-    invalid: "search_invalid_age_range",
-  });
-  if (ageCode) {
-    errors.age = searchErrorMessage(ageCode);
-  }
-  const hasPrice = filters.priceMin !== null || filters.priceMax !== null;
-  const priceCode =
-    validateRange(filters.priceMin, filters.priceMax, {
-      negative: "search_negative_price",
-      invalid: "search_invalid_price_range",
-    }) ??
-    (hasPrice && filters.pricePeriod === null
-      ? "search_price_period_required"
-      : null);
-  if (priceCode) {
-    errors.price = searchErrorMessage(priceCode);
-  }
-  return errors;
-}
-
-// null when the filters can be sent, otherwise the message for the customer
-export function validateSearchFilters(filters: SearchFilters): string | null {
-  const errors = searchFilterErrors(filters);
-  return errors.age ?? errors.price ?? null;
-}
-
-// Blank text is no filter: sent as undefined, so it is left out of the request
-function textFilter(value: string | null): string | undefined {
-  const text = value?.trim() ?? "";
-  return text === "" ? undefined : text;
+  return searchFilterErrorMessage(code) ?? code;
 }
 
 // The arguments of search_activities and count_search_activities for a text
 // and filters. Throws the message for the customer when they are not valid.
 function toSearchArgs(query: string, filters: SearchFilters) {
-  const invalid = validateSearchQuery(query) ?? validateSearchFilters(filters);
+  const invalid = validateSearchQuery(query);
   if (invalid) {
     throw new Error(invalid);
   }
-  return {
-    p_query: trimSearchQuery(query),
-    p_categories:
-      filters.categories.length > 0 ? filters.categories : undefined,
-    p_age_min: filters.ageMin ?? undefined,
-    p_age_max: filters.ageMax ?? undefined,
-    p_city: textFilter(filters.city),
-    p_postal_code: textFilter(filters.postalCode),
-    p_price_min: filters.priceMin ?? undefined,
-    p_price_max: filters.priceMax ?? undefined,
-    p_price_period: filters.pricePeriod ?? undefined,
-  };
+  return { p_query: trimSearchQuery(query), ...toSearchFilterArgs(filters) };
 }
 
 function toSearchError(error: { message: string }): Error {

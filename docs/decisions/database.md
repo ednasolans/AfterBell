@@ -276,6 +276,15 @@ The source of truth is always the migrations in `supabase/migrations/`. To see t
 | **The family location is a town and a point blurred to about 1-2 km, stored in `family_groups` and written only through `set_family_location`** (#139) | The exact position / a location per profile | Recommendations by distance need it, but a family's home must never be stored. See [`location.md`](../features/location.md). |
 | **Protect the first family profile from deletion** | Adding an `is_main` column or allowing every profile to be deleted | The first profile in a family group is considered the main profile, determined by `created_at ASC, id ASC`. The database does not store an `is_main` column. A `BEFORE DELETE` trigger prevents deleting this profile, ensuring that a family with at least one profile cannot become empty through profile deletion. |
 
+### Map (C3)
+
+| Decision | Alternatives considered | Why |
+|---|---|---|
+| **The map is a function (`activities_in_bbox`) that reuses the search filters** (`search_activity_matches`) | Its own query with its own filters | The map and the search always show the same activities: published, from approved providers and matching the same filters. |
+| **Only the visible area is loaded** | Loading every activity once | The app only receives what is on the screen. The search filters run first and the area is checked on their result, so the spatial index of `addresses.location` is not used; if the number of activities grows a lot, filter by area inside `search_activity_matches`. |
+| **Finished activities and events are not shown** | The same as the search | Team decision (#170): a past event is useless on a map. |
+| **At most 1000 items, the closest to the centre first, with the total** | No limit | Keeps the answer small when zoomed out; `total_count` lets the app ask the user to zoom in. |
+
 ### AI profiles
 
 | Decision | Alternatives considered | Why |

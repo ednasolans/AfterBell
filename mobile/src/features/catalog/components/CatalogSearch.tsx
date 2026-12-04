@@ -8,23 +8,24 @@ import {
 } from "react";
 import { StyleSheet, Text, type TextInputInstance, View } from "react-native";
 
+import { FilterBar } from "@/components/filters/FilterBar";
+import { FilterPanel } from "@/components/filters/FilterPanel";
 import { SearchBar } from "@/components/SearchBar";
 import { type AgeBounds } from "@/lib/ages";
 import { toggleItemInArray } from "@/lib/arrays";
-import { NO_SEARCH_FILTERS, type SearchFilters } from "@/lib/searchFilters";
+import { activeFilterChips } from "@/lib/filterChips";
+import { NO_SEARCH_FILTERS } from "@/lib/searchFilters";
 import {
   SEARCH_DEBOUNCE_MS,
   trimSearchQuery,
   validateSearchQuery,
 } from "@/lib/searchText";
 import { useDebouncedValue } from "@/lib/useDebouncedValue";
+import { useProfileSearchFilters } from "@/lib/useProfileSearchFilters";
 import { colors } from "@/theme/colors";
 
-import { activeFilterChips } from "../filterChips";
 import { CatalogList } from "./CatalogList";
 import { CategoryShortcuts } from "./CategoryShortcuts";
-import { FilterBar } from "./FilterBar";
-import { FilterPanel } from "./FilterPanel";
 import { SearchResults } from "./SearchResults";
 
 // What another part of the screen can ask the search to do (e.g. the
@@ -61,7 +62,7 @@ export function CatalogSearch({
   // The text sent with the keyboard's search key, searched without the pause
   const [submitted, setSubmitted] = useState<string | null>(null);
   const debounced = useDebouncedValue(text, SEARCH_DEBOUNCE_MS);
-  const [filters, setFilters] = useState<SearchFilters>(NO_SEARCH_FILTERS);
+  const [filters, setFilters] = useProfileSearchFilters(profileAges);
   const [isPanelOpen, setIsPanelOpen] = useState(false);
   const inputRef = useRef<TextInputInstance>(null);
 
@@ -77,23 +78,6 @@ export function CatalogSearch({
       }));
     },
   }));
-
-  // Applies the ages of a new profile during the render (no effect needed):
-  // https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes
-  const ageKey = profileAges
-    ? `${profileAges.ageMin}-${profileAges.ageMax}`
-    : null;
-  const [appliedAgeKey, setAppliedAgeKey] = useState<string | null>(null);
-  if (ageKey !== appliedAgeKey) {
-    setAppliedAgeKey(ageKey);
-    if (profileAges) {
-      setFilters((current) => ({
-        ...current,
-        ageMin: profileAges.ageMin,
-        ageMax: profileAges.ageMax,
-      }));
-    }
-  }
 
   // The text that is searched: the typed one after a pause, or at once when
   // it was submitted. An empty box shows the full list at once.
