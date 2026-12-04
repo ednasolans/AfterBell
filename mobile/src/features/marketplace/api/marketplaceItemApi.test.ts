@@ -14,6 +14,7 @@ import {
 import { ITEM_NOT_EDITABLE_ERROR, PHOTO_UPLOAD_ERROR } from "../saveErrors";
 import { createMarketplaceItem } from "./createMarketplaceItem";
 import { fetchMarketplaceItem } from "./fetchMarketplaceItem";
+import { fetchMarketplaceItemDetail } from "./fetchMarketplaceItemDetail";
 import { fetchMyMarketplaceItems } from "./fetchMyMarketplaceItems";
 import { updateMarketplaceItem } from "./updateMarketplaceItem";
 
@@ -170,6 +171,43 @@ describe("fetchMarketplaceItem", () => {
     mockQuery({ data: null, error: DATABASE_ERROR });
 
     await expect(fetchMarketplaceItem("item-1")).rejects.toThrow(
+      "database error",
+    );
+  });
+});
+
+describe("fetchMarketplaceItemDetail", () => {
+  it("returns the item of the logged-in seller as mine", async () => {
+    const builder = mockQuery({ data: MARKETPLACE_ITEM_ROW, error: null });
+
+    await expect(fetchMarketplaceItemDetail("item-1")).resolves.toEqual({
+      item: MARKETPLACE_ITEM,
+      isMine: true,
+    });
+    expect(builder.eq).toHaveBeenCalledWith("id", "item-1");
+    expect(builder.maybeSingle).toHaveBeenCalled();
+  });
+
+  it("returns the item of another family as not mine", async () => {
+    mockLoggedInUser("buyer-1");
+    mockQuery({ data: MARKETPLACE_ITEM_ROW, error: null });
+
+    await expect(fetchMarketplaceItemDetail("item-1")).resolves.toEqual({
+      item: MARKETPLACE_ITEM,
+      isMine: false,
+    });
+  });
+
+  it("returns null when the item cannot be read", async () => {
+    mockQuery({ data: null, error: null });
+
+    await expect(fetchMarketplaceItemDetail("item-1")).resolves.toBeNull();
+  });
+
+  it("throws the database error", async () => {
+    mockQuery({ data: null, error: DATABASE_ERROR });
+
+    await expect(fetchMarketplaceItemDetail("item-1")).rejects.toThrow(
       "database error",
     );
   });

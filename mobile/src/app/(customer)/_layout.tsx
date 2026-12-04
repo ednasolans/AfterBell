@@ -54,6 +54,11 @@ export default function GroupLayout() {
               options={{ title: t("sellAnItem") }}
             />
             <Stack.Screen
+              name="marketplace-items/[id]/index"
+              // The screen puts the title of the item once it is loaded
+              options={{ title: "" }}
+            />
+            <Stack.Screen
               name="marketplace-items/[id]/edit"
               options={{ title: t("editItem") }}
             />

@@ -18,11 +18,11 @@ jest.mock("../api/photoStorage", () => ({
 
 async function renderList() {
   const onCreate = jest.fn();
-  const onEdit = jest.fn();
-  await render(<MyMarketplaceItems onCreate={onCreate} onEdit={onEdit} />, {
+  const onOpen = jest.fn();
+  await render(<MyMarketplaceItems onCreate={onCreate} onOpen={onOpen} />, {
     wrapper: createQueryClientWrapper(createTestQueryClient()),
   });
-  return { onCreate, onEdit };
+  return { onCreate, onOpen };
 }
 
 beforeEach(() => {
@@ -88,14 +88,14 @@ describe("MyMarketplaceItems", () => {
     expect(onCreate).toHaveBeenCalledTimes(1);
   });
 
-  it("opens the item to edit it", async () => {
+  it("opens the item", async () => {
     jest.mocked(fetchMyMarketplaceItems).mockResolvedValue([MARKETPLACE_ITEM]);
-    const { onEdit } = await renderList();
+    const { onOpen } = await renderList();
 
     await fireEvent.press(
-      await screen.findByRole("button", { name: "Edit Football shirt" }),
+      await screen.findByRole("button", { name: /^Football shirt/ }),
     );
 
-    expect(onEdit).toHaveBeenCalledWith("item-1");
+    expect(onOpen).toHaveBeenCalledWith("item-1");
   });
 });

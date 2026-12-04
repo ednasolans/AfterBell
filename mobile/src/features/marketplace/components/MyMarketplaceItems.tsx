@@ -12,23 +12,18 @@ import { MarketplaceItemSummary } from "./MarketplaceItemSummary";
 
 type MyMarketplaceItemsProps = {
   onCreate: () => void;
-  onEdit: (id: string) => void;
+  onOpen: (id: string) => void;
 };
 
 function ItemRow({
   item,
-  onEdit,
+  onOpen,
 }: {
   item: MarketplaceItem;
-  onEdit: (id: string) => void;
+  onOpen: (id: string) => void;
 }) {
-  const { t } = useTranslation();
   return (
-    <Pressable
-      onPress={() => onEdit(item.id)}
-      accessibilityRole="button"
-      accessibilityLabel={t("editTitle", { title: item.title })}
-    >
+    <Pressable onPress={() => onOpen(item.id)} accessibilityRole="button">
       <MarketplaceItemSummary item={item} />
     </Pressable>
   );
@@ -37,7 +32,7 @@ function ItemRow({
 // The family's own items, sold ones included
 export function MyMarketplaceItems({
   onCreate,
-  onEdit,
+  onOpen,
 }: MyMarketplaceItemsProps) {
   const { t } = useTranslation();
   const items = useMyMarketplaceItems();
@@ -91,7 +86,7 @@ export function MyMarketplaceItems({
           </Text>
         </View>
       }
-      renderItem={({ item }) => <ItemRow item={item} onEdit={onEdit} />}
+      renderItem={({ item }) => <ItemRow item={item} onOpen={onOpen} />}
     />
   );
 }

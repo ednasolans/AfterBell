@@ -6,11 +6,8 @@ export default function MyMarketplaceItemsScreen() {
   return (
     <MyMarketplaceItems
       onCreate={() => router.push("/marketplace-items/new")}
-      onEdit={(id) =>
-        router.push({
-          pathname: "/marketplace-items/[id]/edit",
-          params: { id },
-        })
+      onOpen={(id) =>
+        router.push({ pathname: "/marketplace-items/[id]", params: { id } })
       }
     />
   );

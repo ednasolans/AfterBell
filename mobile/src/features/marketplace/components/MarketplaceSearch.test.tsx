@@ -34,13 +34,18 @@ jest.mock("@/lib/categories", () => ({
 async function renderSearch() {
   const onCreate = jest.fn();
   const onOpenMine = jest.fn();
+  const onOpenItem = jest.fn();
   await render(
-    <MarketplaceSearch onCreate={onCreate} onOpenMine={onOpenMine} />,
+    <MarketplaceSearch
+      onCreate={onCreate}
+      onOpenMine={onOpenMine}
+      onOpenItem={onOpenItem}
+    />,
     {
       wrapper: createQueryClientWrapper(createTestQueryClient()),
     },
   );
-  return { onCreate, onOpenMine };
+  return { onCreate, onOpenMine, onOpenItem };
 }
 
 async function expectLastSearch(query: string, filters: object) {
@@ -227,5 +232,15 @@ describe("MarketplaceSearch", () => {
 
     expect(onCreate).toHaveBeenCalledTimes(1);
     expect(onOpenMine).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens an item of the results", async () => {
+    const { onOpenItem } = await renderSearch();
+
+    await fireEvent.press(
+      await screen.findByRole("button", { name: /^Football shirt/ }),
+    );
+
+    expect(onOpenItem).toHaveBeenCalledWith("item-1");
   });
 });
