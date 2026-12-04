@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/i18n";
 import { ACTIVITY_CATEGORIES } from "@/lib/activityCategories";
 import { toIsoDate } from "@/lib/dates";
 import type { FamilyProfileFormValues } from "./types";
@@ -18,13 +19,13 @@ function validateDateOfBirth(
   today: Date,
 ): string | undefined {
   if (dateOfBirth === null) {
-    return "Enter the date of birth";
+    return tr("enterTheDateOfBirth");
   }
   if (dateOfBirth > toIsoDate(today)) {
-    return "The date of birth cannot be in the future";
+    return tr("futureDateOfBirth");
   }
   if (dateOfBirth < EARLIEST_DATE_OF_BIRTH) {
-    return "Enter a date of birth from 1900 onwards";
+    return tr("enterADateOfBirthFrom1900");
   }
   return undefined;
 }
@@ -37,9 +38,9 @@ export function validateFamilyProfile(
   const firstName = values.firstName.trim();
 
   if (!firstName) {
-    errors.firstName = "First name is required";
+    errors.firstName = tr("firstNameIsRequired");
   } else if (firstName.length > 50) {
-    errors.firstName = "First name must be 50 characters or less";
+    errors.firstName = tr("firstNameMustBe50CharactersOr");
   }
 
   const dateOfBirthError = validateDateOfBirth(values.dateOfBirth, today);
@@ -50,7 +51,7 @@ export function validateFamilyProfile(
   if (
     values.interests.some((interest) => !ACTIVITY_CATEGORIES.includes(interest))
   ) {
-    errors.interests = "Select valid interests";
+    errors.interests = tr("selectValidInterests");
   }
 
   return errors;
@@ -67,10 +68,10 @@ export const CITY_MAX_LENGTH = 100;
 export function validateFamilyCity(city: string): string | null {
   const trimmed = city.trim();
   if (!trimmed) {
-    return "Enter your city or town";
+    return tr("enterYourCityOrTown");
   }
   if (trimmed.length > CITY_MAX_LENGTH) {
-    return `The city name must be ${CITY_MAX_LENGTH} characters or less`;
+    return tr("cityNameMaxLength", { max: CITY_MAX_LENGTH });
   }
   return null;
 }

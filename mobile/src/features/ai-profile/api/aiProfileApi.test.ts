@@ -1,13 +1,14 @@
+import { i18n } from "@/lib/i18n/i18n";
+import {
+  DEFAULT_GENERATE_ERROR,
+  generateErrorMessage,
+} from "../generateProfileError";
 import { supabase } from "@/lib/supabase";
 import { createQueryBuilderMock } from "@/test-utils/supabaseQueryMock";
 
 import { fetchMyProfile } from "./fetchMyProfile";
 import { fetchProfileIsOutdated } from "./fetchProfileIsOutdated";
-import {
-  DEFAULT_GENERATE_ERROR,
-  generateErrorMessage,
-  generateProfile,
-} from "./generateProfile";
+import { generateProfile } from "./generateProfile";
 import { hasTechnicalSheet } from "./hasTechnicalSheet";
 import {
   approveProfile,
@@ -202,13 +203,23 @@ describe("fetchProfileIsOutdated", () => {
 });
 
 describe("generateProfile", () => {
-  it("calls the generate-profile function", async () => {
+  it("sends the active locale when generating a profile", async () => {
     jest.mocked(supabase.functions.invoke).mockResolvedValue({
       data: { profile: {} },
       error: null,
     } as never);
-    await generateProfile();
-    expect(supabase.functions.invoke).toHaveBeenCalledWith("generate-profile");
+    await i18n.changeLanguage("es");
+    try {
+      await generateProfile();
+      expect(supabase.functions.invoke).toHaveBeenCalledWith(
+        "generate-profile",
+        {
+          body: { locale: "es" },
+        },
+      );
+    } finally {
+      await i18n.changeLanguage("en");
+    }
   });
 
   it("turns the error code of the function into a message", async () => {

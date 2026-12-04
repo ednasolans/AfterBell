@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Alert, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { usePreventRemove } from "expo-router";
@@ -34,12 +35,9 @@ type ProfileDraftEditorProps = {
 
 // What the provider is reviewing, depending on the status of the profile
 const HINTS: Record<ProfileStatus, string> = {
-  draft:
-    "Review the text written by the AI. You can change it before publishing.",
-  pending_approval:
-    "Families still see your published profile. Approve this version to replace it.",
-  approved:
-    "Families see this text now. After saving, your changes need a new approval.",
+  draft: "reviewTheTextWrittenByTheAi",
+  pending_approval: "familiesStillSeeYourPublishedProfileApprove",
+  approved: "familiesSeeThisTextNowAfterSaving",
 };
 
 // "23 / 120": characters used, as the database counts them (trimmed)
@@ -64,6 +62,7 @@ export function ProfileDraftEditor({
   isDiscarding = false,
   discardFailed = false,
 }: ProfileDraftEditorProps) {
+  const { t } = useTranslation();
   const { form, errors, isDirty, updateField, submit } = useProfileForm({
     initialForm: {
       headline: profile.headline,
@@ -75,27 +74,23 @@ export function ProfileDraftEditor({
 
   // Leaving the screen with unsaved text asks first
   usePreventRemove(isDirty, ({ repeat }) => {
-    Alert.alert(
-      "Discard your changes?",
-      "Your changes to the profile have not been saved.",
-      [
-        { text: "Keep editing", style: "cancel" },
-        { text: "Discard", style: "destructive", onPress: repeat },
-      ],
-    );
+    Alert.alert(t("discardYourChanges"), t("yourChangesToTheProfileHaveNot"), [
+      { text: t("keepEditing"), style: "cancel" },
+      { text: t("discard"), style: "destructive", onPress: repeat },
+    ]);
   });
 
   // Ask first, and save the edits before publishing
   function confirmApprove() {
     Alert.alert(
-      "Publish your profile?",
+      t("publishYourProfile"),
       profile.approvedHeadline === null
-        ? "Families will be able to see it."
-        : "Families will see this version instead of the current one.",
+        ? t("familiesWillBeAbleToSeeIt")
+        : t("familiesWillSeeThisVersionInsteadOf"),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: t("cancel"), style: "cancel" },
         {
-          text: "Publish",
+          text: t("publish"),
           onPress: async () => {
             if (await submit()) {
               onApprove();
@@ -114,14 +109,10 @@ export function ProfileDraftEditor({
       onDiscard();
       return;
     }
-    Alert.alert(
-      "Go back to your published profile?",
-      "The new text will be lost.",
-      [
-        { text: "Keep editing", style: "cancel" },
-        { text: "Discard", style: "destructive", onPress: onDiscard },
-      ],
-    );
+    Alert.alert(t("goBackToYourPublishedProfile"), t("theNewTextWillBeLost"), [
+      { text: t("keepEditing"), style: "cancel" },
+      { text: t("discard"), style: "destructive", onPress: onDiscard },
+    ]);
   }
 
   return (
@@ -136,14 +127,14 @@ export function ProfileDraftEditor({
       </View>
       <Text style={styles.hint}>{HINTS[profile.status]}</Text>
       <TextField
-        label="Headline"
+        label={t("headline")}
         value={form.headline}
         onChangeText={(text) => updateField("headline", text)}
         error={errors.headline}
       />
       <CharacterCount value={form.headline} max={HEADLINE_MAX_LENGTH} />
       <TextField
-        label="Description"
+        label={t("description")}
         value={form.description}
         onChangeText={(text) => updateField("description", text)}
         error={errors.description}
@@ -151,27 +142,23 @@ export function ProfileDraftEditor({
       />
       <CharacterCount value={form.description} max={DESCRIPTION_MAX_LENGTH} />
       <FormSubmit
-        label="Save changes"
+        label={t("saveChanges")}
         onPress={() => {
           void submit();
         }}
         isSaving={isSaving}
         hasFieldErrors={hasErrors(errors)}
-        saveError={
-          saveFailed
-            ? "Your changes could not be saved. Please try again."
-            : null
-        }
+        saveError={saveFailed ? t("yourChangesCouldNotBeSavedPlease") : null}
       />
       {isEditingPublished ? null : (
         <>
           {approveFailed ? (
             <Text style={styles.error}>
-              Your profile could not be published. Please try again.
+              {t("yourProfileCouldNotBePublishedPlease")}
             </Text>
           ) : null}
           <LoadingButton
-            label="Approve and publish"
+            label={t("approveAndPublish")}
             onPress={confirmApprove}
             loading={isApproving}
             variant="outline"
@@ -182,11 +169,13 @@ export function ProfileDraftEditor({
         <>
           {discardFailed ? (
             <Text style={styles.error}>
-              Your changes could not be discarded. Please try again.
+              {t("yourChangesCouldNotBeDiscardedPlease")}
             </Text>
           ) : null}
           <LoadingButton
-            label={isEditingPublished ? "Cancel editing" : "Discard changes"}
+            label={
+              isEditingPublished ? t("cancelEditing") : t("discardChanges")
+            }
             onPress={confirmDiscard}
             loading={isDiscarding}
             variant="outline"

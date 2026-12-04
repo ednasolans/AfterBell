@@ -1,16 +1,15 @@
 import { type Tables } from "@/lib/database.types";
-import { NO_SEARCH_FILTERS } from "@/lib/searchFilters";
+import {
+  NO_SEARCH_FILTERS,
+  searchFilterErrorMessage,
+} from "@/lib/searchFilters";
+import { searchTooLongMessage, searchTooShortMessage } from "@/lib/searchText";
 
 import {
-  SEARCH_ERROR_MESSAGES,
-  SEARCH_MAX_LENGTH,
+  searchErrorMessage,
   SEARCH_PAGE_SIZE,
-  SEARCH_TOO_LONG_MESSAGE,
-  SEARCH_TOO_SHORT_MESSAGE,
   countSearchActivities,
   searchActivities,
-  trimSearchQuery,
-  validateSearchQuery,
 } from "./searchActivities";
 
 const mockRpc = jest.fn();
@@ -42,33 +41,6 @@ const ROW: Tables<"activities"> = {
 };
 
 beforeEach(() => mockRpc.mockReset());
-
-describe("trimSearchQuery", () => {
-  it("removes the spaces at both ends only", () => {
-    expect(trimSearchQuery("  futbol  nens ")).toBe("futbol  nens");
-  });
-});
-
-describe("validateSearchQuery", () => {
-  it("accepts an empty text (no text filter)", () => {
-    expect(validateSearchQuery("   ")).toBeNull();
-  });
-
-  it("rejects one character, even with spaces around", () => {
-    expect(validateSearchQuery(" a ")).toBe(SEARCH_TOO_SHORT_MESSAGE);
-  });
-
-  it("accepts two characters", () => {
-    expect(validateSearchQuery("ab")).toBeNull();
-  });
-
-  it("accepts the maximum length and rejects one more", () => {
-    expect(validateSearchQuery("a".repeat(SEARCH_MAX_LENGTH))).toBeNull();
-    expect(validateSearchQuery("a".repeat(SEARCH_MAX_LENGTH + 1))).toBe(
-      SEARCH_TOO_LONG_MESSAGE,
-    );
-  });
-});
 
 describe("searchActivities", () => {
   it("sends the trimmed text and the page to the database", async () => {
@@ -102,21 +74,21 @@ describe("searchActivities", () => {
 
   it("does not call the database with a text that is too short", async () => {
     await expect(searchActivities("a")).rejects.toThrow(
-      SEARCH_TOO_SHORT_MESSAGE,
+      "Type at least 2 characters to search.",
     );
     expect(mockRpc).not.toHaveBeenCalled();
   });
 
   it.each([
-    ["search_query_too_short", SEARCH_TOO_SHORT_MESSAGE],
-    ["search_query_too_long", SEARCH_TOO_LONG_MESSAGE],
+    ["search_query_too_short", "Type at least 2 characters to search."],
+    ["search_query_too_long", "The search can have at most 100 characters."],
     [
       "search_unknown_category",
       "One of the selected categories does not exist.",
     ],
     [
       "search_invalid_age_range",
-      SEARCH_ERROR_MESSAGES.search_invalid_age_range,
+      searchErrorMessage("search_invalid_age_range"),
     ],
     ["search_unknown_price_period", "The price period is not valid."],
     ["connection lost", "connection lost"],
@@ -177,7 +149,7 @@ describe("searchActivities", () => {
   it("does not call the database with invalid filters", async () => {
     await expect(
       searchActivities("musica", { ...NO_SEARCH_FILTERS, priceMax: 20 }),
-    ).rejects.toThrow(SEARCH_ERROR_MESSAGES.search_price_period_required);
+    ).rejects.toThrow(searchErrorMessage("search_price_period_required"));
     expect(mockRpc).not.toHaveBeenCalled();
   });
 });
@@ -207,7 +179,7 @@ describe("countSearchActivities", () => {
 
   it("does not call the database with a text that is too short", async () => {
     await expect(countSearchActivities("a")).rejects.toThrow(
-      SEARCH_TOO_SHORT_MESSAGE,
+      "Type at least 2 characters to search.",
     );
     expect(mockRpc).not.toHaveBeenCalled();
   });
@@ -219,7 +191,25 @@ describe("countSearchActivities", () => {
     });
 
     await expect(countSearchActivities("musica")).rejects.toThrow(
-      SEARCH_TOO_LONG_MESSAGE,
+      "The search can have at most 100 characters.",
     );
+  });
+});
+
+describe("searchErrorMessage", () => {
+  it("translates the errors of the text and of the filters", () => {
+    expect(searchErrorMessage("search_query_too_short")).toBe(
+      searchTooShortMessage(),
+    );
+    expect(searchErrorMessage("search_query_too_long")).toBe(
+      searchTooLongMessage(),
+    );
+    expect(searchErrorMessage("search_invalid_age_range")).toBe(
+      searchFilterErrorMessage("search_invalid_age_range"),
+    );
+  });
+
+  it("returns an unknown code as it is", () => {
+    expect(searchErrorMessage("connection refused")).toBe("connection refused");
   });
 });

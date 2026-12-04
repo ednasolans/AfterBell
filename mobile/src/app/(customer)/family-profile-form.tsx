@@ -1,17 +1,10 @@
+import { useTranslation } from "react-i18next";
 
-import {
-  useLocalSearchParams,
-  useRouter,
-} from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 
-import {
-  ActivityIndicator,
-  Text,
-  View,
-} from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
 
-import { FamilyProfileForm } from
-  "@/features/family-profiles/components/FamilyProfileForm";
+import { FamilyProfileForm } from "@/features/family-profiles/components/FamilyProfileForm";
 
 import {
   useCreateFamilyProfile,
@@ -19,16 +12,14 @@ import {
   useUpdateFamilyProfile,
 } from "@/features/family-profiles/hooks/useFamilyProfiles";
 
-import { useFamilyUser } from
-  "@/features/family-profiles/hooks/useFamilyUser";
+import { useFamilyUser } from "@/features/family-profiles/hooks/useFamilyUser";
 
-import { ACTIVITY_CATEGORIES } from
-  "@/lib/activityCategories";
+import { ACTIVITY_CATEGORIES } from "@/lib/activityCategories";
 
-import type { FamilyProfileFormValues } from
-  "@/features/family-profiles/types";
+import type { FamilyProfileFormValues } from "@/features/family-profiles/types";
 
 export default function FamilyProfileFormScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
 
   const { id } = useLocalSearchParams<{
@@ -43,12 +34,9 @@ export default function FamilyProfileFormScreen() {
 
   const isEditing = Boolean(id);
 
-  const isSaving =
-    createMutation.isPending || updateMutation.isPending;
+  const isSaving = createMutation.isPending || updateMutation.isPending;
 
-  async function handleSave(
-    values: FamilyProfileFormValues,
-  ) {
+  async function handleSave(values: FamilyProfileFormValues) {
     try {
       if (id) {
         await updateMutation.mutateAsync({
@@ -76,11 +64,11 @@ export default function FamilyProfileFormScreen() {
   }
 
   if (!userId) {
-    return <Text>You must be logged in.</Text>;
+    return <Text>{t("youMustBeLoggedIn")}</Text>;
   }
 
   if (isEditing && profileQuery.isError) {
-    return <Text>Could not load this profile.</Text>;
+    return <Text>{t("couldNotLoadThisProfile")}</Text>;
   }
 
   const profile = profileQuery.data;
@@ -91,17 +79,15 @@ export default function FamilyProfileFormScreen() {
       )
     : [];
 
-  const initialValues: FamilyProfileFormValues | undefined =
-    profile
-      ? {
-          firstName: profile.first_name,
-          dateOfBirth: profile.date_of_birth,
-          interests: [...interests],
-        }
-      : undefined;
+  const initialValues: FamilyProfileFormValues | undefined = profile
+    ? {
+        firstName: profile.first_name,
+        dateOfBirth: profile.date_of_birth,
+        interests: [...interests],
+      }
+    : undefined;
 
-  const error =
-    updateMutation.error ?? createMutation.error;
+  const error = updateMutation.error ?? createMutation.error;
 
   return (
     <View style={{ flex: 1 }}>
@@ -110,7 +96,7 @@ export default function FamilyProfileFormScreen() {
         initialValues={initialValues}
         onSave={handleSave}
         isSaving={isSaving}
-        saveError={error?.message}
+        saveError={error ? t("familyProfileSaveFailed") : undefined}
       />
     </View>
   );

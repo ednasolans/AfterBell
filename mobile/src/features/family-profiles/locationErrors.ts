@@ -1,21 +1,22 @@
-// Messages written for the family in set_family_location. Any other error
-// (no connection, a Postgres message) would mean nothing to them.
-const KNOWN_ERRORS = [
-  "Enter your city or town",
-  "The city name is too long",
-  "The location is not valid",
-  "Only family accounts can save a location",
-];
+import { tr, type TranslationKey } from "@/lib/i18n/i18n";
 
-export const TOWN_NOT_FOUND =
-  "We could not find this town. Check the name, or allow access to your location.";
-export const NO_CURRENT_LOCATION =
-  "We could not get your location. Allow access to it, or type your town.";
-const GENERIC_ERROR = "Your town could not be saved. Please try again.";
+// Messages returned by set_family_location.
+const KNOWN_ERROR_KEYS = new Map<string, TranslationKey>([
+  ["Enter your city or town", "enterYourCityOrTown"],
+  ["The city name is too long", "theCityNameIsTooLong"],
+  ["The location is not valid", "theLocationIsNotValid"],
+  [
+    "Only family accounts can save a location",
+    "onlyFamilyAccountsCanSaveALocation",
+  ],
+]);
+
+export const TOWN_NOT_FOUND = "townNotFound";
+export const NO_CURRENT_LOCATION = "currentLocationUnavailable";
 
 export function toLocationErrorMessage(error: Error | null): string | null {
-  if (!error) {
-    return null;
-  }
-  return KNOWN_ERRORS.includes(error.message) ? error.message : GENERIC_ERROR;
+  if (!error) return null;
+
+  const key = KNOWN_ERROR_KEYS.get(error.message);
+  return key ? tr(key) : tr("townSaveFailed");
 }

@@ -3,7 +3,7 @@ import { type Database } from "@/lib/database.types";
 import { type PricePeriod } from "@/lib/price";
 import {
   NO_SEARCH_FILTERS,
-  SEARCH_FILTER_ERROR_MESSAGES,
+  searchFilterErrorMessage,
   type SearchFilters,
   toSearchFilterArgs,
 } from "@/lib/searchFilters";
@@ -16,13 +16,18 @@ type AreaRow =
 
 export const MAP_LOAD_ERROR = "The activities of the map could not be loaded.";
 
-// The message for each error that activities_in_bbox raises. The filters
-// raise the same errors as the search.
-export const MAP_ERROR_MESSAGES: Record<string, string> = {
-  ...SEARCH_FILTER_ERROR_MESSAGES,
+const MAP_ERROR_MESSAGES: Readonly<Record<string, string | undefined>> = {
   map_invalid_bounds: "The visible area of the map is not valid.",
   map_unknown_type: "One of the selected types does not exist.",
 };
+
+// The message for each error that activities_in_bbox raises. The filters
+// raise the same errors as the search.
+export function mapErrorMessage(code: string): string {
+  return (
+    MAP_ERROR_MESSAGES[code] ?? searchFilterErrorMessage(code) ?? MAP_LOAD_ERROR
+  );
+}
 
 // whole_year activities have no dates: the generated types do not say so
 function toMapActivity(row: AreaRow): MapActivity {
@@ -54,7 +59,7 @@ export async function fetchActivitiesInArea(
     p_max_lat: bounds.maxLatitude,
   });
   if (error) {
-    throw new Error(MAP_ERROR_MESSAGES[error.message] ?? MAP_LOAD_ERROR);
+    throw new Error(mapErrorMessage(error.message));
   }
   return {
     activities: data.map(toMapActivity),

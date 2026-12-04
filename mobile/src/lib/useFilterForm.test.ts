@@ -2,7 +2,7 @@ import { act, renderHook } from "@testing-library/react-native";
 
 import {
   NO_SEARCH_FILTERS,
-  SEARCH_FILTER_ERROR_MESSAGES,
+  searchFilterErrorMessage,
   type SearchFilters,
 } from "@/lib/searchFilters";
 
@@ -66,7 +66,7 @@ describe("useFilterForm", () => {
     expect(applied).toBe(false);
     expect(onApply).not.toHaveBeenCalled();
     expect(result.current.errors).toEqual({
-      age: SEARCH_FILTER_ERROR_MESSAGES.search_invalid_age_range,
+      age: searchFilterErrorMessage("search_invalid_age_range"),
     });
 
     await act(() => result.current.updateField("ageMax", 12));

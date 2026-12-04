@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { FlatList, StyleSheet, Text, View } from "react-native";
 
 import { ErrorView } from "@/components/ErrorView";
@@ -29,6 +30,7 @@ export function RecommendationsList({
   onOpen,
   actions,
 }: Readonly<RecommendationsListProps>) {
+  const { t } = useTranslation();
   const recommendations = useRecommendations(profileId, profileReady);
 
   if (recommendations.isPending) {
@@ -40,7 +42,7 @@ export function RecommendationsList({
   if (!pages) {
     return (
       <ErrorView
-        message="Your recommendations could not be loaded."
+        message={t("yourRecommendationsCouldNotBeLoaded")}
         onRetry={() => void recommendations.refetch()}
       />
     );
@@ -67,7 +69,7 @@ export function RecommendationsList({
       onEndReachedThreshold={0.5}
       onEndReached={() => loadNextPage(recommendations)}
       ListEmptyComponent={
-        <Text style={styles.empty}>There are no recommendations yet.</Text>
+        <Text style={styles.empty}>{t("thereAreNoRecommendationsYet")}</Text>
       }
       ListFooterComponent={
         <NextPageFooter

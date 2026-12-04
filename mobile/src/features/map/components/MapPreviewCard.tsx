@@ -4,7 +4,8 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { categoryLabel } from "@/lib/activityCategories";
 import { formatActivityPrice } from "@/lib/activityFormat";
-import { ACTIVITY_TYPE_LABELS } from "@/lib/activityTypes";
+import { ACTIVITY_TYPE_LABEL_KEYS } from "@/lib/activityTypes";
+import { tr } from "@/lib/i18n/i18n";
 import { activityImage } from "@/lib/activityVisuals";
 import { formatDateRange } from "@/lib/dates";
 import { colors } from "@/theme/colors";
@@ -41,7 +42,7 @@ export function MapPreviewCard({
           {activity.title}
         </Text>
         <Text style={styles.type}>
-          {ACTIVITY_TYPE_LABELS[activity.type]} ·{" "}
+          {tr(ACTIVITY_TYPE_LABEL_KEYS[activity.type])} ·{" "}
           {categoryLabel(activity.category)}
         </Text>
         {dates ? (

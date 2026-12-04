@@ -46,9 +46,10 @@ await supabase.rpc("search_activities", {
 ### Errors
 
 Invalid values raise an error with SQLSTATE `22023` and a code as the message.
-The app checks the same rules before the request (`validateSearchFilters`),
-except whether a category exists, and shows the message of each code
-(`SEARCH_ERROR_MESSAGES`).
+The app checks the same rules before the request (`validateSearchFilters` in
+`lib/searchFilters.ts`), except whether a category exists, and shows the
+translated message of each code (`searchErrorMessage`; the filter errors come
+from `searchFilterErrorMessage`, shared with the map).
 
 | Error                          | When                                              | App message                                                  |
 | ------------------------------ | ------------------------------------------------- | ------------------------------------------------------------ |

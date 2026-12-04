@@ -1,6 +1,6 @@
 import {
   NO_SEARCH_FILTERS,
-  SEARCH_FILTER_ERROR_MESSAGES,
+  searchFilterErrorMessage,
   type SearchFilters,
   searchFilterErrors,
   toSearchFilterArgs,
@@ -51,7 +51,7 @@ describe("validateSearchFilters", () => {
     ],
   ])("rejects %s", (_name, change, code) => {
     expect(validateSearchFilters({ ...VALID, ...change })).toBe(
-      SEARCH_FILTER_ERROR_MESSAGES[code],
+      searchFilterErrorMessage(code),
     );
   });
 
@@ -91,7 +91,7 @@ describe("validateSearchFilters", () => {
   it("reports the age error first when both ranges are wrong", () => {
     expect(
       validateSearchFilters({ ...VALID, ageMin: 10, ageMax: 9, priceMin: -1 }),
-    ).toBe(SEARCH_FILTER_ERROR_MESSAGES.search_invalid_age_range);
+    ).toBe(searchFilterErrorMessage("search_invalid_age_range"));
   });
 });
 
@@ -109,8 +109,8 @@ describe("searchFilterErrors", () => {
         priceMax: 5,
       }),
     ).toEqual({
-      age: SEARCH_FILTER_ERROR_MESSAGES.search_invalid_age_range,
-      price: SEARCH_FILTER_ERROR_MESSAGES.search_price_period_required,
+      age: searchFilterErrorMessage("search_invalid_age_range"),
+      price: searchFilterErrorMessage("search_price_period_required"),
     });
   });
 
@@ -118,7 +118,7 @@ describe("searchFilterErrors", () => {
     expect(
       searchFilterErrors({ ...NO_SEARCH_FILTERS, priceMin: 9, priceMax: 5 }),
     ).toEqual({
-      price: SEARCH_FILTER_ERROR_MESSAGES.search_invalid_price_range,
+      price: searchFilterErrorMessage("search_invalid_price_range"),
     });
   });
 });
@@ -174,6 +174,21 @@ describe("toSearchFilterArgs", () => {
   it("throws the message for the customer when the filters are not valid", () => {
     expect(() =>
       toSearchFilterArgs({ ...NO_SEARCH_FILTERS, ageMin: 10, ageMax: 9 }),
-    ).toThrow(SEARCH_FILTER_ERROR_MESSAGES.search_invalid_age_range);
+    ).toThrow(searchFilterErrorMessage("search_invalid_age_range") ?? "");
+  });
+});
+
+describe("searchFilterErrorMessage", () => {
+  it("translates a filter error", () => {
+    expect(searchFilterErrorMessage("search_negative_age")).toEqual(
+      expect.any(String),
+    );
+    expect(searchFilterErrorMessage("search_negative_age")).not.toBe(
+      "search_negative_age",
+    );
+  });
+
+  it("is null for a code that is not a filter error", () => {
+    expect(searchFilterErrorMessage("search_query_too_short")).toBeNull();
   });
 });

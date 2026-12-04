@@ -1,3 +1,5 @@
+import { useCategoryLabels } from "@/lib/useCategoryLabels";
+import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
@@ -19,20 +21,24 @@ export function FilterBar({
   onChange,
   onOpenPanel,
 }: Readonly<FilterBarProps>) {
-  const chips = activeFilterChips(filters);
+  const { t } = useTranslation();
+  const { label } = useCategoryLabels();
+  const chips = activeFilterChips(filters, label);
 
   return (
     <View style={styles.bar}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={
-          chips.length > 0 ? `Filters, ${chips.length} active` : "Filters"
+          chips.length > 0
+            ? t("filtersCountActive", { count: chips.length })
+            : t("filters")
         }
         onPress={onOpenPanel}
         style={styles.filtersButton}
       >
         <Ionicons name="options-outline" size={18} color={colors.primaryDark} />
-        <Text style={styles.filtersText}>Filters</Text>
+        <Text style={styles.filtersText}>{t("filters")}</Text>
         {chips.length > 0 ? (
           <Text style={styles.badge}>{chips.length}</Text>
         ) : null}
@@ -48,7 +54,7 @@ export function FilterBar({
             <Pressable
               key={chip.key}
               accessibilityRole="button"
-              accessibilityLabel={`Remove filter ${chip.label}`}
+              accessibilityLabel={t("removeFilterLabel", { label: chip.label })}
               onPress={() => onChange(chip.remove(filters))}
               style={styles.chip}
               hitSlop={4}
@@ -63,7 +69,7 @@ export function FilterBar({
             style={styles.clearAll}
             hitSlop={4}
           >
-            <Text style={styles.clearAllText}>Clear all</Text>
+            <Text style={styles.clearAllText}>{t("clearAll")}</Text>
           </Pressable>
         </ScrollView>
       ) : null}

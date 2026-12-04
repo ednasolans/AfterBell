@@ -1,3 +1,4 @@
+import { tr, type TranslationKey } from "@/lib/i18n/i18n";
 import { type PricePeriod } from "@/lib/price";
 
 // Filters of the activity search (search_activities). The catalog search, the
@@ -28,19 +29,26 @@ export const NO_SEARCH_FILTERS: SearchFilters = {
   pricePeriod: null,
 };
 
-// The message for each error that the search functions raise for invalid
+// The translation of each error that the search functions raise for invalid
 // filters (search_activities, activities_in_bbox)
-export const SEARCH_FILTER_ERROR_MESSAGES: Record<string, string> = {
-  search_unknown_category: "One of the selected categories does not exist.",
-  search_negative_age: "Ages cannot be negative.",
-  search_invalid_age_range:
-    "The minimum age cannot be higher than the maximum age.",
-  search_negative_price: "Prices cannot be negative.",
-  search_invalid_price_range:
-    "The minimum price cannot be higher than the maximum price.",
-  search_unknown_price_period: "The price period is not valid.",
-  search_price_period_required: "Choose a price period to filter by price.",
+const SEARCH_FILTER_ERROR_KEYS: Readonly<
+  Record<string, TranslationKey | undefined>
+> = {
+  search_unknown_category: "oneOfTheSelectedCategoriesDoesNot",
+  search_negative_age: "agesCannotBeNegative",
+  search_invalid_age_range: "invalidAgeRange",
+  search_negative_price: "pricesCannotBeNegative",
+  search_invalid_price_range: "invalidPriceRange",
+  search_unknown_price_period: "thePricePeriodIsNotValid",
+  search_price_period_required: "chooseAPricePeriodToFilterBy",
 };
+
+// The message for the customer of a filter error, in the language of the
+// interface, or null when the code is not a filter error
+export function searchFilterErrorMessage(code: string): string | null {
+  const key = SEARCH_FILTER_ERROR_KEYS[code];
+  return key ? tr(key) : null;
+}
 
 // Error code when the minimum or maximum is negative, or the minimum is higher
 function validateRange(
@@ -65,7 +73,7 @@ export function searchFilterErrors(filters: SearchFilters): SearchFilterErrors {
     invalid: "search_invalid_age_range",
   });
   if (ageCode) {
-    errors.age = SEARCH_FILTER_ERROR_MESSAGES[ageCode];
+    errors.age = searchFilterErrorMessage(ageCode) ?? ageCode;
   }
   const hasPrice = filters.priceMin !== null || filters.priceMax !== null;
   const priceCode =
@@ -77,7 +85,7 @@ export function searchFilterErrors(filters: SearchFilters): SearchFilterErrors {
       ? "search_price_period_required"
       : null);
   if (priceCode) {
-    errors.price = SEARCH_FILTER_ERROR_MESSAGES[priceCode];
+    errors.price = searchFilterErrorMessage(priceCode) ?? priceCode;
   }
   return errors;
 }

@@ -1,11 +1,11 @@
 import {
   NO_SEARCH_FILTERS,
-  SEARCH_FILTER_ERROR_MESSAGES,
+  searchFilterErrorMessage,
 } from "@/lib/searchFilters";
 
 import { BOUNDS, MAP_ACTIVITY, MAP_EVENT } from "../testFixtures";
 import {
-  MAP_ERROR_MESSAGES,
+  mapErrorMessage,
   MAP_LOAD_ERROR,
   fetchActivitiesInArea,
 } from "./mapApi";
@@ -93,7 +93,7 @@ describe("fetchActivitiesInArea", () => {
         priceMin: 10,
       }),
     ).rejects.toThrow(
-      SEARCH_FILTER_ERROR_MESSAGES.search_price_period_required,
+      searchFilterErrorMessage("search_price_period_required") ?? "",
     );
     expect(mockRpc).not.toHaveBeenCalled();
   });
@@ -117,9 +117,9 @@ describe("fetchActivitiesInArea", () => {
   });
 
   it.each([
-    ["map_invalid_bounds", MAP_ERROR_MESSAGES.map_invalid_bounds],
-    ["map_unknown_type", MAP_ERROR_MESSAGES.map_unknown_type],
-    ["search_invalid_age_range", MAP_ERROR_MESSAGES.search_invalid_age_range],
+    ["map_invalid_bounds", mapErrorMessage("map_invalid_bounds")],
+    ["map_unknown_type", mapErrorMessage("map_unknown_type")],
+    ["search_invalid_age_range", mapErrorMessage("search_invalid_age_range")],
   ])("translates the error %s", async (code, message) => {
     mockRpc.mockResolvedValue({ data: null, error: { message: code } });
 

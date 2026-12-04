@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
   type ReactElement,
   type Ref,
@@ -7,24 +8,25 @@ import {
 } from "react";
 import { StyleSheet, Text, type TextInputInstance, View } from "react-native";
 
-import { type AgeBounds } from "@/lib/ages";
-import { toggleItemInArray } from "@/lib/arrays";
 import { FilterBar } from "@/components/filters/FilterBar";
 import { FilterPanel } from "@/components/filters/FilterPanel";
+import { SearchBar } from "@/components/SearchBar";
+import { type AgeBounds } from "@/lib/ages";
+import { toggleItemInArray } from "@/lib/arrays";
 import { activeFilterChips } from "@/lib/filterChips";
 import { NO_SEARCH_FILTERS } from "@/lib/searchFilters";
+import {
+  SEARCH_DEBOUNCE_MS,
+  trimSearchQuery,
+  validateSearchQuery,
+} from "@/lib/searchText";
 import { useDebouncedValue } from "@/lib/useDebouncedValue";
 import { useProfileSearchFilters } from "@/lib/useProfileSearchFilters";
 import { colors } from "@/theme/colors";
 
-import { trimSearchQuery, validateSearchQuery } from "../api/searchActivities";
 import { CatalogList } from "./CatalogList";
 import { CategoryShortcuts } from "./CategoryShortcuts";
-import { SearchBar } from "./SearchBar";
 import { SearchResults } from "./SearchResults";
-
-// Pause after the last key before searching
-export const SEARCH_DEBOUNCE_MS = 300;
 
 // What another part of the screen can ask the search to do (e.g. the
 // recommendations when nothing fits the family)
@@ -55,6 +57,7 @@ export function CatalogSearch({
   listHeader,
   ref,
 }: Readonly<CatalogSearchProps>) {
+  const { t } = useTranslation();
   const [text, setText] = useState("");
   // The text sent with the keyboard's search key, searched without the pause
   const [submitted, setSubmitted] = useState<string | null>(null);
@@ -109,7 +112,7 @@ export function CatalogSearch({
       </View>
       {searched === "" ? listHeader : null}
       <Text style={styles.sectionTitle} accessibilityRole="header">
-        Discover activities
+        {t("discoverActivities")}
       </Text>
     </View>
   );
@@ -122,6 +125,8 @@ export function CatalogSearch({
         onChangeText={setText}
         onSubmit={() => setSubmitted(text)}
         onClear={() => setText("")}
+        placeholder={t("searchActivitiesTutorsOrProviders")}
+        accessibilityLabel={t("searchActivities")}
       />
       {invalid ? <Text style={styles.invalid}>{invalid}</Text> : null}
       {searched === "" && !hasFilters ? (

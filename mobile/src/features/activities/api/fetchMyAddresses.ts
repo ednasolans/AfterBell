@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/i18n";
 import { type Address, toAddress } from "@/lib/addresses";
 import { supabase } from "@/lib/supabase";
 
@@ -9,7 +10,7 @@ export async function fetchMyAddresses(): Promise<Address[]> {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    throw new Error("You must be logged in to see your addresses");
+    throw new Error(tr("signInToViewAddresses"));
   }
 
   const { data, error } = await supabase

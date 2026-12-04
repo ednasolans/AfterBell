@@ -1,10 +1,11 @@
+import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { colors } from "@/theme/colors";
 
 import {
   EMPTY_RECOMMENDATIONS,
-  RECOMMENDATION_ACTION_LABELS,
+  RECOMMENDATION_ACTION_LABEL_KEYS,
   type EmptyRecommendationStatus,
   type RecommendationAction,
 } from "../statusMessages";
@@ -24,11 +25,12 @@ export function RecommendationsStatus({
   status,
   actions,
 }: Readonly<RecommendationsStatusProps>) {
+  const { t } = useTranslation();
   const { message, actions: available } = EMPTY_RECOMMENDATIONS[status];
 
   return (
     <View style={styles.box}>
-      <Text style={styles.message}>{message}</Text>
+      <Text style={styles.message}>{t(message)}</Text>
       <View style={styles.actions}>
         {available.map((action) => (
           <Pressable
@@ -38,7 +40,7 @@ export function RecommendationsStatus({
             style={({ pressed }) => [styles.button, pressed && styles.pressed]}
           >
             <Text style={styles.buttonText}>
-              {RECOMMENDATION_ACTION_LABELS[action]}
+              {t(RECOMMENDATION_ACTION_LABEL_KEYS[action])}
             </Text>
           </Pressable>
         ))}

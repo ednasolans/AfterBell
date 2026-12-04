@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 import {
   ActivityIndicator,
@@ -15,11 +16,11 @@ import { MultiSelect } from "@/components/MultiSelect";
 import { NumberField } from "@/components/NumberField";
 import { PriceField } from "@/components/PriceField";
 import { Select } from "@/components/Select";
-import { categoryOptions } from "@/lib/activityCategories";
+import { useCategoryLabels } from "@/lib/useCategoryLabels";
 import { parseInteger } from "@/lib/numbers";
 import {
   formatAmount,
-  PRICE_PERIOD_LABELS,
+  PRICE_PERIOD_LABEL_KEYS,
   type PricePeriod,
 } from "@/lib/price";
 import { type AvailableFilters } from "@/lib/availableFilters";
@@ -45,6 +46,8 @@ export function FilterPanel({
   onApply,
   onClose,
 }: Readonly<FilterPanelProps>) {
+  const { options: categoryOptions } = useCategoryLabels();
+  const { t } = useTranslation();
   const available = useAvailableFilters();
   const { form, updateField, errors, reset, resetCount, apply } = useFilterForm(
     { initialFilters: filters, onApply },
@@ -59,11 +62,11 @@ export function FilterPanel({
         <View style={styles.sheet}>
           <View style={styles.header}>
             <Text style={styles.title} accessibilityRole="header">
-              Filters
+              {t("filters")}
             </Text>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Close filters"
+              accessibilityLabel={t("closeFilters")}
               onPress={onClose}
               hitSlop={8}
             >
@@ -78,22 +81,22 @@ export function FilterPanel({
             keyboardShouldPersistTaps="handled"
           >
             <MultiSelect
-              label="Category"
+              label={t("category")}
               options={categoryOptions(
                 available.data?.categories.map((name) => ({ name })),
               )}
               values={form.categories}
               onChange={(categories) => updateField("categories", categories)}
-              placeholder="Any category"
+              placeholder={t("anyCategory")}
             />
 
             <Text style={styles.sectionTitle} accessibilityRole="header">
-              Age
+              {t("age")}
             </Text>
             <View style={styles.row}>
               <View style={styles.rowField}>
                 <NumberField
-                  label="Minimum age"
+                  label={t("minimumAge")}
                   value={form.ageMin}
                   onChange={(age) => updateField("ageMin", age)}
                   parse={parseInteger}
@@ -102,7 +105,7 @@ export function FilterPanel({
               </View>
               <View style={styles.rowField}>
                 <NumberField
-                  label="Maximum age"
+                  label={t("maximumAge")}
                   value={form.ageMax}
                   onChange={(age) => updateField("ageMax", age)}
                   parse={parseInteger}
@@ -115,19 +118,19 @@ export function FilterPanel({
             {available.isPending ? (
               <ActivityIndicator
                 style={styles.status}
-                accessibilityLabel="Loading cities and prices"
+                accessibilityLabel={t("loadingCitiesAndPrices")}
               />
             ) : null}
             {available.isError ? (
               <View style={styles.status}>
                 <Text style={styles.hint}>
-                  The cities and prices could not be loaded.
+                  {t("theCitiesAndPricesCouldNotBe")}
                 </Text>
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => void available.refetch()}
                 >
-                  <Text style={styles.retry}>Try again</Text>
+                  <Text style={styles.retry}>{t("tryAgain")}</Text>
                 </Pressable>
               </View>
             ) : null}
@@ -147,14 +150,14 @@ export function FilterPanel({
               onPress={reset}
               style={[styles.button, styles.resetButton]}
             >
-              <Text style={styles.resetText}>Reset</Text>
+              <Text style={styles.resetText}>{t("reset")}</Text>
             </Pressable>
             <Pressable
               accessibilityRole="button"
               onPress={apply}
               style={[styles.button, styles.applyButton]}
             >
-              <Text style={styles.applyText}>Apply filters</Text>
+              <Text style={styles.applyText}>{t("applyFilters")}</Text>
             </Pressable>
           </View>
         </View>
@@ -180,6 +183,7 @@ function CityAndPrice({
   updateField,
   priceError,
 }: CityAndPriceProps) {
+  const { t } = useTranslation();
   const range = available.prices.find(
     (price) => price.period === form.pricePeriod,
   );
@@ -196,45 +200,49 @@ function CityAndPrice({
   return (
     <>
       <Select
-        label="City"
+        label={t("city")}
         options={[
-          { value: ANY, label: "Any city" },
+          { value: ANY, label: t("anyCity") },
           ...available.cities.map((city) => ({ value: city, label: city })),
         ]}
         value={form.city ?? ANY}
         onChange={(city) => updateField("city", city === ANY ? null : city)}
-        placeholder="Any city"
+        placeholder={t("anyCity")}
       />
 
       <Select<PricePeriod | typeof ANY>
-        label="Price period"
+        label={t("pricePeriod")}
         options={[
-          { value: ANY, label: "Any price" },
+          { value: ANY, label: t("anyPrice") },
           ...available.prices.map(({ period }) => ({
             value: period,
-            label: PRICE_PERIOD_LABELS[period],
+            label: t(PRICE_PERIOD_LABEL_KEYS[period]),
           })),
         ]}
         value={form.pricePeriod ?? ANY}
         onChange={changePeriod}
-        placeholder="Any price"
+        placeholder={t("anyPrice")}
       />
       {range ? (
         <>
           <Text style={styles.hint}>
-            {`Prices ${PRICE_PERIOD_LABELS[range.period].toLowerCase()} go from ${formatAmount(range.min)} € to ${formatAmount(range.max)} €.`}
+            {t("priceRangeHint", {
+              period: t(PRICE_PERIOD_LABEL_KEYS[range.period]).toLowerCase(),
+              min: formatAmount(range.min),
+              max: formatAmount(range.max),
+            })}
           </Text>
           <View style={styles.row}>
             <View style={styles.rowField}>
               <PriceField
-                label="Minimum price"
+                label={t("minimumPrice")}
                 value={form.priceMin}
                 onChange={(price) => updateField("priceMin", price)}
               />
             </View>
             <View style={styles.rowField}>
               <PriceField
-                label="Maximum price"
+                label={t("maximumPrice")}
                 value={form.priceMax}
                 onChange={(price) => updateField("priceMax", price)}
               />

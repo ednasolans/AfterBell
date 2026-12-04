@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -9,13 +10,14 @@ type ComingSoonViewProps = {
 
 // Placeholder for the tabs whose feature is not built yet
 export function ComingSoonView({ title }: Readonly<ComingSoonViewProps>) {
+  const { t } = useTranslation();
   return (
     <View style={styles.container}>
       <Ionicons name="construct-outline" size={40} color={colors.textMuted} />
       <Text style={styles.title} accessibilityRole="header">
         {title}
       </Text>
-      <Text style={styles.text}>Coming soon</Text>
+      <Text style={styles.text}>{t("comingSoon")}</Text>
     </View>
   );
 }

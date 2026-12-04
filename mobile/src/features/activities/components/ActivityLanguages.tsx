@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
 import LoadingButton from "@/components/LoadingButton";
@@ -20,6 +21,7 @@ export function ActivityLanguages({
   onAdd,
   error,
 }: Readonly<Props>) {
+  const { t } = useTranslation();
   function updatePair(id: number, changes: Partial<LanguagePair>) {
     onChange(
       pairs.map((pair) => (pair.id === id ? { ...pair, ...changes } : pair)),
@@ -29,22 +31,22 @@ export function ActivityLanguages({
   return (
     <View style={styles.container}>
       <Text accessibilityRole="header" style={styles.heading}>
-        Languages and levels
+        {t("languagesAndLevels")}
       </Text>
       {pairs.map((pair, index) => (
         <View key={pair.id} style={styles.pair}>
           <TextField
-            label={`Language ${index + 1}`}
+            label={t("languageNumber", { number: index + 1 })}
             value={pair.language}
             onChangeText={(language) => updatePair(pair.id, { language })}
           />
           <TextField
-            label={`Level ${index + 1}`}
+            label={t("levelNumber", { number: index + 1 })}
             value={pair.level}
             onChangeText={(level) => updatePair(pair.id, { level })}
           />
           <LoadingButton
-            label={`Remove language ${index + 1}`}
+            label={t("removeLanguageNumber", { number: index + 1 })}
             onPress={() => onChange(pairs.filter(({ id }) => id !== pair.id))}
             variant="outline"
           />
@@ -55,7 +57,11 @@ export function ActivityLanguages({
           {error}
         </Text>
       ) : null}
-      <LoadingButton label="Add language" onPress={onAdd} variant="outline" />
+      <LoadingButton
+        label={t("addLanguage")}
+        onPress={onAdd}
+        variant="outline"
+      />
     </View>
   );
 }

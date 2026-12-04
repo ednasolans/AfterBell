@@ -1,3 +1,5 @@
+import { tr } from "@/lib/i18n/i18n";
+import { useTranslation } from "react-i18next";
 import { type ReactElement } from "react";
 import {
   ActivityIndicator,
@@ -30,7 +32,9 @@ type SearchResultsProps = {
 };
 
 function countLabel(total: number): string {
-  return total === 1 ? "1 activity found" : `${total} activities found`;
+  return total === 1
+    ? tr("1ActivityFound")
+    : tr("countActivitiesFound", { count: total });
 }
 
 // The activities that match a search, with how many there are. More pages are
@@ -41,6 +45,7 @@ export function SearchResults({
   onOpen,
   header,
 }: Readonly<SearchResultsProps>) {
+  const { t } = useTranslation();
   const results = useSearchActivities(query, filters);
   const count = useSearchCount(query, filters);
 
@@ -57,7 +62,7 @@ export function SearchResults({
     return (
       <ListStateView header={header}>
         <ErrorView
-          message="The search could not be completed."
+          message={t("theSearchCouldNotBeCompleted")}
           onRetry={() => {
             void results.refetch();
             void count.refetch();
@@ -109,13 +114,13 @@ export function SearchResults({
         <View style={styles.empty}>
           <Text style={styles.emptyTitle}>
             {query === ""
-              ? "No activities match these filters."
-              : `No activities match "${query}".`}
+              ? t("noActivitiesMatchTheseFilters")
+              : t("noActivitiesMatchSearch", { query })}
           </Text>
           <Text style={styles.emptyHint}>
             {query === ""
-              ? "Remove some filters to see more activities."
-              : "Try other words, check the spelling or clear the search to see every activity."}
+              ? t("removeSomeFiltersToSeeMoreActivities")
+              : t("tryOtherWordsCheckTheSpellingOr")}
           </Text>
         </View>
       }
@@ -147,20 +152,21 @@ type SearchFooterProps = {
 
 // Below the results: a spinner while the next page loads, or a retry if it failed
 function SearchFooter({ loading, failed, onRetry }: SearchFooterProps) {
+  const { t } = useTranslation();
   if (loading) {
     return (
       <ActivityIndicator
         style={styles.footer}
-        accessibilityLabel="Loading more results"
+        accessibilityLabel={t("loadingMoreResults")}
       />
     );
   }
   if (failed) {
     return (
       <View style={styles.footer}>
-        <Text style={styles.emptyHint}>More results could not be loaded.</Text>
+        <Text style={styles.emptyHint}>{t("moreResultsCouldNotBeLoaded")}</Text>
         <Pressable accessibilityRole="button" onPress={onRetry}>
-          <Text style={styles.retry}>Try again</Text>
+          <Text style={styles.retry}>{t("tryAgain")}</Text>
         </Pressable>
       </View>
     );

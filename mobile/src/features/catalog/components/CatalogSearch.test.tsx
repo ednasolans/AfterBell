@@ -3,6 +3,7 @@ import { createRef } from "react";
 import { Text, TextInput } from "react-native";
 
 import { NO_SEARCH_FILTERS } from "@/lib/searchFilters";
+import { SEARCH_DEBOUNCE_MS } from "@/lib/searchText";
 import {
   createQueryClientWrapper,
   createTestQueryClient,
@@ -15,11 +16,7 @@ import {
   renderWithQuery,
   TEST_PROFILE_ID,
 } from "../testFixtures";
-import {
-  CatalogSearch,
-  type CatalogSearchHandle,
-  SEARCH_DEBOUNCE_MS,
-} from "./CatalogSearch";
+import { CatalogSearch, type CatalogSearchHandle } from "./CatalogSearch";
 
 // The tests never reach the database: every request is mocked below
 jest.mock("@/lib/supabase", () => ({ supabase: {} }));
@@ -182,6 +179,7 @@ describe("CatalogSearch", () => {
     expect(screen.getByText("Piano lessons")).toBeTruthy();
     expect(mockSummary).toHaveBeenCalledWith(
       { ...NO_SEARCH_FILTERS, query: "piano" },
+      "en",
       expect.anything(),
     );
   });
@@ -364,6 +362,7 @@ describe("CatalogSearch", () => {
       await waitFor(() =>
         expect(mockSummary).toHaveBeenCalledWith(
           { ...LLEIDA_MUSIC, query: null },
+          "en",
           expect.anything(),
         ),
       );

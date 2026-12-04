@@ -1,3 +1,5 @@
+import { useCategoryLabels } from "@/lib/useCategoryLabels";
+import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, Text } from "react-native";
 
 import { AddressesEditor } from "@/components/AddressesEditor";
@@ -7,42 +9,40 @@ import { useTechnicalSheetForm } from "../hooks/useTechnicalSheetForm";
 import { Select, SelectOption } from "@/components/Select";
 import {
   PROVIDER_TYPES,
-  PROVIDER_TYPE_LABELS,
+  PROVIDER_TYPE_LABEL_KEYS,
   FACILITIES,
-  FACILITY_LABELS,
+  FACILITY_LABEL_KEYS,
   type Facility,
 } from "../types";
 import { MultiSelect } from "@/components/MultiSelect";
 import {
   ACTIVITY_CATEGORIES,
-  ACTIVITY_CATEGORY_LABELS,
   type ActivityCategory,
 } from "@/lib/activityCategories";
 import { hasErrors } from "@/lib/validation";
-
-const providerTypeOptions = PROVIDER_TYPES.map((type) => ({
-  value: type,
-  label: PROVIDER_TYPE_LABELS[type],
-}));
-
-const activityCategoryOptions: SelectOption<ActivityCategory>[] =
-  ACTIVITY_CATEGORIES.map((category) => ({
-    value: category,
-    label: ACTIVITY_CATEGORY_LABELS[category],
-  }));
-
-const FACILITY_OPTIONS: SelectOption<Facility>[] = FACILITIES.map(
-  (facility) => ({
-    value: facility,
-    label: FACILITY_LABELS[facility],
-  }),
-);
 
 type TechnicalSheetFormProps = {
   onSaved?: () => void;
 };
 
 export function TechnicalSheetForm({ onSaved }: TechnicalSheetFormProps) {
+  const { t } = useTranslation();
+  const { label: categoryLabel } = useCategoryLabels();
+  const activityCategoryOptions: SelectOption<ActivityCategory>[] =
+    ACTIVITY_CATEGORIES.map((category) => ({
+      value: category,
+      label: categoryLabel(category),
+    }));
+  const providerTypeOptions = PROVIDER_TYPES.map((type) => ({
+    value: type,
+    label: t(PROVIDER_TYPE_LABEL_KEYS[type]),
+  }));
+  const facilityOptions: SelectOption<Facility>[] = FACILITIES.map(
+    (facility) => ({
+      value: facility,
+      label: t(FACILITY_LABEL_KEYS[facility]),
+    }),
+  );
   const { form, updateField, errors, isSaving, saveError, submit } =
     useTechnicalSheetForm();
 
@@ -56,19 +56,19 @@ export function TechnicalSheetForm({ onSaved }: TechnicalSheetFormProps) {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.sectionTitle} accessibilityRole="header">
-        Basic information
+        {t("basicInformation")}
       </Text>
 
       <TextField
-        label="Name"
+        label={t("name")}
         value={form.name}
         onChangeText={(text) => updateField("name", text)}
         error={errors.name}
       />
 
       <Select
-        label="Provider type"
-        placeholder="Select provider type"
+        label={t("providerType")}
+        placeholder={t("selectProviderType")}
         options={providerTypeOptions}
         value={form.providerType}
         onChange={(type) => updateField("providerType", type)}
@@ -76,8 +76,8 @@ export function TechnicalSheetForm({ onSaved }: TechnicalSheetFormProps) {
       />
 
       <TextField
-        label="Description"
-        placeholder="What makes your centre special (optional)"
+        label={t("description")}
+        placeholder={t("whatMakesYourCentreSpecialOptional")}
         value={form.description}
         multiline
         onChangeText={(text) => updateField("description", text)}
@@ -85,7 +85,7 @@ export function TechnicalSheetForm({ onSaved }: TechnicalSheetFormProps) {
       />
 
       <Text style={styles.sectionTitle} accessibilityRole="header">
-        Addresses
+        {t("addresses")}
       </Text>
 
       <AddressesEditor
@@ -95,18 +95,18 @@ export function TechnicalSheetForm({ onSaved }: TechnicalSheetFormProps) {
       />
 
       <Text style={styles.sectionTitle} accessibilityRole="header">
-        Contact
+        {t("contact")}
       </Text>
 
       <TextField
-        label="Phone number"
+        label={t("phoneNumber")}
         value={form.phoneNumber}
         keyboardType="phone-pad"
         onChangeText={(text) => updateField("phoneNumber", text)}
         error={errors.phoneNumber}
       />
       <TextField
-        label="Email"
+        label={t("email")}
         value={form.email}
         keyboardType="email-address"
         autoCapitalize="none"
@@ -114,7 +114,7 @@ export function TechnicalSheetForm({ onSaved }: TechnicalSheetFormProps) {
         error={errors.email}
       />
       <TextField
-        label="Website"
+        label={t("website")}
         value={form.website}
         keyboardType="url"
         autoCapitalize="none"
@@ -122,12 +122,12 @@ export function TechnicalSheetForm({ onSaved }: TechnicalSheetFormProps) {
         error={errors.website}
       />
       <Text style={styles.sectionTitle} accessibilityRole="header">
-        Activity
+        {t("activity")}
       </Text>
 
       <MultiSelect
-        label="Activity"
-        placeholder="Select activity"
+        label={t("activity")}
+        placeholder={t("selectActivity")}
         options={activityCategoryOptions}
         values={form.activityTypes}
         onChange={(types) => updateField("activityTypes", types)}
@@ -135,19 +135,19 @@ export function TechnicalSheetForm({ onSaved }: TechnicalSheetFormProps) {
       />
 
       <Text style={styles.sectionTitle} accessibilityRole="header">
-        Facilities
+        {t("facilities")}
       </Text>
 
       <MultiSelect
-        label="Facilities"
+        label={t("facilities")}
         values={form.facilities}
-        options={FACILITY_OPTIONS}
+        options={facilityOptions}
         onChange={(values) => updateField("facilities", values)}
-        placeholder="Choose the facilities you offer"
+        placeholder={t("chooseTheFacilitiesYouOffer")}
       />
 
       <FormSubmit
-        label="Save"
+        label={t("save")}
         onPress={handleSave}
         isSaving={isSaving}
         hasFieldErrors={hasErrors(errors)}

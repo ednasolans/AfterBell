@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 
-import { ACTIVITY_TYPE_LABELS } from "@/lib/activityTypes";
+import { ACTIVITY_TYPE_LABEL_KEYS } from "@/lib/activityTypes";
+import { tr } from "@/lib/i18n/i18n";
 import { colors } from "@/theme/colors";
 
 import { type MapActivity } from "../types";
@@ -28,7 +29,7 @@ export function ActivityMarker({
       identifier={activity.id}
       mix={isEvent ? "events" : "activities"}
       size={ACTIVITY_MARKER_SIZE}
-      accessibilityLabel={`${ACTIVITY_TYPE_LABELS[activity.type]}: ${activity.title}`}
+      accessibilityLabel={`${tr(ACTIVITY_TYPE_LABEL_KEYS[activity.type])}: ${activity.title}`}
       onPress={onPress}
     >
       <Ionicons

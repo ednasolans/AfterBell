@@ -1,43 +1,26 @@
 import { type Activity, toActivity } from "@/lib/activity";
 import {
   NO_SEARCH_FILTERS,
-  SEARCH_FILTER_ERROR_MESSAGES,
+  searchFilterErrorMessage,
   type SearchFilters,
   toSearchFilterArgs,
 } from "@/lib/searchFilters";
+import {
+  searchTooLongMessage,
+  searchTooShortMessage,
+  trimSearchQuery,
+  validateSearchQuery,
+} from "@/lib/searchText";
 import { supabase } from "@/lib/supabase";
 
-export const SEARCH_MIN_LENGTH = 2;
-export const SEARCH_MAX_LENGTH = 100;
 export const SEARCH_PAGE_SIZE = 20;
 
-export const SEARCH_TOO_SHORT_MESSAGE = `Type at least ${SEARCH_MIN_LENGTH} characters to search.`;
-export const SEARCH_TOO_LONG_MESSAGE = `The search can have at most ${SEARCH_MAX_LENGTH} characters.`;
-
-// The message for each error that search_activities raises for invalid values
-export const SEARCH_ERROR_MESSAGES: Record<string, string> = {
-  search_query_too_short: SEARCH_TOO_SHORT_MESSAGE,
-  search_query_too_long: SEARCH_TOO_LONG_MESSAGE,
-  ...SEARCH_FILTER_ERROR_MESSAGES,
-};
-
-// The text of the search with the spaces removed from both ends; '' means
-// "no text", so every published activity is returned
-export function trimSearchQuery(query: string): string {
-  return query.trim();
-}
-
-// null when the text can be searched, otherwise the message for the customer.
-// The database checks the same limits: this only avoids a useless request.
-export function validateSearchQuery(query: string): string | null {
-  const length = trimSearchQuery(query).length;
-  if (length === 0) {
-    return null;
-  }
-  if (length < SEARCH_MIN_LENGTH) {
-    return SEARCH_TOO_SHORT_MESSAGE;
-  }
-  return length > SEARCH_MAX_LENGTH ? SEARCH_TOO_LONG_MESSAGE : null;
+// The message for the customer of each error that search_activities raises
+// for an invalid text or invalid filters
+export function searchErrorMessage(code: string): string {
+  if (code === "search_query_too_short") return searchTooShortMessage();
+  if (code === "search_query_too_long") return searchTooLongMessage();
+  return searchFilterErrorMessage(code) ?? code;
 }
 
 // The arguments of search_activities and count_search_activities for a text
@@ -51,7 +34,7 @@ function toSearchArgs(query: string, filters: SearchFilters) {
 }
 
 function toSearchError(error: { message: string }): Error {
-  return new Error(SEARCH_ERROR_MESSAGES[error.message] ?? error.message);
+  return new Error(searchErrorMessage(error.message));
 }
 
 // One page of published activities (tutor offers included) of providers with
