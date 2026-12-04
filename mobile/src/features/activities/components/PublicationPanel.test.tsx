@@ -17,6 +17,10 @@ import { fetchPublicationIssues } from "../api/fetchPublicationIssues";
 import { type Activity } from "@/lib/activity";
 import { PublicationPanel } from "./PublicationPanel";
 
+// Publishing notifies the families (#160): never a real request in tests
+jest.mock("@/features/notifications/api/notifyNewActivity", () => ({
+  notifyNewActivity: () => Promise.resolve(),
+}));
 jest.mock("../api/changeActivityStatus", () => ({
   changeActivityStatus: jest.fn(),
 }));

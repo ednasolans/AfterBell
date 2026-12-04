@@ -18,8 +18,14 @@ jest.mock("../api/fetchPublicationIssues", () => ({
   fetchPublicationIssues: jest.fn(),
 }));
 
+const mockNotify = jest.fn();
+jest.mock("@/features/notifications/api/notifyNewActivity", () => ({
+  notifyNewActivity: (...args: unknown[]) => mockNotify(...args),
+}));
+
 beforeEach(() => {
   jest.clearAllMocks();
+  mockNotify.mockResolvedValue(undefined);
 });
 
 describe("usePublicationIssues", () => {
@@ -62,6 +68,38 @@ describe("useChangeActivityStatus", () => {
       expect.anything(),
     );
     expect(invalidate).toHaveBeenCalledWith({ queryKey: activityKeys.all });
+    expect(mockNotify).toHaveBeenCalledWith("activity-1");
+  });
+  it("notifies nobody when the activity is unpublished", async () => {
+    jest.mocked(changeActivityStatus).mockResolvedValue();
+    const queryClient = createTestQueryClient();
+
+    const { result } = await renderHook(() => useChangeActivityStatus(), {
+      wrapper: createQueryClientWrapper(queryClient),
+    });
+    await act(async () => {
+      await result.current.mutateAsync({ id: "activity-1", status: "draft" });
+    });
+
+    expect(mockNotify).not.toHaveBeenCalled();
+  });
+
+  it("publishes even when the notification fails", async () => {
+    jest.mocked(changeActivityStatus).mockResolvedValue();
+    mockNotify.mockRejectedValue(new Error("Network request failed"));
+    const queryClient = createTestQueryClient();
+
+    const { result } = await renderHook(() => useChangeActivityStatus(), {
+      wrapper: createQueryClientWrapper(queryClient),
+    });
+    await act(async () => {
+      await result.current.mutateAsync({
+        id: "activity-1",
+        status: "published",
+      });
+    });
+
+    expect(result.current.isError).toBe(false);
   });
 
   it("reports the error and refreshes nothing when it fails", async () => {
