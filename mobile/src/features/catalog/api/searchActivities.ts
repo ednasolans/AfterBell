@@ -1,10 +1,14 @@
 import { tr, type TranslationKey } from "@/lib/i18n/i18n";
 import { type Activity, toActivity } from "@/lib/activity";
 import { NO_SEARCH_FILTERS, type SearchFilters } from "@/lib/searchFilters";
+import {
+  searchTooLongMessage,
+  searchTooShortMessage,
+  trimSearchQuery,
+  validateSearchQuery,
+} from "@/lib/searchText";
 import { supabase } from "@/lib/supabase";
 
-export const SEARCH_MIN_LENGTH = 2;
-export const SEARCH_MAX_LENGTH = 100;
 export const SEARCH_PAGE_SIZE = 20;
 
 const SEARCH_ERROR_KEYS: Readonly<Record<string, TranslationKey | undefined>> =
@@ -18,38 +22,11 @@ const SEARCH_ERROR_KEYS: Readonly<Record<string, TranslationKey | undefined>> =
     search_price_period_required: "chooseAPricePeriodToFilterBy",
   };
 
-function searchTooShortMessage() {
-  return tr("searchQueryTooShort", { min: SEARCH_MIN_LENGTH });
-}
-
-function searchTooLongMessage() {
-  return tr("searchQueryTooLong", { max: SEARCH_MAX_LENGTH });
-}
-
 export function searchErrorMessage(code: string): string {
   if (code === "search_query_too_short") return searchTooShortMessage();
   if (code === "search_query_too_long") return searchTooLongMessage();
   const key = SEARCH_ERROR_KEYS[code];
   return key ? tr(key) : code;
-}
-
-// The text of the search with the spaces removed from both ends; '' means
-// "no text", so every published activity is returned
-export function trimSearchQuery(query: string): string {
-  return query.trim();
-}
-
-// null when the text can be searched, otherwise the message for the customer.
-// The database checks the same limits: this only avoids a useless request.
-export function validateSearchQuery(query: string): string | null {
-  const length = trimSearchQuery(query).length;
-  if (length === 0) {
-    return null;
-  }
-  if (length < SEARCH_MIN_LENGTH) {
-    return searchTooShortMessage();
-  }
-  return length > SEARCH_MAX_LENGTH ? searchTooLongMessage() : null;
 }
 
 // Error code when the minimum or maximum is negative, or the minimum is higher

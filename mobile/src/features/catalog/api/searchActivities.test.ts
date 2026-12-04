@@ -3,14 +3,11 @@ import { NO_SEARCH_FILTERS, type SearchFilters } from "@/lib/searchFilters";
 
 import {
   searchErrorMessage,
-  SEARCH_MAX_LENGTH,
   SEARCH_PAGE_SIZE,
   countSearchActivities,
   searchActivities,
   searchFilterErrors,
-  trimSearchQuery,
   validateSearchFilters,
-  validateSearchQuery,
 } from "./searchActivities";
 
 const mockRpc = jest.fn();
@@ -42,35 +39,6 @@ const ROW: Tables<"activities"> = {
 };
 
 beforeEach(() => mockRpc.mockReset());
-
-describe("trimSearchQuery", () => {
-  it("removes the spaces at both ends only", () => {
-    expect(trimSearchQuery("  futbol  nens ")).toBe("futbol  nens");
-  });
-});
-
-describe("validateSearchQuery", () => {
-  it("accepts an empty text (no text filter)", () => {
-    expect(validateSearchQuery("   ")).toBeNull();
-  });
-
-  it("rejects one character, even with spaces around", () => {
-    expect(validateSearchQuery(" a ")).toBe(
-      "Type at least 2 characters to search.",
-    );
-  });
-
-  it("accepts two characters", () => {
-    expect(validateSearchQuery("ab")).toBeNull();
-  });
-
-  it("accepts the maximum length and rejects one more", () => {
-    expect(validateSearchQuery("a".repeat(SEARCH_MAX_LENGTH))).toBeNull();
-    expect(validateSearchQuery("a".repeat(SEARCH_MAX_LENGTH + 1))).toBe(
-      "The search can have at most 100 characters.",
-    );
-  });
-});
 
 describe("searchActivities", () => {
   it("sends the trimmed text and the page to the database", async () => {

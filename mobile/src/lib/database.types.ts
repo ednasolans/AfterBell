@@ -767,6 +767,10 @@ export type Database = {
         Returns: boolean;
       };
       is_valid_schedule: { Args: { schedule: Json }; Returns: boolean };
+      marketplace_max_price: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
       my_enrolment_requests: {
         Args: { p_limit?: number; p_offset?: number };
         Returns: {
@@ -959,6 +963,38 @@ export type Database = {
           activity_id: string;
           relevance: number;
         }[];
+      };
+      search_marketplace_items: {
+        Args: {
+          p_categories?: string[];
+          p_clothing_size?: string;
+          p_limit?: number;
+          p_price_max?: number;
+          p_price_min?: number;
+          p_query?: string;
+          p_shoe_size?: number;
+          p_type?: string;
+        };
+        Returns: {
+          category: string;
+          clothing_size: string | null;
+          created_at: string;
+          description: string | null;
+          id: string;
+          photos: string[];
+          price: number;
+          seller_id: string;
+          shoe_size: number | null;
+          status: string;
+          title: string;
+          type: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "marketplace_items";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
       };
       send_enrolment_request: {
         Args: {

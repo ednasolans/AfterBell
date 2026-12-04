@@ -1,3 +1,5 @@
+import { type TranslationKey } from "@/lib/i18n/i18n";
+
 export const MARKETPLACE_ITEM_TYPES = [
   "clothing",
   "footwear",
@@ -7,15 +9,17 @@ export const MARKETPLACE_ITEM_TYPES = [
   "equipment",
 ] as const;
 export type MarketplaceItemType = (typeof MARKETPLACE_ITEM_TYPES)[number];
-export const MARKETPLACE_ITEM_TYPE_LABELS: Record<MarketplaceItemType, string> =
-  {
-    clothing: "Clothing",
-    footwear: "Footwear",
-    instrument: "Instrument",
-    books: "Books",
-    accessories: "Accessories",
-    equipment: "Equipment",
-  };
+export const MARKETPLACE_ITEM_TYPE_LABEL_KEYS: Record<
+  MarketplaceItemType,
+  TranslationKey
+> = {
+  clothing: "itemTypeClothing",
+  footwear: "itemTypeFootwear",
+  instrument: "itemTypeInstrument",
+  books: "itemTypeBooks",
+  accessories: "itemTypeAccessories",
+  equipment: "itemTypeEquipment",
+};
 
 // Children by age, adults by letter
 export const CLOTHING_SIZES = [
@@ -35,29 +39,12 @@ export const CLOTHING_SIZES = [
   "xxl",
 ] as const;
 export type ClothingSize = (typeof CLOTHING_SIZES)[number];
-export const CLOTHING_SIZE_LABELS: Record<ClothingSize, string> = {
-  "2y": "2 years",
-  "4y": "4 years",
-  "6y": "6 years",
-  "8y": "8 years",
-  "10y": "10 years",
-  "12y": "12 years",
-  "14y": "14 years",
-  "16y": "16 years",
-  xs: "XS",
-  s: "S",
-  m: "M",
-  l: "L",
-  xl: "XL",
-  xxl: "XXL",
-};
-
 export const MARKETPLACE_ITEM_STATUSES = ["published", "sold"] as const;
 export type MarketplaceItemStatus = (typeof MARKETPLACE_ITEM_STATUSES)[number];
-export const MARKETPLACE_ITEM_STATUS_LABELS: Record<
+export const MARKETPLACE_ITEM_STATUS_LABEL_KEYS: Record<
   MarketplaceItemStatus,
-  string
-> = { published: "Published", sold: "Sold" };
+  TranslationKey
+> = { published: "published", sold: "itemSold" };
 
 // The only formats the bucket marketplace-photos accepts
 export const PHOTO_MIME_TYPES = [
@@ -113,3 +100,27 @@ export interface MarketplaceItem {
   status: MarketplaceItemStatus;
   createdAt: string;
 }
+
+// Filters of the marketplace search (search_marketplace_items). null (or an
+// empty list of categories) means the filter is not applied.
+export interface MarketplaceFilters {
+  // Names of the category catalogue (the same sports as activities)
+  categories: string[];
+  type: MarketplaceItemType | null;
+  // Only with type "clothing"
+  clothingSize: ClothingSize | null;
+  // Only with type "footwear"
+  shoeSize: number | null;
+  // Limits included. null: no limit (the slider is at that end)
+  priceMin: number | null;
+  priceMax: number | null;
+}
+
+export const NO_MARKETPLACE_FILTERS: MarketplaceFilters = {
+  categories: [],
+  type: null,
+  clothingSize: null,
+  shoeSize: null,
+  priceMin: null,
+  priceMax: null,
+};

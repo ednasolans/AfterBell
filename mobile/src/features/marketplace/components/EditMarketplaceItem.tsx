@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 import { ErrorView } from "@/components/ErrorView";
 import { LoadingView } from "@/components/LoadingView";
 
@@ -9,6 +11,7 @@ import { MarketplaceItemForm } from "./MarketplaceItemForm";
 type EditMarketplaceItemProps = { id: string; onSaved?: () => void };
 
 export function EditMarketplaceItem({ id, onSaved }: EditMarketplaceItemProps) {
+  const { t } = useTranslation();
   const item = useMarketplaceItem(id);
   const updateItem = useUpdateMarketplaceItem();
 
@@ -19,7 +22,7 @@ export function EditMarketplaceItem({ id, onSaved }: EditMarketplaceItemProps) {
   if (item.isError) {
     return (
       <ErrorView
-        message="The item could not be loaded."
+        message={t("itemCouldNotBeLoaded")}
         onRetry={() => item.refetch()}
       />
     );
@@ -28,7 +31,7 @@ export function EditMarketplaceItem({ id, onSaved }: EditMarketplaceItemProps) {
   return (
     <MarketplaceItemForm
       initialForm={toMarketplaceItemForm(item.data)}
-      submitLabel="Save changes"
+      submitLabel={t("saveChanges")}
       onSubmit={(form) =>
         updateItem.mutateAsync({ id, form, previousPhotos: item.data.photos })
       }
