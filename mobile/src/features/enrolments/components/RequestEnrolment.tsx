@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -14,7 +15,7 @@ import {
   activeRequestsFor,
   getAvailability,
   profilesThatCanAsk,
-  UNAVAILABLE_MESSAGES,
+  UNAVAILABLE_MESSAGE_KEYS,
 } from "../enrolmentRules";
 import { useEnrolmentProfiles } from "../hooks/useEnrolmentProfiles";
 import { useMyEnrolmentRequests } from "../hooks/useMyEnrolmentRequests";
@@ -49,6 +50,7 @@ export function RequestEnrolment({
   onAddProfile,
   onOpenRequests,
 }: Readonly<RequestEnrolmentProps>) {
+  const { t } = useTranslation();
   const requests = useMyEnrolmentRequests();
   const profiles = useEnrolmentProfiles();
   const send = useSendEnrolmentRequests();
@@ -62,9 +64,9 @@ export function RequestEnrolment({
     if (requests.isError || profiles.isError) {
       return (
         <View>
-          <Text style={styles.text}>Your requests could not be loaded.</Text>
+          <Text style={styles.text}>{t("yourRequestsCouldNotBeLoaded")}</Text>
           <LinkButton
-            label="Try again"
+            label={t("tryAgain")}
             onPress={() => {
               void requests.refetch();
               void profiles.refetch();
@@ -77,16 +79,16 @@ export function RequestEnrolment({
     const availability = getAvailability(activity, enrolledCount);
     if (availability !== "available") {
       return (
-        <Text style={styles.text}>{UNAVAILABLE_MESSAGES[availability]}</Text>
+        <Text style={styles.text}>
+          {t(UNAVAILABLE_MESSAGE_KEYS[availability])}
+        </Text>
       );
     }
     if (profiles.data.length === 0) {
       return (
         <View>
-          <Text style={styles.text}>
-            Add a family profile to ask for a place.
-          </Text>
-          <LinkButton label="Add a family profile" onPress={onAddProfile} />
+          <Text style={styles.text}>{t("addAFamilyProfileToAskFor")}</Text>
+          <LinkButton label={t("addAFamilyProfile")} onPress={onAddProfile} />
         </View>
       );
     }
@@ -98,9 +100,7 @@ export function RequestEnrolment({
     );
     if (canAsk.length === 0) {
       return (
-        <Text style={styles.text}>
-          Everyone in your family already has a request for this activity.
-        </Text>
+        <Text style={styles.text}>{t("everyoneInYourFamilyAlreadyHasA")}</Text>
       );
     }
     if (!isFormOpen) {
@@ -113,7 +113,7 @@ export function RequestEnrolment({
           }}
           style={styles.button}
         >
-          <Text style={styles.buttonText}>Request enrolment</Text>
+          <Text style={styles.buttonText}>{t("requestEnrolment")}</Text>
         </Pressable>
       );
     }
@@ -138,11 +138,11 @@ export function RequestEnrolment({
   return (
     <View style={styles.container}>
       <Text style={styles.title} accessibilityRole="header">
-        Enrolment
+        {t("enrolment")}
       </Text>
       {justSent ? (
         <Text style={styles.confirmation}>
-          Request sent. The provider will accept or reject it.
+          {t("requestSentTheProviderWillAcceptOr")}
         </Text>
       ) : null}
       {active.length > 0 ? (
@@ -153,7 +153,7 @@ export function RequestEnrolment({
               <EnrolmentStatusBadge status={request.status} />
             </View>
           ))}
-          <LinkButton label="See my requests" onPress={onOpenRequests} />
+          <LinkButton label={t("seeMyRequests")} onPress={onOpenRequests} />
         </View>
       ) : null}
       {renderAction()}

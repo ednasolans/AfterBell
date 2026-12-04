@@ -6,7 +6,7 @@ import { CategoryShortcuts } from "./CategoryShortcuts";
 jest.mock("@/lib/supabase", () => ({ supabase: {} }));
 
 const mockAvailable = jest.fn();
-jest.mock("../api/fetchAvailableFilters", () => ({
+jest.mock("@/lib/availableFilters", () => ({
   fetchAvailableFilters: () => mockAvailable(),
 }));
 

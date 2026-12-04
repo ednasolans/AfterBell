@@ -1,3 +1,4 @@
+import { i18n, tr } from "@/lib/i18n/i18n";
 // Dates are stored as "YYYY-MM-DD", without a time or a time zone. Do not use
 // toISOString(): it converts to UTC, so in Spain a date picked at midnight
 // would be saved as the day before.
@@ -13,13 +14,16 @@ export function fromIsoDate(isoDate: string): Date {
   return new Date(year, month - 1, day);
 }
 
-// "5 Jan 2027", in the language of the device unless a locale is given
+// "5 Jan 2027", in the app language unless a locale is given
 export function formatDate(isoDate: string, locale?: string): string {
-  return fromIsoDate(isoDate).toLocaleDateString(locale, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  return fromIsoDate(isoDate).toLocaleDateString(
+    locale ?? i18n.resolvedLanguage,
+    {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    },
+  );
 }
 
 export function formatDateRange(
@@ -32,7 +36,7 @@ export function formatDateRange(
   if (startDate && endDate) {
     return `${formatDate(startDate)} – ${formatDate(endDate)}`;
   }
-  if (startDate) return `From ${formatDate(startDate)}`;
-  if (endDate) return `Until ${formatDate(endDate)}`;
+  if (startDate) return tr("fromDate", { date: formatDate(startDate) });
+  if (endDate) return tr("untilDate", { date: formatDate(endDate) });
   return null;
 }

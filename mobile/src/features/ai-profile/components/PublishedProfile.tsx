@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -13,6 +14,7 @@ type PublishedProfileProps = {
 };
 
 export function PublishedProfile({ profile, onEdit }: PublishedProfileProps) {
+  const { t } = useTranslation();
   return (
     <View style={styles.card}>
       <View style={styles.statusRow}>
@@ -27,11 +29,8 @@ export function PublishedProfile({ profile, onEdit }: PublishedProfileProps) {
       </View>
       <Text style={styles.headline}>{profile.headline}</Text>
       <Text style={styles.description}>{profile.description}</Text>
-      <Text style={styles.hint}>
-        Families can see this profile. If you edit it or generate it again, they
-        keep seeing this text until you approve the new one.
-      </Text>
-      <LoadingButton label="Edit text" onPress={onEdit} variant="outline" />
+      <Text style={styles.hint}>{t("familiesCanSeeThisProfileIfYou")}</Text>
+      <LoadingButton label={t("editText")} onPress={onEdit} variant="outline" />
     </View>
   );
 }

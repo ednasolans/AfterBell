@@ -1,3 +1,4 @@
+import { tr, type TranslationKey } from "@/lib/i18n/i18n";
 export const PRICE_PERIODS = [
   "per_hour",
   "per_day",
@@ -9,13 +10,13 @@ export const PRICE_PERIODS = [
 
 export type PricePeriod = (typeof PRICE_PERIODS)[number];
 
-export const PRICE_PERIOD_LABELS: Record<PricePeriod, string> = {
-  per_hour: "Per hour",
-  per_day: "Per day",
-  per_week: "Per week",
-  per_month: "Per month",
-  per_term: "Per term",
-  per_year: "Per year",
+export const PRICE_PERIOD_LABEL_KEYS: Record<PricePeriod, TranslationKey> = {
+  per_hour: "perHour",
+  per_day: "perDay",
+  per_week: "perWeek",
+  per_month: "perMonth",
+  per_term: "perTerm",
+  per_year: "perYear",
 };
 
 // Digits, optionally followed by a decimal separator (dot or comma) and up to 2 decimals
@@ -39,5 +40,5 @@ export function formatAmount(price: number): string {
 
 // "30 € per month"
 export function formatPrice(price: number, period: PricePeriod): string {
-  return `${formatAmount(price)} € ${PRICE_PERIOD_LABELS[period].toLowerCase()}`;
+  return `${formatAmount(price)} € ${tr(PRICE_PERIOD_LABEL_KEYS[period]).toLowerCase()}`;
 }

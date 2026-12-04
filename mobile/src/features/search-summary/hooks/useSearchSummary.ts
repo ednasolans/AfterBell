@@ -1,4 +1,7 @@
+import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
+
+import { resolveLanguage } from "@/lib/i18n/language";
 
 import { fetchSearchSummary } from "../api/fetchSearchSummary";
 import { type SearchSummaryFilters } from "../types";
@@ -14,9 +17,12 @@ export function useSearchSummary(
   filters: SearchSummaryFilters,
   enabled: boolean,
 ) {
+  const { i18n } = useTranslation();
+  const locale = resolveLanguage(i18n.resolvedLanguage, []);
+
   return useQuery({
-    queryKey: searchSummaryKeys.forFilters(filters),
-    queryFn: ({ signal }) => fetchSearchSummary(filters, signal),
+    queryKey: searchSummaryKeys.forFilters(filters, locale),
+    queryFn: ({ signal }) => fetchSearchSummary(filters, locale, signal),
     enabled,
     staleTime: SEARCH_SUMMARY_STALE_MS,
     // A summary is optional: if it fails, the block is hidden, no retries

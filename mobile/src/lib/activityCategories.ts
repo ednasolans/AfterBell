@@ -1,3 +1,5 @@
+import { type Language } from "./i18n/language";
+
 export const ACTIVITY_CATEGORIES = [
   "football",
   "basketball",
@@ -28,26 +30,67 @@ export const ACTIVITY_CATEGORY_LABELS: Record<ActivityCategory, string> = {
   other: "Other",
 };
 
-// Label of a category for display. Categories added to the database after
-// this version of the app have no label yet: "board_games" → "Board games".
-export function categoryLabel(name: string): string {
-  if (name in ACTIVITY_CATEGORY_LABELS) {
-    return ACTIVITY_CATEGORY_LABELS[name as ActivityCategory];
+// Keep the original catalogue usable while the server is loading or offline.
+const FALLBACK_LABELS: Record<Language, Record<ActivityCategory, string>> = {
+  en: ACTIVITY_CATEGORY_LABELS,
+  ca: {
+    football: "Futbol",
+    basketball: "Bàsquet",
+    tennis: "Tennis",
+    swimming: "Natació",
+    dance: "Dansa",
+    drama: "Teatre",
+    music: "Música",
+    language: "Idiomes",
+    art: "Art",
+    tutoring: "Reforç escolar",
+    other: "Altres",
+  },
+  es: {
+    football: "Fútbol",
+    basketball: "Baloncesto",
+    tennis: "Tenis",
+    swimming: "Natación",
+    dance: "Danza",
+    drama: "Teatro",
+    music: "Música",
+    language: "Idiomas",
+    art: "Arte",
+    tutoring: "Refuerzo escolar",
+    other: "Otros",
+  },
+};
+
+export type CategoryLabels = {
+  name: string;
+  labels: Record<Language, string>;
+};
+
+export function categoryLabel(
+  name: string,
+  language: Language = "en",
+  catalogue?: readonly CategoryLabels[],
+): string {
+  const category = catalogue?.find((item) => item.name === name);
+  if (category) return category.labels[language];
+
+  if (Object.hasOwn(FALLBACK_LABELS[language], name)) {
+    return FALLBACK_LABELS[language][name as ActivityCategory];
   }
   const words = name.replaceAll("_", " ").trim();
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-// Options for a category selector, ordered by label. Until the catalogue of
-// the database is loaded (or if it fails), it offers the categories this
-// version of the app knows: the database still rejects unknown categories.
 export function categoryOptions(
-  categories: { name: string }[] | undefined,
+  categories: readonly { name: string }[] | undefined,
+  language: Language = "en",
+  catalogue?: readonly CategoryLabels[],
 ): { value: string; label: string }[] {
-  const names = categories
-    ? categories.map((category) => category.name)
-    : [...ACTIVITY_CATEGORIES];
+  const names = categories?.map(({ name }) => name) ?? ACTIVITY_CATEGORIES;
   return names
-    .map((name) => ({ value: name, label: categoryLabel(name) }))
-    .sort((a, b) => a.label.localeCompare(b.label));
+    .map((name) => ({
+      value: name,
+      label: categoryLabel(name, language, catalogue),
+    }))
+    .sort((a, b) => a.label.localeCompare(b.label, language));
 }

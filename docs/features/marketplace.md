@@ -1,0 +1,202 @@
+# Feature guide: marketplace items in the backend (C5, #182)
+
+Families sell second-hand material (clothing, footwear, instruments, books, accessories and equipment) to other families. This guide explains the rules of the table `marketplace_items`, the photo bucket, how the app must use them and how to test them. The screens come in #183–#186.
+
+## 1. Rules
+
+- **Only customer accounts sell.** Providers cannot create items or upload photos. Every logged-in user reads the published items; users without a session (`anon`) read nothing.
+- **Two states: `published` and `sold`.** An item is created as `published` (the app does not send `status` when it inserts). The seller can mark it as sold and publish it again. A sold item is hidden from everyone except its seller, so it disappears from the search without the app filtering it.
+- **The seller can change and delete its items**, nobody else can (RLS: a change or delete on another seller's item affects 0 rows and gives no error). `seller_id`, `id` and `created_at` are never sent and cannot be changed.
+- **`category` is one of the activity categories** (foreign key to `categories`), so the search chips are the same sports as in activities. Instruments use `music`.
+- **`type`:** `clothing`, `footwear`, `instrument`, `books`, `accessories` or `equipment`.
+- **Sizes depend on the type** (`marketplace_item_size_matches_type`):
+
+  | Type | `clothing_size` | `shoe_size` |
+  |---|---|---|
+  | `clothing` | required: `2y`, `4y`, `6y`, `8y`, `10y`, `12y`, `14y`, `16y`, `xs`, `s`, `m`, `l`, `xl`, `xxl` | must be empty |
+  | `footwear` | must be empty | required: whole number from 16 to 48 (EU) |
+  | the rest | must be empty | must be empty |
+
+- **Limits:** title 1–80 characters (not blank); description empty (`NULL`) or 1–1000 characters (never `''`); price from `0` (a gift) with two decimals.
+- **Photos:** 1 to 5 paths in the `photos` column, each one `<seller_id>/<name>.<jpg|jpeg|png|webp>` (the name has letters, digits, `_` or `-`). The database rejects a path in another seller's folder.
+
+## 2. API
+
+Table and bucket come from `20261130190421_create_marketplace_items.sql`.
+
+| Operation | How | Notes |
+|---|---|---|
+| Create | `insert` of `title`, `description`, `price`, `category`, `type`, `clothing_size`, `shoe_size`, `photos` | Do not send `seller_id` or `status`: PostgreSQL rejects the whole statement with "permission denied". Upload the photos first, then insert the item with their paths. |
+| Search / list | `select` with `.eq("status", "published")` | The filter is needed because the seller also reads its own sold items. |
+| My items | `select` with `.eq("seller_id", user.id)` | Includes sold items. This is a filter, not a security measure. |
+| Edit | `update` of the same columns, plus `status` | Add `.select("id")` and throw if no row was changed: someone else's item changes 0 rows without an error. Send the sizes of the new type and `null` for the other one when the type changes. |
+| Mark as sold | `update` of `status` | `published` ↔ `sold`. |
+| Delete | `delete` + `.select("id")` | Remove its photos too (see below). |
+| Upload a photo | `supabase.storage.from("marketplace-photos").upload("<seller_id>/<unique-name>.jpg", file, { contentType })` | **Do not use `upsert`:** there is no update policy. A photo is replaced by uploading a file with a new name and deleting the old one. Use unique names (for example a UUID). |
+| Photo URL | `supabase.storage.from("marketplace-photos").getPublicUrl(path)` | The bucket is public: no signed URL needed. |
+| Delete photos | `supabase.storage.from("marketplace-photos").remove([paths])` | Deleting the row **does not delete the files**: the app removes them (when deleting an item, and when the seller removes a photo while editing). |
+
+Bucket `marketplace-photos`: public, 5 MB per file, only `image/jpeg`, `image/png` and `image/webp`. Nobody can list it. Customers upload and delete only inside the folder named with their own user id.
+
+## 3. App
+
+The publish and edit form, the photo upload and a provisional list of the family's own items are in `mobile/src/features/marketplace/` (#183, see section 6). The value lists (`as const` arrays of types and sizes with their labels) are in `types.ts`; their values match the `CHECK` constraints above exactly. The search and filters (#184) are described in section 7. The detail and chat (#185) and marking as sold (#186) come later.
+
+## 4. Tests
+
+- `supabase/tests/marketplace_items.sql` (58 checks, rolled back): every constraint (limits at the boundary, price, category, type, sizes by type, photos), column privileges, the seller, another family, a provider and an anonymous user, sold items, delete, deleting the account, and the bucket with its policies. Run it on a clean database; every line must start with `ok`:
+
+  ```bash
+  npx supabase db reset
+  docker exec -i supabase_db_AfterBell psql -U postgres -d postgres < supabase/tests/marketplace_items.sql
+  ```
+
+- Types: `npx supabase gen types typescript --local > mobile/src/lib/database.types.ts`, then `npx prettier --write mobile/src/lib/database.types.ts` (the committed file is formatted), `npx tsc --noEmit`, `npm run lint` and `npm test` in `mobile/`.
+- Storage by hand (optional): in Studio → Storage → `marketplace-photos` the bucket exists and is public; uploading an image to `<user id>/x.jpg` and opening its public URL shows it.
+
+## 5. Pending
+
+- Pagination of the search (#184): the app asks only for the 50 newest items. Add `p_offset` to `search_marketplace_items` and `useInfiniteQuery` when it is needed.
+- The results of the search do not open the item yet (#185).
+- The text has no index: it is normalised with `unaccent` when searching. If the number of items grows, add a normalised column kept by a trigger with a trigram index, as `activities` has.
+- The filter panel and the price slider have not been tried on a physical device yet (dragging inside the scrolling list, iOS and Android).
+- Seller side of the screens: my items, mark as sold and delete with its photos (#186).
+- Chat (#223): `conversations.marketplace_item_id` has no foreign key yet. It goes in a later migration, and it must choose `ON DELETE CASCADE` or `NO ACTION`, because sellers can delete items. `my_conversations` must read the title of the item itself (it is `SECURITY DEFINER`), because a buyer cannot read a sold item through the table.
+- If the app fails between deleting an item and deleting its photos, the files stay in the bucket. The files are not checked against the row either (a path can point to a file that does not exist).
+- AI ad from a photo (#187): it can reuse `MarketplaceItemForm` by passing the suggested values in `initialForm`. `pickFromLibrary()` and `takePhoto()` in `photoPicker.ts` already exist.
+- If the app is closed in the middle of an upload, the files already uploaded stay in the bucket without an item.
+
+## 6. Publish and edit form (#183)
+
+### What was built
+
+- The **Marketplace tab** shows "My items" (photo, title, price, "Sold" label) and a "Sell an item" button. #184 replaced it with the search (section 7): "My items" has its own screen now, and #186 adds the seller actions.
+- A **form to publish** an item (`/marketplace-items/new`) and to **edit** it (`/marketplace-items/[id]/edit`), with photos from the library ("Choose photos") or the camera ("Take photo").
+- The clothing size is asked only for clothing and the shoe size only for footwear.
+
+### Decisions
+
+- **Photos are uploaded before the row**, because the row needs their paths. If the insert fails, the photos just uploaded are deleted.
+- **When editing, removed photos are deleted after the row is updated**, so an item never points to a file that no longer exists.
+- **Photo names are `randomUUID()`** (`expo-crypto`): the bucket is public, so the name must not be guessable.
+- **iOS HEIC photos are converted to JPEG** (`preferredAssetRepresentationMode: compatible`), and the quality is 0.7. Formats outside JPEG, PNG and WebP, and files over 5 MB, are discarded with a message.
+- **Changing the type clears the sizes**, in the form and in the row (`toMarketplaceItemInsert`), so the database constraint is never broken.
+- **`currentUserId` moved to `src/lib/`** because ai-profile and marketplace both use it.
+
+### Files
+
+- `src/features/marketplace/`: `types.ts`, `validation.ts`, `format.ts`, `photoPicker.ts`, `saveErrors.ts`, `api/` (photo storage, mappers, create, update, fetch), `hooks/`, `components/` (`PhotosEditor`, `MarketplaceItemForm`, `EditMarketplaceItem`, `MyMarketplaceItems`).
+- `src/app/(customer)/marketplace-items/new.tsx` and `[id]/edit.tsx`, `src/app/(customer)/(tabs)/marketplace.tsx` and the two new screens in `src/app/(customer)/_layout.tsx`.
+- `src/lib/currentUserId.ts` (moved from `features/ai-profile/api/`).
+- `src/test-utils/marketplaceItemFixtures.ts`.
+
+### New dependencies
+
+`expo-image-picker` and `expo-crypto`. Both are included in Expo Go. `app.json` has the `expo-image-picker` plugin with the permission texts.
+
+### How to test
+
+1. Start Supabase (`npx supabase start`) and the app on a phone with a customer account.
+2. Open the Marketplace tab: the empty list shows "Sell an item".
+3. Publish a clothing item (size 8 years) with photos from the library and the camera. It appears in the list, the bucket has one `.jpg` per photo in `<user id>/`, and the row has their paths.
+4. Edit it: change the type to footwear (the clothing size is replaced by the shoe size), enter 38, remove one photo and add another. The row has `clothing_size = NULL` and `shoe_size = 38`, and the removed file is gone from the bucket.
+5. Saving without photos or title shows the errors under each field; price `0` is accepted and shown as "Free"; with the camera permission denied, "Take photo" shows a message.
+6. A provider account cannot open `/marketplace-items/new`.
+
+## 7. Search and filters (#184)
+
+### What was built
+
+- The **Marketplace tab** is now the search: a search bar with a **Filters** button on its right, and the buttons "Sell an item" and "My items". The button expands a **panel** with every filter in view: **Sport** (checkboxes, the same categories as activities), **Type** (radio buttons: clothing, footwear, instrument, books, accessories and equipment), a **size grid** (only for clothing or footwear) and a **Price** slider with two thumbs. "Apply filters" applies them and folds the panel; "Reset" empties the panel without applying.
+- The Filters button says how many filters are applied, and a line under the bar describes them (for example `Football · Clothing · 8 years · 5–40 €`). The items found are listed below in **two columns**, newest first.
+- **"My items"** has its own screen (`/marketplace-items/mine`).
+- The text and every filter are combined (AND). A text of 1 character is not searched (the message is shown under the bar) but the filters still are.
+
+### API: `search_marketplace_items`
+
+Every argument is optional: `NULL` (or an empty list) means "not applied". Only logged-in users can call it (`authenticated`). Call it with named arguments.
+
+| Argument          | Type      | Meaning                                                               |
+| ----------------- | --------- | --------------------------------------------------------------------- |
+| `p_query`         | `text`    | Text searched in the title and the description. Blank: no text filter |
+| `p_categories`    | `text[]`  | One or several names of the category catalogue (`categories.name`)    |
+| `p_type`          | `text`    | One of the six types                                                  |
+| `p_clothing_size` | `text`    | One of the clothing sizes                                             |
+| `p_shoe_size`     | `integer` | EU shoe size, 16 to 48                                                |
+| `p_price_min`     | `numeric` | Lowest price, included                                                |
+| `p_price_max`     | `numeric` | Highest price, included                                               |
+| `p_limit`         | `integer` | 1 to 100, default 50                                                  |
+
+Invalid values raise an error with SQLSTATE `22023` and a code as the message. The app checks the text before the request and shows the message of each code (`MARKETPLACE_SEARCH_ERROR_MESSAGES`).
+
+| Error                          | When                                 | App message                                                  |
+| ------------------------------ | ------------------------------------ | ------------------------------------------------------------ |
+| `search_query_too_short`       | 1 character after trimming           | "Type at least 2 characters to search."                      |
+| `search_query_too_long`        | more than 100 characters             | "The search can have at most 100 characters."                |
+| `search_unknown_category`      | a category is not in the catalogue   | "One of the selected sports does not exist."                 |
+| `search_unknown_item_type`     | the type is not in the list          | "The item type is not valid."                                |
+| `search_unknown_clothing_size` | the clothing size is not in the list | "The clothing size is not valid."                            |
+| `search_invalid_shoe_size`     | outside 16 to 48                     | "The shoe size must be from 16 to 48."                       |
+| `search_negative_price`        | a price below 0                      | "Prices cannot be negative."                                 |
+| `search_invalid_price_range`   | minimum above maximum                | "The minimum price cannot be higher than the maximum price." |
+
+The price of the items that can be searched: `marketplace_max_price()` has no arguments and returns the highest price of the published items rounded up to whole euros, or `NULL` when nothing is published. It is the top of the price slider. Only logged-in users can call it.
+
+### Decisions
+
+- **A database function, as in activities.** It ignores case and accents ("natacion" finds "Natación"), every word must appear in the title or the description, in any order (at most 5 words), and `%`, `_` and `\` typed by the user are plain text. It is `SECURITY INVOKER` and returns only `published` items, so a sold item is hidden even from its seller.
+- **Unknown values give an error** instead of an empty list, so a mistake in the app is visible.
+- **Filters in an expandable panel.** The issue asks for chips and dropdowns, but the panel keeps the screen clean and shows every option at once. It is the first thing of the list header, so it scrolls with the page, and it is mounted only while it is open: its draft starts from the applied filters. As in the activity filter panel, nothing is searched until "Apply filters" is pressed; folding the panel with the Filters button discards the draft.
+- **Options in view, not selectors.** Sports are checkboxes and the type is a set of radio buttons (only one; pressing it again clears it), in two columns. The sizes are a grid of boxes. They are components of the marketplace (`OptionList`, `SizeGrid`).
+- **Price slider with two thumbs** (`@miblanchard/react-native-slider`, step of 1 €): activities use number fields, but here the user asked for a slider. It goes from 0 € to `marketplace_max_price()`, so it follows the data. A thumb at its end means no limit and is not sent, so a more expensive item published later is not left out. Screen readers move each thumb one euro with the increment and decrement actions. The price is hidden when nothing is published (or only gifts); while it loads or if it fails, the rest of the panel can still be used.
+- **Two columns of vertical cards** (`MarketplaceItemCard`: square photo, title, price and kind). "My items" keeps the horizontal card (`MarketplaceItemSummary`).
+- **Sizes depend on the type**: the clothing size is offered only with clothing and the shoe size only with footwear, and changing the type clears the sizes (`changeTypeFilter`), as the database constraint requires.
+- **One list for every state.** Loading, error and "no items" are shown inside the same `FlatList`, so the header (and the open filter panel with its draft) is not rebuilt each time a search starts.
+- **One page of 50 items**, newest first. No counter.
+- **Shared code.** `SearchBar` moved to `src/components/` (it receives the placeholder and the label as props) and the text limits and messages to `src/lib/searchText.ts`, so the marketplace does not import from the catalog.
+- **Indexes:** `marketplace_items_published_created_idx` (the order of the results, published rows only) and `marketplace_items_category_idx` (the sport filter).
+
+### Files
+
+| File                                                                        | What it does                                                                |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `supabase/migrations/20261203175830_search_marketplace_items.sql`           | The function and its indexes                                                |
+| `supabase/tests/marketplace_search.sql`                                     | SQL tests (rolled back)                                                     |
+| `src/lib/searchText.ts`                                                     | Limits, messages and validation of the search text, shared with the catalog |
+| `src/components/SearchBar.tsx`                                              | Moved from `features/catalog/components/`                                   |
+| `features/marketplace/api/searchMarketplaceItems.ts`                        | Validate, call the function, map errors and rows                            |
+| `features/marketplace/api/fetchMarketplaceMaxPrice.ts`                      | Calls `marketplace_max_price`, the top of the slider                        |
+| `features/marketplace/hooks/useSearchMarketplaceItems.ts`                   | Query of the above (`marketplaceKeys.search`)                               |
+| `features/marketplace/hooks/useMarketplaceMaxPrice.ts`                      | Query of the top of the slider (`marketplaceKeys.maxPrice`)                 |
+| `features/marketplace/filters.ts`, `options.ts`                             | Filter logic (type, count, description, price range) and the options        |
+| `features/marketplace/components/MarketplaceSearch.tsx`                     | The search screen                                                           |
+| `features/marketplace/components/MarketplaceFilterPanel.tsx`                | The expandable panel with every filter and its draft                        |
+| `features/marketplace/components/FiltersButton.tsx`                         | The button that expands the panel, with the count                           |
+| `features/marketplace/components/OptionList.tsx`, `SizeGrid.tsx`            | Checkboxes or radio buttons in two columns, and the size grid               |
+| `features/marketplace/components/PriceRangeField.tsx`                       | The two-thumb price slider                                                  |
+| `features/marketplace/components/MarketplaceItemCard.tsx`                   | The card of an item in the two-column search results                        |
+| `features/marketplace/components/MarketplaceItemSummary.tsx`                | The horizontal row of an item in "My items"                                 |
+| `src/app/(customer)/marketplace-items/mine.tsx`                             | "My items" screen                                                           |
+
+### New dependencies
+
+`@miblanchard/react-native-slider` (2.6.0): the two-thumb price slider. It is plain JavaScript, with no native code, so it works in Expo Go. It needs the team's agreement and must be mentioned in the pull request. In the tests it is replaced by a plain view in `jest.setup.ts`, because Jest does not transform its ES modules.
+
+### How to test
+
+1. `npx supabase db reset`, then run the SQL tests; every line must start with `ok`:
+
+   ```bash
+   docker exec -i supabase_db_AfterBell psql -U postgres -d postgres < supabase/tests/marketplace_search.sql
+   docker exec -i supabase_db_AfterBell psql -U postgres -d postgres < supabase/tests/marketplace_items.sql
+   ```
+
+2. In `mobile/`: `npx tsc --noEmit`, `npm run lint` and `npm test`.
+3. In the app, with two customer accounts, publish a football shirt (clothing, 8 years, 12 €), football boots (footwear, 38, 20 €) and swimming goggles (accessories, 5 €). Open the Marketplace tab:
+   - Press **Filters**, check **Football** and press **Apply filters**: the panel folds and only the shirt and the boots are listed. The button says "Filters, 1 active" and a line under the bar says "Football".
+   - Open the panel again, choose **Clothing** and the size **8 years**, and apply: only the shirt.
+   - Change the type to **Footwear**: the clothing sizes are replaced by the shoe sizes (EU). Choose 38 and apply: the boots.
+   - Move the slider, for example to 10 € – 15 €, and apply: only the items in that range. Move the right thumb to the end: there is no maximum.
+   - Press **Reset** and then **Apply filters**: everything is back. Change something and fold the panel with **Filters** without applying: nothing changes.
+   - Type "natacion" (no accent) and press search: the goggles.
+   - Press **My items**: your own list opens, with the sold ones.

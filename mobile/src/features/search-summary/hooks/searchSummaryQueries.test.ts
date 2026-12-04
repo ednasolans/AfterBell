@@ -1,5 +1,6 @@
-import { renderHook, waitFor } from "@testing-library/react-native";
+import { act, renderHook, waitFor } from "@testing-library/react-native";
 
+import { i18n } from "@/lib/i18n/i18n";
 import { NO_SEARCH_FILTERS } from "@/lib/searchFilters";
 import {
   createQueryClientWrapper,
@@ -29,16 +30,16 @@ beforeEach(() => {
 describe("searchSummaryKeys", () => {
   it("gives the same key to the same search written differently", () => {
     expect(
-      searchSummaryKeys.forFilters({ ...SWIMMING, query: "  Swimming " }),
-    ).toEqual(searchSummaryKeys.forFilters(SWIMMING));
+      searchSummaryKeys.forFilters({ ...SWIMMING, query: "  Swimming " }, "en"),
+    ).toEqual(searchSummaryKeys.forFilters(SWIMMING, "en"));
     expect(
-      searchSummaryKeys.forFilters({ ...SWIMMING, city: " " })[1].city,
+      searchSummaryKeys.forFilters({ ...SWIMMING, city: " " }, "en")[1].city,
     ).toBeNull();
   });
 
   it("gives another key to another search", () => {
-    expect(searchSummaryKeys.forFilters(MUSIC)).not.toEqual(
-      searchSummaryKeys.forFilters(SWIMMING),
+    expect(searchSummaryKeys.forFilters(MUSIC, "en")).not.toEqual(
+      searchSummaryKeys.forFilters(SWIMMING, "en"),
     );
   });
 });
@@ -72,6 +73,7 @@ describe("useSearchSummary", () => {
     });
     expect(fetchSearchSummary).toHaveBeenCalledWith(
       SWIMMING,
+      "en",
       expect.anything(),
     );
   });
@@ -111,4 +113,48 @@ describe("useSearchSummary", () => {
       }),
     );
   });
+});
+
+it("fetches the same search in the new language and reuses its own cached answer", async () => {
+  jest
+    .mocked(fetchSearchSummary)
+    .mockImplementation(async (_filters, locale) => ({
+      status: "READY",
+      summary: locale === "ca" ? "Dues activitats." : "Two activities.",
+    }));
+  const { result, unmount } = await renderHook(
+    () => useSearchSummary(SWIMMING, true),
+    { wrapper: createQueryClientWrapper(createTestQueryClient()) },
+  );
+
+  try {
+    await waitFor(() =>
+      expect(result.current.data).toEqual({
+        status: "READY",
+        summary: "Two activities.",
+      }),
+    );
+    await act(() => i18n.changeLanguage("ca"));
+    await waitFor(() =>
+      expect(result.current.data).toEqual({
+        status: "READY",
+        summary: "Dues activitats.",
+      }),
+    );
+    expect(fetchSearchSummary).toHaveBeenCalledWith(
+      SWIMMING,
+      "ca",
+      expect.anything(),
+    );
+
+    await act(() => i18n.changeLanguage("en"));
+    expect(result.current.data).toEqual({
+      status: "READY",
+      summary: "Two activities.",
+    });
+    expect(fetchSearchSummary).toHaveBeenCalledTimes(2);
+  } finally {
+    await unmount();
+    await i18n.changeLanguage("en");
+  }
 });

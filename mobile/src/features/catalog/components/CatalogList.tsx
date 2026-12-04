@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { type ReactElement } from "react";
 import { FlatList, StyleSheet, Text } from "react-native";
 
@@ -16,6 +17,7 @@ type CatalogListProps = {
 };
 
 export function CatalogList({ onOpen, header }: Readonly<CatalogListProps>) {
+  const { t } = useTranslation();
   const activities = useCatalogActivities();
 
   if (activities.isPending) {
@@ -31,7 +33,7 @@ export function CatalogList({ onOpen, header }: Readonly<CatalogListProps>) {
     return (
       <ListStateView header={header}>
         <ErrorView
-          message="Activities could not be loaded."
+          message={t("activitiesCouldNotBeLoaded")}
           onRetry={() => activities.refetch()}
         />
       </ListStateView>
@@ -49,7 +51,9 @@ export function CatalogList({ onOpen, header }: Readonly<CatalogListProps>) {
       onRefresh={() => activities.refetch()}
       ListHeaderComponent={header}
       ListEmptyComponent={
-        <Text style={styles.empty}>There are no activities available yet.</Text>
+        <Text style={styles.empty}>
+          {t("thereAreNoActivitiesAvailableYet")}
+        </Text>
       }
       renderItem={({ item }) => (
         <CatalogActivityCard

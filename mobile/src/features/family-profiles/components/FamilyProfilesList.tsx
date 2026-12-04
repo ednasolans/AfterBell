@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   Alert,
@@ -32,6 +33,7 @@ export function FamilyProfilesList({
   isDeleting = false,
   header,
 }: Props) {
+  const { t } = useTranslation();
   const {
     data: profiles,
     isPending,
@@ -43,24 +45,19 @@ export function FamilyProfilesList({
 
   function confirmDelete(id: string, firstName: string) {
     Alert.alert(
-      "Delete profile",
-      `Are you sure you want to delete ${firstName}&apos;s profile? This action cannot be undone.`,
+      t("deleteProfile"),
+      t("areYouSureYouWantToDelete", { name: firstName }),
       [
         {
-          text: "Cancel",
+          text: t("cancel"),
           style: "cancel",
         },
         {
-          text: "Delete",
+          text: t("delete"),
           style: "destructive",
           onPress: () => {
-            void onDelete(id).catch((error: unknown) => {
-              const message =
-                error instanceof Error
-                  ? error.message
-                  : "Could not delete profile.";
-
-              Alert.alert("Delete failed", message);
+            void onDelete(id).catch(() => {
+              Alert.alert(t("deleteFailed"), t("couldNotDeleteProfile"));
             });
           },
         },
@@ -71,7 +68,7 @@ export function FamilyProfilesList({
   if (isPending) {
     return (
       <View style={styles.container}>
-        <ActivityIndicator accessibilityLabel="Loading profiles" />
+        <ActivityIndicator accessibilityLabel={t("loadingProfiles")} />
       </View>
     );
   }
@@ -79,10 +76,10 @@ export function FamilyProfilesList({
   if (isError) {
     return (
       <View style={styles.container}>
-        <Text>Could not load family profiles.</Text>
+        <Text>{t("couldNotLoadFamilyProfiles")}</Text>
 
         <Pressable accessibilityRole="button" onPress={() => void refetch()}>
-          <Text style={styles.link}>Try again</Text>
+          <Text style={styles.link}>{t("tryAgain")}</Text>
         </Pressable>
       </View>
     );
@@ -94,10 +91,10 @@ export function FamilyProfilesList({
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.eyebrow}>YOUR FAMILY</Text>
-      <Text style={styles.title}>Family profiles</Text>
+      <Text style={styles.eyebrow}>{t("yourFamily")}</Text>
+      <Text style={styles.title}>{t("familyProfiles")}</Text>
       <Text style={styles.subtitle}>
-        Add profiles to discover activities that fit everyone.
+        {t("addProfilesToDiscoverActivitiesThatFit")}
       </Text>
 
       {header}
@@ -111,17 +108,15 @@ export function FamilyProfilesList({
               color={colors.primaryDark}
             />
           </View>
-          <Text style={styles.emptyTitle}>Build your family</Text>
-          <Text style={styles.emptyText}>
-            You don&apos;t have any profiles yet.
-          </Text>
+          <Text style={styles.emptyTitle}>{t("buildYourFamily")}</Text>
+          <Text style={styles.emptyText}>{t("youDonTHaveAnyProfilesYet")}</Text>
 
           <Pressable
             accessibilityRole="button"
             onPress={onCreate}
             style={styles.button}
           >
-            <Text style={styles.buttonText}>Create your first profile</Text>
+            <Text style={styles.buttonText}>{t("createYourFirstProfile")}</Text>
           </Pressable>
         </View>
       ) : (
@@ -142,7 +137,7 @@ export function FamilyProfilesList({
                   <View style={styles.nameBlock}>
                     <Text style={styles.name}>{profile.first_name}</Text>
                     {isMain ? (
-                      <Text style={styles.mainLabel}>Main profile</Text>
+                      <Text style={styles.mainLabel}>{t("mainProfile")}</Text>
                     ) : null}
                   </View>
                   <Ionicons
@@ -166,7 +161,9 @@ export function FamilyProfilesList({
                 <View style={styles.actions}>
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={`Edit ${profile.first_name}`}
+                    accessibilityLabel={t("editTitle", {
+                      title: profile.first_name,
+                    })}
                     onPress={() => onEdit(profile.id)}
                     style={styles.editButton}
                   >
@@ -175,19 +172,21 @@ export function FamilyProfilesList({
                       size={16}
                       color={colors.primaryDark}
                     />
-                    <Text style={styles.link}>Edit profile</Text>
+                    <Text style={styles.link}>{t("editProfile")}</Text>
                   </Pressable>
 
                   {!isMain ? (
                     <Pressable
                       accessibilityRole="button"
-                      accessibilityLabel={`Delete ${profile.first_name}`}
+                      accessibilityLabel={t("deleteTitle", {
+                        title: profile.first_name,
+                      })}
                       disabled={isDeleting}
                       onPress={() =>
                         confirmDelete(profile.id, profile.first_name)
                       }
                     >
-                      <Text style={styles.deleteText}>Delete</Text>
+                      <Text style={styles.deleteText}>{t("delete")}</Text>
                     </Pressable>
                   ) : null}
                 </View>
@@ -200,11 +199,11 @@ export function FamilyProfilesList({
             onPress={onCreate}
             style={styles.button}
           >
-            <Text style={styles.buttonText}>Add another profile</Text>
+            <Text style={styles.buttonText}>{t("addAnotherProfile")}</Text>
           </Pressable>
 
           {isDeleting ? (
-            <ActivityIndicator accessibilityLabel="Deleting profile" />
+            <ActivityIndicator accessibilityLabel={t("deletingProfile")} />
           ) : null}
         </>
       )}

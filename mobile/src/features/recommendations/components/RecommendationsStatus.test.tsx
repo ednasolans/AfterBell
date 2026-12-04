@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/i18n";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 
 import { makeRecommendationActions } from "@/test-utils/recommendationFixtures";
@@ -25,7 +26,7 @@ describe("RecommendationsStatus", () => {
       const actions = await renderStatus(status);
 
       expect(
-        screen.getByText(EMPTY_RECOMMENDATIONS[status].message),
+        screen.getByText(tr(EMPTY_RECOMMENDATIONS[status].message)),
       ).toBeOnTheScreen();
       expect(screen.getAllByRole("button")).toHaveLength(1);
       await fireEvent.press(screen.getByRole("button", { name: button }));

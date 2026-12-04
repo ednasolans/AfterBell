@@ -20,6 +20,7 @@ University group project of the Master's in Informatics Engineering (MEINF, Univ
 | Location of families and provider addresses, for recommendations by distance | Sprint 2 | [location.md](docs/features/location.md) |
 | Search and filters, events, tutors and recommendations | Sprint 2 | — |
 | Reviews of activities with photos (backend) | Sprint 3 | [reviews.md](docs/features/reviews.md) |
+| Activities and events map (visible area with the search filters, map tab with OpenStreetMap, clustering, preview and filters, markers per type) | Sprint 3 | [map.md](docs/features/map.md) |
 
 ## Tech stack
 

@@ -1,3 +1,4 @@
+import { type TranslationKey } from "@/lib/i18n/i18n";
 import { useState } from "react";
 
 import {
@@ -32,7 +33,9 @@ export function useFamilyLocationForm({
   const [isLocating, setIsLocating] = useState(false);
   const [isFinding, setIsFinding] = useState(false);
   // Why the town could not be located; cleared on the next attempt
-  const [locationError, setLocationError] = useState<string | null>(null);
+  const [locationError, setLocationError] = useState<TranslationKey | null>(
+    null,
+  );
 
   const cityError = submitted ? validateFamilyCity(city) : null;
 

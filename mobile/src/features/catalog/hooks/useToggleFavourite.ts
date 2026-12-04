@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
   type InfiniteData,
   useMutation,
@@ -7,7 +8,7 @@ import { Alert } from "react-native";
 
 import { addFavourite } from "../api/addFavourite";
 import { removeFavourite } from "../api/removeFavourite";
-import { toFavouriteErrorMessage } from "../favouriteErrors";
+import { toFavouriteErrorKey } from "../favouriteErrors";
 import { useFavouritesProfileId } from "../favouritesProfile";
 import {
   type CatalogActivity,
@@ -24,6 +25,7 @@ type SearchPages = InfiniteData<CatalogActivity[]>;
 // at once in every screen of that profile; if the request fails, the screens go
 // back to how they were and an alert says why.
 export function useToggleFavourite() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const profileId = useFavouritesProfileId();
 
@@ -31,7 +33,7 @@ export function useToggleFavourite() {
     mutationFn: ({ activityId, save }: ToggleFavourite) => {
       // The heart is not shown without a profile
       if (!profileId) {
-        throw new Error("There is no family profile to save favourites for.");
+        throw new Error(t("thereIsNoFamilyProfileToSave"));
       }
       const target = { familyProfileId: profileId, activityId };
       return save ? addFavourite(target) : removeFavourite(target);
@@ -110,7 +112,7 @@ export function useToggleFavourite() {
           queryClient.setQueryData(queryKey, data);
         }
       }
-      Alert.alert("Favourites", toFavouriteErrorMessage(error));
+      Alert.alert(t("favourites"), t(toFavouriteErrorKey(error)));
     },
 
     onSettled: () => {

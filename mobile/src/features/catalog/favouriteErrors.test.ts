@@ -1,23 +1,23 @@
 import {
-  FAVOURITE_GENERIC_MESSAGE,
-  FAVOURITE_NOT_SAVABLE_MESSAGE,
-  toFavouriteErrorMessage,
+  FAVOURITE_GENERIC_KEY,
+  FAVOURITE_NOT_SAVABLE_KEY,
+  toFavouriteErrorKey,
 } from "./favouriteErrors";
 
-describe("toFavouriteErrorMessage", () => {
+describe("toFavouriteErrorKey", () => {
   it("explains that an activity that is no longer published cannot be saved", () => {
     expect(
-      toFavouriteErrorMessage(
+      toFavouriteErrorKey(
         new Error(
           'new row violates row-level security policy for table "favourites"',
         ),
       ),
-    ).toBe(FAVOURITE_NOT_SAVABLE_MESSAGE);
+    ).toBe(FAVOURITE_NOT_SAVABLE_KEY);
   });
 
   it("hides any other error behind a generic message", () => {
-    expect(toFavouriteErrorMessage(new Error("Network request failed"))).toBe(
-      FAVOURITE_GENERIC_MESSAGE,
+    expect(toFavouriteErrorKey(new Error("Network request failed"))).toBe(
+      FAVOURITE_GENERIC_KEY,
     );
   });
 });

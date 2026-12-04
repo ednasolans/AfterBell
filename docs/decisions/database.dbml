@@ -183,6 +183,29 @@ Table enrolment_requests {
   '''
 }
 
+Table marketplace_items {
+  id uuid [pk, default: `gen_random_uuid()`]
+  seller_id uuid [not null, default: `auth.uid()`, note: 'FK accounts, ON DELETE CASCADE; never sent by the app, cannot change']
+  title text [not null, note: 'not blank, max 80']
+  description text [note: 'optional, not blank, max 1000']
+  price "numeric(8,2)" [not null, note: '>= 0; 0 is a gift']
+  category text [not null, note: 'FK categories.name, the same sports as activities']
+  type text [not null, note: 'clothing | footwear | instrument | books | accessories | equipment']
+  clothing_size text [note: '2y | 4y | 6y | 8y | 10y | 12y | 14y | 16y | xs | s | m | l | xl | xxl; required for clothing, never for other types']
+  shoe_size smallint [note: 'EU size 16 to 48; required for footwear, never for other types']
+  photos text[] [not null, note: '1 to 5 paths <seller_id>/<name>.<jpg|jpeg|png|webp> in the bucket marketplace-photos, checked by is_valid_marketplace_photos()']
+  status text [not null, default: 'published', note: 'published | sold']
+  created_at timestamptz [not null, default: `now()`]
+
+  Indexes {
+    seller_id
+  }
+  Note: '''
+  RLS: logged-in users read published items, the seller also its sold items; only customer accounts create; only the seller updates and deletes (permanent).
+  Photos: public Storage bucket marketplace-photos (5 MB, jpeg/png/webp); each customer uploads and deletes only in its own folder. The files are not deleted with the row.
+  '''
+}
+
 Table search_summary_cache {
   cache_key text [pk]
   summary text [not null]
@@ -324,6 +347,8 @@ Ref: enrolment_requests.activity_id > activities.id [delete: cascade]
 Ref: enrolment_requests.customer_id > accounts.id [delete: cascade]
 Ref: enrolment_requests.family_profile_id > family_profiles.id
 Ref: search_summary_requests.user_id > accounts.id [delete: cascade]
+Ref: marketplace_items.seller_id > accounts.id [delete: cascade]
+Ref: marketplace_items.category > categories.name
 
 // Reviews
 Ref: activity_reviews.activity_id > activities.id [delete: cascade]
@@ -356,6 +381,10 @@ TableGroup families [color: #16a34a] {
   family_groups
   family_group_members
   family_profiles
+}
+
+TableGroup marketplace [color: #0d9488] {
+  marketplace_items
 }
 
 TableGroup ai_profiles [color: #7c3aed] {

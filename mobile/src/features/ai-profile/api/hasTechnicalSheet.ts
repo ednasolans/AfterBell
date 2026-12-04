@@ -1,6 +1,6 @@
 import { supabase } from "@/lib/supabase";
 
-import { currentUserId } from "./currentUserId";
+import { currentUserId } from "@/lib/currentUserId";
 
 // True when the logged-in provider has saved its technical sheet
 export async function hasTechnicalSheet(): Promise<boolean> {

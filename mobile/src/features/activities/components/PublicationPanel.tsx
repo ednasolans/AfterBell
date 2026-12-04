@@ -1,14 +1,15 @@
+import { useTranslation } from "react-i18next";
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 
 import LoadingButton from "@/components/LoadingButton";
 import { type Activity } from "@/lib/activity";
-import { ACTIVITY_STATUS_LABELS } from "@/lib/activityStatus";
+import { ACTIVITY_STATUS_LABEL_KEYS } from "@/lib/activityStatus";
 import { colors } from "@/theme/colors";
 
 import { useChangeActivityStatus } from "../hooks/useChangeActivityStatus";
 import { usePublicationIssues } from "../hooks/usePublicationIssues";
 import { toSaveErrorMessage } from "../saveErrors";
-import { PUBLICATION_ISSUE_LABELS } from "../types";
+import { PUBLICATION_ISSUE_LABEL_KEYS } from "../types";
 
 type PublicationPanelProps = {
   activity: Activity;
@@ -22,17 +23,18 @@ export function PublicationPanel({
   activity,
   hasUnsavedChanges = false,
 }: PublicationPanelProps) {
+  const { t } = useTranslation();
   const changeStatus = useChangeActivityStatus();
   const isPublished = activity.status === "published";
 
   function confirmPublish() {
     Alert.alert(
-      "Publish activity",
-      `Customers will be able to see "${activity.title}" and send enrolment requests.`,
+      t("publishActivity"),
+      t("confirmPublishActivityDescription", { title: activity.title }),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: t("cancel"), style: "cancel" },
         {
-          text: "Publish",
+          text: t("publish"),
           onPress: () =>
             changeStatus.mutate({ id: activity.id, status: "published" }),
         },
@@ -42,12 +44,12 @@ export function PublicationPanel({
 
   function confirmUnpublish() {
     Alert.alert(
-      "Unpublish activity",
-      `Customers will no longer see "${activity.title}". Its data is kept and you can publish it again.`,
+      t("unpublishActivity"),
+      t("confirmUnpublishActivityDescription", { title: activity.title }),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: t("cancel"), style: "cancel" },
         {
-          text: "Unpublish",
+          text: t("unpublish"),
           style: "destructive",
           onPress: () =>
             changeStatus.mutate({ id: activity.id, status: "draft" }),
@@ -60,7 +62,7 @@ export function PublicationPanel({
     <View style={styles.panel}>
       <View style={styles.header}>
         <Text style={styles.title} accessibilityRole="header">
-          Publication
+          {t("publication")}
         </Text>
         <View style={[styles.status, isPublished && styles.statusPublished]}>
           <Text
@@ -69,16 +71,16 @@ export function PublicationPanel({
               isPublished && styles.statusTextPublished,
             ]}
           >
-            {ACTIVITY_STATUS_LABELS[activity.status]}
+            {t(ACTIVITY_STATUS_LABEL_KEYS[activity.status])}
           </Text>
         </View>
       </View>
 
       {isPublished ? (
         <>
-          <Text style={styles.text}>Customers can see this activity.</Text>
+          <Text style={styles.text}>{t("customersCanSeeThisActivity")}</Text>
           <LoadingButton
-            label="Unpublish"
+            label={t("unpublish")}
             variant="outline"
             onPress={confirmUnpublish}
             loading={changeStatus.isPending}
@@ -96,15 +98,15 @@ export function PublicationPanel({
       {changeStatus.isSuccess ? (
         <Text style={styles.success}>
           {changeStatus.variables.status === "published"
-            ? "Your activity is now published."
-            : "Your activity is no longer visible to customers."}
+            ? t("yourActivityIsNowPublished")
+            : t("yourActivityIsNoLongerVisibleTo")}
         </Text>
       ) : null}
       {changeStatus.isError ? (
         <Text style={styles.error}>
           {toSaveErrorMessage(
             changeStatus.error,
-            "The status could not be changed. Please try again.",
+            t("theStatusCouldNotBeChangedPlease"),
           )}
         </Text>
       ) : null}
@@ -126,24 +128,23 @@ function DraftContent({
   isPublishing,
   hasUnsavedChanges,
 }: DraftContentProps) {
+  const { t } = useTranslation();
   const issues = usePublicationIssues(activityId);
 
   if (issues.isPending) {
-    return <Text style={styles.text}>Checking what is missing…</Text>;
+    return <Text style={styles.text}>{t("checkingWhatIsMissing")}</Text>;
   }
 
   if (issues.isError) {
     return (
       <View style={styles.row}>
-        <Text style={styles.error}>
-          We could not check if it can be published.
-        </Text>
+        <Text style={styles.error}>{t("weCouldNotCheckIfItCan")}</Text>
         <Pressable
           onPress={() => issues.refetch()}
           accessibilityRole="button"
           hitSlop={8}
         >
-          <Text style={styles.link}>Retry</Text>
+          <Text style={styles.link}>{t("retry")}</Text>
         </Pressable>
       </View>
     );
@@ -153,16 +154,14 @@ function DraftContent({
     return (
       <View style={styles.issues}>
         <Text style={styles.text}>
-          Customers cannot see this activity yet. Before publishing:
+          {t("customersCannotSeeThisActivityYetBefore")}
         </Text>
         {issues.data.map((issue) => (
           <Text key={issue} style={styles.issue}>
-            {`• ${PUBLICATION_ISSUE_LABELS[issue]}`}
+            {`• ${t(PUBLICATION_ISSUE_LABEL_KEYS[issue])}`}
           </Text>
         ))}
-        <Text style={styles.hint}>
-          Save your changes and this list will update.
-        </Text>
+        <Text style={styles.hint}>{t("saveYourChangesAndThisListWill")}</Text>
       </View>
     );
   }
@@ -170,16 +169,16 @@ function DraftContent({
   return (
     <>
       <Text style={styles.text}>
-        Customers cannot see this activity yet. It is ready to publish.
+        {t("customersCannotSeeThisActivityYetIt")}
       </Text>
       <LoadingButton
-        label="Publish"
+        label={t("publish")}
         onPress={onPublish}
         loading={isPublishing}
         disabled={hasUnsavedChanges}
       />
       {hasUnsavedChanges ? (
-        <Text style={styles.hint}>Save your changes before publishing.</Text>
+        <Text style={styles.hint}>{t("saveYourChangesBeforePublishing")}</Text>
       ) : null}
     </>
   );

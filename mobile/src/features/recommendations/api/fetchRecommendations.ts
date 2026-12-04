@@ -1,3 +1,4 @@
+import { tr, translateEnglish, type TranslationKey } from "@/lib/i18n/i18n";
 import { type ActivityRow, toActivity } from "@/lib/activity";
 import { fetchContacts } from "@/lib/providerContacts";
 import { supabase } from "@/lib/supabase";
@@ -11,13 +12,17 @@ import {
 // The Edge Function accepts at most 40
 export const RECOMMENDATIONS_PAGE_SIZE = 20;
 
-export const RECOMMENDATIONS_ERROR_MESSAGES: Record<string, string> = {
-  forbidden: "Only customers have recommendations.",
-  unauthorized: "Please log in again to see your recommendations.",
+const RECOMMENDATIONS_ERROR_KEYS: Readonly<
+  Record<string, TranslationKey | undefined>
+> = {
+  forbidden: "onlyCustomersHaveRecommendations",
+  unauthorized: "pleaseLogInAgainToSeeYour",
 };
-
-export const DEFAULT_RECOMMENDATIONS_ERROR =
-  "Your recommendations could not be loaded. Please try again.";
+const DEFAULT_RECOMMENDATIONS_ERROR_KEY =
+  "yourRecommendationsCouldNotBeLoadedPlease";
+export const DEFAULT_RECOMMENDATIONS_ERROR = translateEnglish(
+  DEFAULT_RECOMMENDATIONS_ERROR_KEY,
+);
 
 interface ItemBody {
   activity: ActivityRow;
@@ -38,7 +43,7 @@ export function toRecommendationsPage(data: unknown): RecommendationsPage {
     pagination?: { has_more?: unknown };
   };
   if (!isStatus(body.status) || !Array.isArray(body.activities)) {
-    throw new Error(DEFAULT_RECOMMENDATIONS_ERROR);
+    throw new Error(tr(DEFAULT_RECOMMENDATIONS_ERROR_KEY));
   }
   return {
     status: body.status,
@@ -108,8 +113,10 @@ export async function fetchRecommendations(
   if (error) {
     const code = await readErrorCode(error);
     throw new Error(
-      (code && RECOMMENDATIONS_ERROR_MESSAGES[code]) ??
-        DEFAULT_RECOMMENDATIONS_ERROR,
+      tr(
+        (code && RECOMMENDATIONS_ERROR_KEYS[code]) ||
+          DEFAULT_RECOMMENDATIONS_ERROR_KEY,
+      ),
     );
   }
   return withProviderNames(toRecommendationsPage(data));

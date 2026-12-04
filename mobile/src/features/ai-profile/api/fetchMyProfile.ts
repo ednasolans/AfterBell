@@ -1,7 +1,7 @@
 import { supabase } from "@/lib/supabase";
 
 import { type ProviderProfile } from "../types";
-import { currentUserId } from "./currentUserId";
+import { currentUserId } from "@/lib/currentUserId";
 import { toProviderProfile } from "./toProviderProfile";
 
 // Profile of the logged-in provider, or null if it has not been generated yet.

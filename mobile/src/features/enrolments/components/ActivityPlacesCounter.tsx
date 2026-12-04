@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -18,6 +19,7 @@ export function ActivityPlacesCounter({
   activityId,
   onPress,
 }: Readonly<ActivityPlacesCounterProps>) {
+  const { t } = useTranslation();
   const places = useActivityPlaces();
   const item = places.data?.find((place) => place.activityId === activityId);
   if (!item) {
@@ -29,18 +31,23 @@ export function ActivityPlacesCounter({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`Places taken: ${formatPlaces(item)}${full ? ", full" : ""}. Open the requests`}
+      accessibilityLabel={t(
+        full ? "placesFullOpenRequests" : "placesOpenRequests",
+        { places: formatPlaces(item) },
+      )}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       hitSlop={6}
     >
       <Ionicons name="people-outline" size={16} color={colors.primaryDark} />
-      <Text style={styles.text}>{`Places: ${formatPlaces(item)}`}</Text>
+      <Text style={styles.text}>
+        {t("placesPlaces", { places: formatPlaces(item) })}
+      </Text>
       {full ? (
         <View style={styles.full}>
-          <Text style={styles.fullText}>Full</Text>
+          <Text style={styles.fullText}>{t("full")}</Text>
         </View>
       ) : null}
-      <Text style={styles.link}>Requests</Text>
+      <Text style={styles.link}>{t("requests")}</Text>
       <Ionicons name="chevron-forward" size={14} color={colors.primaryDark} />
     </Pressable>
   );

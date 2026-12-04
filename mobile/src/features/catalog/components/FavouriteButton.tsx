@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet } from "react-native";
 
@@ -19,6 +20,7 @@ export function FavouriteButton({
   activityTitle,
   isFavourite,
 }: Readonly<FavouriteButtonProps>) {
+  const { t } = useTranslation();
   const toggle = useToggleFavourite();
   // Favourites belong to a family profile: without one, there is no heart
   const profileId = useFavouritesProfileId();
@@ -32,8 +34,8 @@ export function FavouriteButton({
       accessibilityRole="button"
       accessibilityLabel={
         isFavourite
-          ? `Remove ${activityTitle} from favourites`
-          : `Save ${activityTitle} in favourites`
+          ? t("removeTitleFromFavourites", { title: activityTitle })
+          : t("saveTitleInFavourites", { title: activityTitle })
       }
       accessibilityState={{ selected: isFavourite, disabled: toggle.isPending }}
       // A second tap before the answer would send the opposite request
