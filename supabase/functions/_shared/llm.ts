@@ -3,6 +3,17 @@
 
 import type { ChatMessage } from "./prompts.ts";
 
+/** A message with an image, for models with vision (#187). */
+export interface VisionMessage {
+  role: "user";
+  content: (
+    | { type: "text"; text: string }
+    | { type: "image_url"; image_url: { url: string } }
+  )[];
+}
+
+export type LlmMessage = ChatMessage | VisionMessage;
+
 export interface LlmConfig {
   baseUrl: string; // e.g. https://api.openai.com/v1
   apiKey: string;
@@ -30,7 +41,7 @@ const MAX_OUTPUT_TOKENS = 600;
 
 export async function chatCompletion(
   config: LlmConfig,
-  messages: ChatMessage[],
+  messages: LlmMessage[],
   fetchFn: typeof fetch = fetch, // replaced by a fake in tests
   timeoutMs: number = DEFAULT_TIMEOUT_MS, // shorter for the search summary (#112)
 ): Promise<LlmResult> {
