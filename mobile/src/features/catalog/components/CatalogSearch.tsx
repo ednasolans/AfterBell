@@ -24,6 +24,8 @@ import { type CatalogMode } from "../catalogMode";
 import { activeFilterChips } from "../filterChips";
 import { CatalogList } from "./CatalogList";
 import { CategoryShortcuts } from "./CategoryShortcuts";
+import { NO_EVENT_FILTERS } from "../eventFilters";
+import { EventFilterFields } from "./EventFilterFields";
 import { FilterBar } from "./FilterBar";
 import { FilterPanel } from "./FilterPanel";
 import { SearchBar } from "./SearchBar";
@@ -62,6 +64,7 @@ export function CatalogSearch({
   ref,
 }: Readonly<CatalogSearchProps>) {
   const [mode, setMode] = useState<CatalogMode>("activities");
+  const [eventFilters, setEventFilters] = useState(NO_EVENT_FILTERS);
   const [text, setText] = useState("");
   // The text sent with the keyboard's search key, searched without the pause
   const [submitted, setSubmitted] = useState<string | null>(null);
@@ -131,6 +134,9 @@ export function CatalogSearch({
           }
         />
       </View>
+      {mode === "events" ? (
+        <EventFilterFields filters={eventFilters} onChange={setEventFilters} />
+      ) : null}
       {searched === "" && mode === "activities" ? listHeader : null}
       <Text style={styles.sectionTitle} accessibilityRole="header">
         {mode === "events" ? "Discover events" : "Discover activities"}
@@ -168,10 +174,16 @@ export function CatalogSearch({
       />
       {invalid ? <Text style={styles.invalid}>{invalid}</Text> : null}
       {searched === "" && !hasFilters ? (
-        <CatalogList onOpen={onOpen} header={header} mode={mode} />
+        <CatalogList
+          onOpen={onOpen}
+          header={header}
+          mode={mode}
+          eventFilters={eventFilters}
+        />
       ) : (
         <SearchResults
           mode={mode}
+          eventFilters={eventFilters}
           query={searched}
           filters={filters}
           onOpen={onOpen}

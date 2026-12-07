@@ -1,3 +1,4 @@
+import { type EventFilters } from "../eventFilters";
 import { type ReactElement } from "react";
 import { FlatList, StyleSheet, Text } from "react-native";
 
@@ -12,6 +13,7 @@ import { ListStateView } from "./ListStateView";
 
 type CatalogListProps = {
   mode?: CatalogMode;
+  eventFilters?: EventFilters;
   onOpen: (id: string) => void;
   // Shown above the activities, and scrolled with them
   header?: ReactElement;
@@ -21,6 +23,7 @@ export function CatalogList({
   onOpen,
   header,
   mode,
+  eventFilters,
 }: Readonly<CatalogListProps>) {
   const activities = useCatalogActivities();
 
@@ -52,7 +55,7 @@ export function CatalogList({
       data={
         mode
           ? activities.data.filter(({ activity }) =>
-              matchesCatalogMode(activity, mode),
+              matchesCatalogMode(activity, mode, eventFilters),
             )
           : activities.data
       }

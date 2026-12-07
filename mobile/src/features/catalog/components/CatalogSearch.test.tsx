@@ -1,3 +1,4 @@
+import DateTimePicker from "@react-native-community/datetimepicker";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { createRef } from "react";
 import { Text, TextInput } from "react-native";
@@ -183,6 +184,65 @@ describe("CatalogSearch", () => {
       "music",
     );
     expect(mockSearch).toHaveBeenLastCalledWith("music", NO_SEARCH_FILTERS, 1);
+  });
+
+  it("combines event type and date controls and can clear them", async () => {
+    const event = makeActivity({
+      id: "event-221",
+      type: "event",
+      eventType: "sport",
+      startDate: "2099-07-01",
+      endDate: "2099-07-10",
+      title: "Summer tournament",
+    });
+    mockList.mockResolvedValue([
+      FULL_LIST,
+      makeCatalogActivity({ activity: event }),
+      makeCatalogActivity({
+        activity: {
+          ...event,
+          id: "old",
+          title: "Spring tournament",
+          startDate: "2099-05-01",
+          endDate: "2099-05-02",
+        },
+      }),
+      makeCatalogActivity({
+        activity: {
+          ...event,
+          id: "museum",
+          title: "Museum tour",
+          eventType: "cultural",
+        },
+      }),
+    ]);
+    const screen = await renderSearch();
+    expect(screen.queryByText("Event types")).toBeNull();
+
+    await fireEvent.press(screen.getByRole("radio", { name: "Events" }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Event types: Any event type" }),
+    );
+    await fireEvent.press(screen.getByRole("checkbox", { name: "Sport" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Done" }));
+    expect(screen.queryByText("Museum tour")).toBeNull();
+    expect(screen.getByText("Spring tournament")).toBeTruthy();
+
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Events from: Any start date" }),
+    );
+    const props = jest.mocked(DateTimePicker).mock.lastCall?.[0];
+    expect(props).toBeDefined();
+    await act(() => props?.onValueChange?.({} as never, new Date(2099, 6, 10)));
+
+    expect(screen.getByText("Summer tournament")).toBeTruthy();
+    expect(screen.queryByText("Spring tournament")).toBeNull();
+
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Clear event filters" }),
+    );
+    expect(screen.getByText("Museum tour")).toBeTruthy();
+    expect(screen.getByText("Spring tournament")).toBeTruthy();
   });
 
   it("searches once after a pause, not once per key", async () => {

@@ -1,3 +1,4 @@
+import { type EventFilters } from "../eventFilters";
 import { type ReactElement } from "react";
 import {
   ActivityIndicator,
@@ -26,6 +27,7 @@ type SearchResultsProps = {
   query: string;
   // Valid
   filters: SearchFilters;
+  eventFilters?: EventFilters;
   onOpen: (id: string) => void;
   // Shown above the results, and scrolled with them
   header?: ReactElement;
@@ -39,6 +41,7 @@ function countLabel(total: number): string {
 // loaded when the end of the list is reached.
 export function SearchResults({
   mode,
+  eventFilters,
   query,
   filters,
   onOpen,
@@ -72,7 +75,7 @@ export function SearchResults({
 
   const allResults = results.data.pages.flat();
   const activities = allResults.filter(({ activity }) =>
-    matchesCatalogMode(activity, mode),
+    matchesCatalogMode(activity, mode, eventFilters),
   );
   const canLoadMore =
     results.hasNextPage &&
