@@ -11,6 +11,7 @@ Families ask for a place in an activity, and the provider accepts or rejects the
 - A **full** activity does not accept new requests (team decision): a pending request that can never be accepted would only confuse the family. When someone cancels, the place is free again.
 - **One participant per accepted request.** Accepting checks the places inside a transaction that locks the activity row, so two simultaneous acceptances can never go over the maximum.
 - Statuses: `pending` → `accepted` or `rejected` (provider); `pending` or `accepted` → `cancelled` (family, which frees the place). Any other change is rejected.
+- A **paid** enrolment cannot be cancelled from the app (team decision, #175): the family talks to the provider. See [payments.md](payments.md).
 
 ### No limit of participants
 
@@ -24,10 +25,10 @@ Requests cannot be written directly: every change goes through these functions, 
 |---|---|---|
 | `send_enrolment_request(p_activity_id, p_family_profile_id, p_message?)` | Family | Creates a pending request and returns its id. The message is optional (max 1000). |
 | `cancel_enrolment_request(p_request_id)` | Family | Cancels a pending or accepted request. |
-| `my_enrolment_requests(p_limit?, p_offset?)` | Family | Its requests, newest first, with the activity title, whether it is still available, the profile name and the status. |
+| `my_enrolment_requests(p_limit?, p_offset?)` | Family | Its requests, newest first, with the activity title, whether it is still available, its price and period, the profile name, the status and when it was paid (`paid_at`, #176). |
 | `accept_enrolment_request(p_request_id)` | Provider | Accepts a pending request if there are places. |
 | `reject_enrolment_request(p_request_id)` | Provider | Rejects a pending request. |
-| `provider_enrolment_requests(p_activity_id?, p_status?, p_limit?, p_offset?)` | Provider | Requests for its activities, pending first, optionally for one activity or one status. |
+| `provider_enrolment_requests(p_activity_id?, p_status?, p_limit?, p_offset?)` | Provider | Requests for its activities, pending first, optionally for one activity or one status, with when each one was paid (`paid_at`, #176). |
 | `activity_capacity(p_activity_id)` | Anyone | `max_participants`, `taken_places` and `available_places` (both limits empty when there is no limit). |
 | `provider_activity_capacities()` | Provider | The same for every activity of the provider, with its title, in one call (#119). |
 
@@ -49,6 +50,7 @@ Lists return 20 rows by default and 100 at most.
 | `Only customer accounts can request enrolment` | A provider tries to send a request |
 | `Only pending requests can be accepted` / `rejected` | Wrong status change |
 | `Only pending or accepted requests can be cancelled` | Wrong status change |
+| `A paid enrolment cannot be cancelled` | The family cancels an enrolment it has paid (#176) |
 | `Not the activity provider` / `Not the requesting customer` | The request belongs to someone else |
 | `There are already N accepted participants` | The provider lowers the maximum below the accepted participants (#119, team decision) |
 
