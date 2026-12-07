@@ -83,6 +83,7 @@ erDiagram
         text description "optional, max 1000"
         text category
         text type "whole_year | event | temporary"
+        text event_type "sport | cultural | leisure | gastronomy, optional for legacy events"
         date start_date "required if temporary, never if whole_year"
         date end_date "required if temporary, never if whole_year"
         text status "draft | published"
