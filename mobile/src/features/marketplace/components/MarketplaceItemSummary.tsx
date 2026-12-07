@@ -46,7 +46,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 12,
     padding: 10,
-    marginBottom: 10,
     borderRadius: 14,
     backgroundColor: colors.surface,
     borderWidth: 1,

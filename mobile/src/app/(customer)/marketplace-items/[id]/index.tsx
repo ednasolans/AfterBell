@@ -20,6 +20,7 @@ export default function MarketplaceItemScreen() {
             params: { id },
           })
         }
+        onDeleted={() => router.back()}
         // Provisional until #227: it only opens the Chat tab
         renderFooter={() => (
           <ContactSellerButton onPress={() => router.navigate("/chat")} />

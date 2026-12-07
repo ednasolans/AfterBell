@@ -9,30 +9,41 @@ import { colors } from "@/theme/colors";
 import { useMyMarketplaceItems } from "../hooks/useMyMarketplaceItems";
 import { type MarketplaceItem } from "../types";
 import { MarketplaceItemSummary } from "./MarketplaceItemSummary";
+import { SellerItemActions } from "./SellerItemActions";
 
 type MyMarketplaceItemsProps = {
   onCreate: () => void;
   onOpen: (id: string) => void;
+  onEdit: (id: string) => void;
 };
 
 function ItemRow({
   item,
   onOpen,
+  onEdit,
 }: {
   item: MarketplaceItem;
   onOpen: (id: string) => void;
+  onEdit: (id: string) => void;
 }) {
+  // The buttons are outside the pressable row: a button inside another one
+  // is not reachable with a screen reader
   return (
-    <Pressable onPress={() => onOpen(item.id)} accessibilityRole="button">
-      <MarketplaceItemSummary item={item} />
-    </Pressable>
+    <View style={styles.row}>
+      <Pressable onPress={() => onOpen(item.id)} accessibilityRole="button">
+        <MarketplaceItemSummary item={item} />
+      </Pressable>
+      <SellerItemActions item={item} onEdit={() => onEdit(item.id)} />
+    </View>
   );
 }
 
-// The family's own items, sold ones included
+// The family's own items, sold ones included, with what the seller can do
+// with each one
 export function MyMarketplaceItems({
   onCreate,
   onOpen,
+  onEdit,
 }: MyMarketplaceItemsProps) {
   const { t } = useTranslation();
   const items = useMyMarketplaceItems();
@@ -86,7 +97,9 @@ export function MyMarketplaceItems({
           </Text>
         </View>
       }
-      renderItem={({ item }) => <ItemRow item={item} onOpen={onOpen} />}
+      renderItem={({ item }) => (
+        <ItemRow item={item} onOpen={onOpen} onEdit={onEdit} />
+      )}
     />
   );
 }
@@ -125,4 +138,5 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   emptyText: { color: colors.textMuted, textAlign: "center" },
+  row: { gap: 8, marginBottom: 16 },
 });
