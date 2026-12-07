@@ -585,6 +585,54 @@ export type Database = {
           },
         ];
       };
+      payments: {
+        Row: {
+          amount_cents: number;
+          created_at: string;
+          currency: string;
+          enrolment_request_id: string;
+          id: string;
+          paid_at: string | null;
+          price_period: string;
+          status: string;
+          stripe_payment_intent_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_cents: number;
+          created_at?: string;
+          currency?: string;
+          enrolment_request_id: string;
+          id?: string;
+          paid_at?: string | null;
+          price_period: string;
+          status?: string;
+          stripe_payment_intent_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          amount_cents?: number;
+          created_at?: string;
+          currency?: string;
+          enrolment_request_id?: string;
+          id?: string;
+          paid_at?: string | null;
+          price_period?: string;
+          status?: string;
+          stripe_payment_intent_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "payments_enrolment_request_id_fkey";
+            columns: ["enrolment_request_id"];
+            isOneToOne: false;
+            referencedRelation: "enrolment_requests";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       provider_profiles: {
         Row: {
           approved_at: string | null;
@@ -916,6 +964,7 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: boolean;
       };
+      enrolment_paid_at: { Args: { p_request_id: string }; Returns: string };
       family_location_grid: {
         Args: Record<PropertyKey, never>;
         Returns: number;
@@ -940,12 +989,15 @@ export type Database = {
         Returns: {
           activity_available: boolean;
           activity_id: string;
+          activity_price: number;
+          activity_price_period: string;
           activity_title: string;
           created_at: string;
           family_profile_id: string;
           family_profile_name: string;
           id: string;
           message: string;
+          paid_at: string;
           status: string;
           updated_at: string;
         }[];
@@ -1016,6 +1068,7 @@ export type Database = {
           family_profile_name: string;
           id: string;
           message: string;
+          paid_at: string;
           status: string;
           updated_at: string;
         }[];
