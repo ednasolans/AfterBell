@@ -8,6 +8,7 @@ import { colors } from "@/theme/colors";
 
 import { useMyMarketplaceItems } from "../hooks/useMyMarketplaceItems";
 import { type MarketplaceItem } from "../types";
+import { MarkAsSoldButton } from "./MarkAsSoldButton";
 import { MarketplaceItemSummary } from "./MarketplaceItemSummary";
 import { SellerItemActions } from "./SellerItemActions";
 
@@ -27,13 +28,29 @@ function ItemRow({
   onEdit: (id: string) => void;
 }) {
   // The buttons are outside the pressable row: a button inside another one
-  // is not reachable with a screen reader
+  // is not reachable with a screen reader. "Mark as sold" goes at the right
+  // of the row, where a sold item shows its "Sold" label.
   return (
     <View style={styles.row}>
-      <Pressable onPress={() => onOpen(item.id)} accessibilityRole="button">
-        <MarketplaceItemSummary item={item} />
-      </Pressable>
-      <SellerItemActions item={item} onEdit={() => onEdit(item.id)} />
+      <View style={styles.top}>
+        <Pressable
+          onPress={() => onOpen(item.id)}
+          accessibilityRole="button"
+          style={styles.summary}
+        >
+          <MarketplaceItemSummary item={item} />
+        </Pressable>
+        {item.status === "published" ? (
+          <MarkAsSoldButton item={item} style={styles.markAsSold} />
+        ) : null}
+      </View>
+      <View style={styles.actions}>
+        <SellerItemActions
+          item={item}
+          onEdit={() => onEdit(item.id)}
+          showMarkAsSold={false}
+        />
+      </View>
     </View>
   );
 }
@@ -138,5 +155,23 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   emptyText: { color: colors.textMuted, textAlign: "center" },
-  row: { gap: 8, marginBottom: 16 },
+  // One card per item, with its buttons inside, so that the buttons of an item
+  // are not mistaken for the ones of the next item
+  row: {
+    marginBottom: 14,
+    borderRadius: 14,
+    overflow: "hidden",
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  top: { flexDirection: "row", alignItems: "center" },
+  summary: { flex: 1 },
+  markAsSold: { width: 112, marginRight: 10 },
+  actions: {
+    padding: 10,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
 });
