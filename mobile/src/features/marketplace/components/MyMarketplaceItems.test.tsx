@@ -119,9 +119,29 @@ describe("MyMarketplaceItems", () => {
   });
 
   it("offers publishing a sold item again instead of editing it", async () => {
+    jest.mocked(fetchMyMarketplaceItems).mockResolvedValue([
+      {
+        ...MARKETPLACE_ITEM,
+        id: "item-2",
+        title: "Old boots",
+        status: "sold",
+      },
+    ]);
+    await renderList();
+
+    expect(
+      await screen.findByRole("button", { name: "Publish Old boots again" }),
+    ).toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: "Edit Old boots" }),
+    ).not.toBeOnTheScreen();
+  });
+
+  it("offers Mark as sold once per published item, and not for a sold one", async () => {
     jest
       .mocked(fetchMyMarketplaceItems)
       .mockResolvedValue([
+        MARKETPLACE_ITEM,
         {
           ...MARKETPLACE_ITEM,
           id: "item-2",
@@ -132,10 +152,12 @@ describe("MyMarketplaceItems", () => {
     await renderList();
 
     expect(
-      await screen.findByRole("button", { name: "Publish Old boots again" }),
-    ).toBeOnTheScreen();
+      await screen.findAllByRole("button", {
+        name: "Mark Football shirt as sold",
+      }),
+    ).toHaveLength(1);
     expect(
-      screen.queryByRole("button", { name: "Edit Old boots" }),
+      screen.queryByRole("button", { name: "Mark Old boots as sold" }),
     ).not.toBeOnTheScreen();
   });
 });

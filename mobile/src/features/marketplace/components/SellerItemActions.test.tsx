@@ -92,37 +92,22 @@ describe("SellerItemActions", () => {
     expect(onEdit).toHaveBeenCalledTimes(1);
   });
 
-  it("marks the item as sold after confirming", async () => {
-    jest.mocked(changeMarketplaceItemStatus).mockResolvedValue(undefined);
-    await renderActions();
-
-    await fireEvent.press(
-      screen.getByRole("button", { name: "Mark Football shirt as sold" }),
+  it("leaves out Mark as sold when the screen shows it elsewhere", async () => {
+    await render(
+      <SellerItemActions
+        item={MARKETPLACE_ITEM}
+        onEdit={jest.fn()}
+        showMarkAsSold={false}
+      />,
+      { wrapper: createQueryClientWrapper(createTestQueryClient()) },
     );
-    expect(Alert.alert).toHaveBeenCalledWith(
-      "Mark as sold",
-      '"Football shirt" will no longer appear in the search. You can publish it again later.',
-      expect.any(Array),
-    );
-    pressAlertButton("Mark as sold");
 
-    await waitFor(() =>
-      expect(changeMarketplaceItemStatus).toHaveBeenCalledWith(
-        { id: "item-1", status: "sold" },
-        expect.anything(),
-      ),
-    );
-  });
-
-  it("does not mark the item as sold when cancelling", async () => {
-    await renderActions();
-
-    await fireEvent.press(
-      screen.getByRole("button", { name: "Mark Football shirt as sold" }),
-    );
-    pressAlertButton("Cancel");
-
-    expect(changeMarketplaceItemStatus).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole("button", { name: "Edit Football shirt" }),
+    ).toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: "Mark Football shirt as sold" }),
+    ).not.toBeOnTheScreen();
   });
 
   it("publishes a sold item again without asking", async () => {
