@@ -245,6 +245,7 @@ The price of the items that can be searched: `marketplace_max_price()` has no ar
 ### What was built
 
 - Every row of **"My items"** and the detail of an item of one's own show the seller actions: **Edit**, **Mark as sold** and **Delete** for a published item; **Publish again** and **Delete** for a sold one.
+- In **"My items"** each item is one card: the photo and data with **Mark as sold** at the right (where a sold item shows its "Sold" label), and below the other buttons in one row. In the detail the buttons are all in one row.
 - "Mark as sold" asks for confirmation: the item leaves the search for every other family. "Publish again" does not ask. "Delete" asks, and then removes the row and its photos.
 - "My items" lists the published items first and the sold ones at the end, newest first in each group.
 - The detail of a sold item of one's own shows a "Sold" label next to the price. Deleting the item from its detail goes back to the previous screen.
@@ -266,7 +267,8 @@ The price of the items that can be searched: `marketplace_max_price()` has no ar
 | `features/marketplace/api/deleteMarketplaceItem.ts` | Deletes the row, then its photos |
 | `features/marketplace/api/fetchMyMarketplaceItems.ts` | Published first, then sold |
 | `features/marketplace/hooks/useChangeMarketplaceItemStatus.ts`, `useDeleteMarketplaceItem.ts` | Mutations; both refresh `marketplaceKeys.all` (lists, detail and search) |
-| `features/marketplace/components/SellerItemActions.tsx` | The buttons, their confirmations and errors |
+| `features/marketplace/components/SellerItemActions.tsx` | The row of buttons, with the confirmation of deleting and its errors |
+| `features/marketplace/components/MarkAsSoldButton.tsx`, `ActionButton.tsx` | The button that marks as sold (with its confirmation), and the small button both use |
 | `features/marketplace/components/MyMarketplaceItems.tsx`, `MarketplaceItemDetail.tsx` | Use `SellerItemActions`; the detail shows "Sold" |
 | `src/app/(customer)/marketplace-items/mine.tsx`, `[id]/index.tsx` | Open the edit form; go back after deleting |
 
