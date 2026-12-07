@@ -5,17 +5,23 @@ import { ErrorView } from "@/components/ErrorView";
 import { LoadingView } from "@/components/LoadingView";
 import { colors } from "@/theme/colors";
 
+import { matchesCatalogMode, type CatalogMode } from "../catalogMode";
 import { useCatalogActivities } from "../hooks/useCatalogActivities";
 import { CatalogActivityCard } from "./CatalogActivityCard";
 import { ListStateView } from "./ListStateView";
 
 type CatalogListProps = {
+  mode?: CatalogMode;
   onOpen: (id: string) => void;
   // Shown above the activities, and scrolled with them
   header?: ReactElement;
 };
 
-export function CatalogList({ onOpen, header }: Readonly<CatalogListProps>) {
+export function CatalogList({
+  onOpen,
+  header,
+  mode,
+}: Readonly<CatalogListProps>) {
   const activities = useCatalogActivities();
 
   if (activities.isPending) {
@@ -43,13 +49,23 @@ export function CatalogList({ onOpen, header }: Readonly<CatalogListProps>) {
       testID="catalog-list"
       contentContainerStyle={styles.container}
       style={styles.list}
-      data={activities.data}
+      data={
+        mode
+          ? activities.data.filter(({ activity }) =>
+              matchesCatalogMode(activity, mode),
+            )
+          : activities.data
+      }
       keyExtractor={(item) => item.activity.id}
       refreshing={activities.isRefetching}
       onRefresh={() => activities.refetch()}
       ListHeaderComponent={header}
       ListEmptyComponent={
-        <Text style={styles.empty}>There are no activities available yet.</Text>
+        <Text style={styles.empty}>
+          {mode === "events"
+            ? "There are no events available yet."
+            : "There are no activities available yet."}
+        </Text>
       }
       renderItem={({ item }) => (
         <CatalogActivityCard

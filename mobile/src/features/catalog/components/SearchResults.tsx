@@ -14,12 +14,14 @@ import { type SearchFilters } from "@/lib/searchFilters";
 import { colors } from "@/theme/colors";
 import { SearchSummary } from "@/features/search-summary/components/SearchSummary";
 
+import { matchesCatalogMode, type CatalogMode } from "../catalogMode";
 import { useSearchActivities } from "../hooks/useSearchActivities";
 import { useSearchCount } from "../hooks/useSearchCount";
 import { CatalogActivityCard } from "./CatalogActivityCard";
 import { ListStateView } from "./ListStateView";
 
 type SearchResultsProps = {
+  mode: CatalogMode;
   // Trimmed and valid; '' searches only with the filters
   query: string;
   // Valid
@@ -36,6 +38,7 @@ function countLabel(total: number): string {
 // The activities that match a search, with how many there are. More pages are
 // loaded when the end of the list is reached.
 export function SearchResults({
+  mode,
   query,
   filters,
   onOpen,
@@ -67,7 +70,15 @@ export function SearchResults({
     );
   }
 
-  const activities = results.data.pages.flat();
+  const allResults = results.data.pages.flat();
+  const activities = allResults.filter(({ activity }) =>
+    matchesCatalogMode(activity, mode),
+  );
+  const canLoadMore =
+    results.hasNextPage &&
+    !results.isFetchingNextPage &&
+    !results.isFetchNextPageError;
+  const resultKind = mode === "events" ? "events" : "activities";
 
   return (
     <FlatList
@@ -78,19 +89,18 @@ export function SearchResults({
       keyExtractor={(item) => item.activity.id}
       onEndReachedThreshold={0.5}
       onEndReached={() => {
-        if (
-          results.hasNextPage &&
-          !results.isFetchingNextPage &&
-          !results.isFetchNextPageError
-        ) {
+        if (canLoadMore) {
           void results.fetchNextPage();
         }
       }}
       ListHeaderComponent={
         <>
           {header}
-          {activities.length > 0 ? (
+          {allResults.length > 0 ? (
             <>
+              <Text style={styles.scope}>
+                Search overview · Activities and events
+              </Text>
               {/* The AI summary only starts once there are results to summarize */}
               <SearchSummary
                 filters={{ ...filters, query: query === "" ? null : query }}
@@ -106,25 +116,38 @@ export function SearchResults({
         </>
       }
       ListEmptyComponent={
-        <View style={styles.empty}>
-          <Text style={styles.emptyTitle}>
-            {query === ""
-              ? "No activities match these filters."
-              : `No activities match "${query}".`}
-          </Text>
-          <Text style={styles.emptyHint}>
-            {query === ""
-              ? "Remove some filters to see more activities."
-              : "Try other words, check the spelling or clear the search to see every activity."}
-          </Text>
-        </View>
+        results.hasNextPage ? undefined : (
+          <View style={styles.empty}>
+            <Text style={styles.emptyTitle}>
+              {query === ""
+                ? `No ${resultKind} match these filters.`
+                : `No ${resultKind} match "${query}".`}
+            </Text>
+            <Text style={styles.emptyHint}>
+              {query === ""
+                ? `Remove some filters to see more ${resultKind}.`
+                : "Try other words, check the spelling or clear the search to see more results."}
+            </Text>
+          </View>
+        )
       }
       ListFooterComponent={
-        <SearchFooter
-          loading={results.isFetchingNextPage}
-          failed={results.isFetchNextPageError}
-          onRetry={() => void results.fetchNextPage()}
-        />
+        <>
+          {canLoadMore ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => void results.fetchNextPage()}
+              style={styles.footer}
+            >
+              <Text style={styles.retry}>Load more results</Text>
+            </Pressable>
+          ) : null}
+          <SearchFooter
+            loading={results.isFetchingNextPage}
+            failed={results.isFetchNextPageError}
+            onRetry={() => void results.fetchNextPage()}
+          />
+        </>
       }
       renderItem={({ item }) => (
         <CatalogActivityCard
@@ -171,6 +194,7 @@ function SearchFooter({ loading, failed, onRetry }: SearchFooterProps) {
 const styles = StyleSheet.create({
   list: { backgroundColor: colors.background },
   container: { padding: 16, paddingTop: 0 },
+  scope: { color: colors.textMuted, fontSize: 12, marginBottom: 4 },
   count: {
     color: colors.textMuted,
     fontWeight: "700",

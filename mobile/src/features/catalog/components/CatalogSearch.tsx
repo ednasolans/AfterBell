@@ -5,7 +5,13 @@ import {
   useRef,
   useState,
 } from "react";
-import { StyleSheet, Text, type TextInputInstance, View } from "react-native";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  type TextInputInstance,
+  View,
+} from "react-native";
 
 import { type AgeBounds } from "@/lib/ages";
 import { toggleItemInArray } from "@/lib/arrays";
@@ -14,6 +20,7 @@ import { useDebouncedValue } from "@/lib/useDebouncedValue";
 import { colors } from "@/theme/colors";
 
 import { trimSearchQuery, validateSearchQuery } from "../api/searchActivities";
+import { type CatalogMode } from "../catalogMode";
 import { activeFilterChips } from "../filterChips";
 import { CatalogList } from "./CatalogList";
 import { CategoryShortcuts } from "./CategoryShortcuts";
@@ -54,6 +61,7 @@ export function CatalogSearch({
   listHeader,
   ref,
 }: Readonly<CatalogSearchProps>) {
+  const [mode, setMode] = useState<CatalogMode>("activities");
   const [text, setText] = useState("");
   // The text sent with the keyboard's search key, searched without the pause
   const [submitted, setSubmitted] = useState<string | null>(null);
@@ -123,15 +131,34 @@ export function CatalogSearch({
           }
         />
       </View>
-      {searched === "" ? listHeader : null}
+      {searched === "" && mode === "activities" ? listHeader : null}
       <Text style={styles.sectionTitle} accessibilityRole="header">
-        Discover activities
+        {mode === "events" ? "Discover events" : "Discover activities"}
       </Text>
     </View>
   );
 
   return (
     <View style={styles.container}>
+      <View
+        style={styles.switch}
+        accessibilityRole="radiogroup"
+        accessibilityLabel="Catalogue type"
+      >
+        {(["activities", "events"] as const).map((option) => (
+          <Pressable
+            key={option}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: mode === option }}
+            onPress={() => setMode(option)}
+            style={[styles.option, mode === option && styles.selectedOption]}
+          >
+            <Text style={styles.optionLabel}>
+              {option === "activities" ? "Activities" : "Events"}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
       <SearchBar
         ref={inputRef}
         value={text}
@@ -141,9 +168,10 @@ export function CatalogSearch({
       />
       {invalid ? <Text style={styles.invalid}>{invalid}</Text> : null}
       {searched === "" && !hasFilters ? (
-        <CatalogList onOpen={onOpen} header={header} />
+        <CatalogList onOpen={onOpen} header={header} mode={mode} />
       ) : (
         <SearchResults
+          mode={mode}
           query={searched}
           filters={filters}
           onOpen={onOpen}
@@ -167,6 +195,24 @@ export function CatalogSearch({
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  switch: {
+    flexDirection: "row",
+    marginHorizontal: 16,
+    marginVertical: 8,
+    padding: 4,
+    gap: 4,
+    borderRadius: 16,
+    backgroundColor: colors.surfaceMuted,
+  },
+  option: {
+    flex: 1,
+    minHeight: 44,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 12,
+  },
+  selectedOption: { backgroundColor: colors.primarySoft },
+  optionLabel: { color: colors.primaryDark, fontWeight: "700" },
   // The list has a side padding of 16; the filter rows draw their own, and
   // scroll sideways from edge to edge
   fullWidth: { marginHorizontal: -16 },
