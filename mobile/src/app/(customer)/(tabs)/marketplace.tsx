@@ -7,6 +7,9 @@ export default function MarketplaceScreen() {
     <MarketplaceSearch
       onCreate={() => router.push("/marketplace-items/new")}
       onOpenMine={() => router.push("/marketplace-items/mine")}
+      onOpenItem={(id) =>
+        router.push({ pathname: "/marketplace-items/[id]", params: { id } })
+      }
     />
   );
 }

@@ -101,6 +101,13 @@ export interface MarketplaceItem {
   createdAt: string;
 }
 
+// An item as the detail screen shows it
+export interface MarketplaceItemDetailData {
+  item: MarketplaceItem;
+  // The logged-in family sells it: it can edit it and cannot contact itself
+  isMine: boolean;
+}
+
 // Filters of the marketplace search (search_marketplace_items). null (or an
 // empty list of categories) means the filter is not applied.
 export interface MarketplaceFilters {

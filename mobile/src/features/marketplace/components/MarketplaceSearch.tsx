@@ -28,6 +28,7 @@ import { MarketplaceItemCard } from "./MarketplaceItemCard";
 type MarketplaceSearchProps = {
   onCreate: () => void;
   onOpenMine: () => void;
+  onOpenItem: (id: string) => void;
 };
 
 type SearchResults = ReturnType<typeof useSearchMarketplaceItems>;
@@ -61,6 +62,7 @@ function EmptyState({ results }: Readonly<{ results: SearchResults }>) {
 export function MarketplaceSearch({
   onCreate,
   onOpenMine,
+  onOpenItem,
 }: Readonly<MarketplaceSearchProps>) {
   const { t } = useTranslation();
   const [text, setText] = useState("");
@@ -155,7 +157,12 @@ export function MarketplaceSearch({
         keyExtractor={(item) => item.id}
         ListHeaderComponent={header}
         ListEmptyComponent={<EmptyState results={results} />}
-        renderItem={({ item }) => <MarketplaceItemCard item={item} />}
+        renderItem={({ item }) => (
+          <MarketplaceItemCard
+            item={item}
+            onPress={() => onOpenItem(item.id)}
+          />
+        )}
       />
     </View>
   );
