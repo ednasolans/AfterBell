@@ -31,6 +31,8 @@ const ROW: ReceivedEnrolmentRequestRow = {
   customer_email: "family@test.com",
   message: "Hello",
   status: "pending",
+  // Not paid. The generated types have no null for the columns of a function.
+  paid_at: null as unknown as string,
   created_at: "2027-07-01T10:00:00Z",
   updated_at: "2027-07-01T10:00:00Z",
 };

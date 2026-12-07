@@ -30,10 +30,13 @@ const ROW: EnrolmentRequestRow = {
   activity_id: "a1",
   activity_title: "Swimming",
   activity_available: true,
+  activity_price: 30,
+  activity_price_period: "per_month",
   family_profile_id: "anna",
   family_profile_name: "Anna",
   message: "Hello",
   status: "accepted",
+  paid_at: "2027-07-03T10:00:00Z",
   created_at: "2027-07-01T10:00:00Z",
   updated_at: "2027-07-02T10:00:00Z",
 };
