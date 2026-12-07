@@ -1,3 +1,4 @@
+import { type EventType } from "@/lib/eventTypes";
 import { type Tables } from "@/lib/database.types";
 import { type ActivityStatus } from "@/lib/activityStatus";
 import { type AgeRange } from "@/lib/ages";
@@ -18,6 +19,7 @@ export interface Activity {
   isTutor: boolean;
   languages: LanguagePair[];
   type: "whole_year" | "event" | "temporary";
+  eventType: EventType | null;
   // Only activities with dates have them: never whole-year ones
   startDate: string | null;
   endDate: string | null;
@@ -52,6 +54,7 @@ export function toActivity(
           a.level.localeCompare(b.level),
       ),
     type: row.type as Activity["type"],
+    eventType: (row.event_type as EventType | null) ?? null,
     startDate: row.start_date,
     endDate: row.end_date,
     targetAgeRanges: row.target_age_ranges as AgeRange[],

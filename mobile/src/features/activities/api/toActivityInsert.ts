@@ -28,6 +28,7 @@ export function toActivityInsert(form: ActivityForm): ActivityInsert {
     category,
     is_tutor: form.isTutor,
     type: form.type,
+    ...(form.type === "event" ? { event_type: form.eventType } : {}),
     // The database rejects dates on a whole-year activity, so changing the
     // type to whole-year must clear them
     start_date: form.type === "whole_year" ? null : form.startDate,

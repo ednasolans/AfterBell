@@ -47,6 +47,7 @@ describe("validateActivity", () => {
     const DATED_ACTIVITY: ActivityForm = {
       ...VALID,
       type,
+      eventType: type === "event" ? "sport" : null,
       schedule: [],
       startDate: "2027-07-01",
       endDate: "2027-07-15",

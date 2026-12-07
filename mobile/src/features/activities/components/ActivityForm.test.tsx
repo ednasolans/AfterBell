@@ -364,6 +364,7 @@ describe("ActivityForm", () => {
 const EVENT_FORM: ActivityFormValues = {
   ...TEMPORARY_FORM,
   type: "event",
+  eventType: "leisure",
   schedule: [],
 };
 
@@ -434,10 +435,17 @@ describe("Activity/Event form", () => {
     await chooseDate("Start date", new Date(2099, 6, 1));
     await chooseDate("End date", new Date(2099, 6, 15));
     await fireEvent.press(screen.getByRole("button", { name: "Save" }));
+    expect(onSubmit).not.toHaveBeenCalled();
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Event type: Choose an event type" }),
+    );
+    await fireEvent.press(screen.getByRole("radio", { name: "Cultural" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Save" }));
 
     expect(onSubmit).toHaveBeenCalledWith({
       ...initial,
       type: "event",
+      eventType: "cultural",
       startDate: "2099-07-01",
       endDate: "2099-07-15",
     });
@@ -509,6 +517,7 @@ describe("Activity/Event form", () => {
     expect(onSubmit).toHaveBeenCalledWith({
       ...EVENT_FORM,
       type: "whole_year",
+      eventType: null,
       startDate: null,
       endDate: null,
       schedule: TEMPORARY_FORM.schedule,

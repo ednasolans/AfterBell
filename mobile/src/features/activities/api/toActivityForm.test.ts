@@ -12,6 +12,7 @@ describe("toActivityForm", () => {
       isTutor: ACTIVITY.isTutor,
       languages: ACTIVITY.languages,
       type: "whole_year",
+      eventType: null,
       startDate: null,
       endDate: null,
       targetAgeRanges: ACTIVITY.targetAgeRanges,

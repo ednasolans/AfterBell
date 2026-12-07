@@ -10,6 +10,7 @@ const VALID_ACTIVITY: ActivityForm = {
   description: "",
   category: "swimming",
   type: "whole_year",
+  eventType: null,
   startDate: null,
   endDate: null,
   targetAgeRanges: ["7-9", "10-12"],
@@ -220,6 +221,7 @@ describe("activity and event switching", () => {
     expect(result.current.form).toEqual({
       ...EVENT,
       type: "whole_year",
+      eventType: null,
       startDate: null,
       endDate: null,
     });
@@ -276,6 +278,7 @@ describe("activity and event switching", () => {
       }),
     );
 
+    await act(() => result.current.updateField("eventType", "leisure"));
     expect(await act(() => result.current.submit())).toBe(true);
     await act(() => result.current.updateField("type", "whole_year"));
     expect(result.current.errors).toEqual({
@@ -286,6 +289,7 @@ describe("activity and event switching", () => {
     expect(result.current.errors).toEqual({
       startDate: "Choose the start date",
       endDate: "Choose the end date",
+      eventType: "Choose an event type",
     });
     expect(await act(() => result.current.submit())).toBe(false);
     expect(onSubmit).toHaveBeenCalledTimes(1);

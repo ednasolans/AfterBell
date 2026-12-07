@@ -63,6 +63,7 @@ export type Database = {
           created_at: string;
           description: string | null;
           end_date: string | null;
+          event_type: string | null;
           id: string;
           is_tutor: boolean;
           max_participants: number | null;
@@ -86,6 +87,7 @@ export type Database = {
           created_at?: string;
           description?: string | null;
           end_date?: string | null;
+          event_type?: string | null;
           id?: string;
           is_tutor?: boolean;
           max_participants?: number | null;
@@ -108,6 +110,7 @@ export type Database = {
           created_at?: string;
           description?: string | null;
           end_date?: string | null;
+          event_type?: string | null;
           id?: string;
           is_tutor?: boolean;
           max_participants?: number | null;
@@ -881,6 +884,7 @@ export type Database = {
           created_at: string;
           description: string | null;
           end_date: string | null;
+          event_type: string | null;
           id: string;
           is_tutor: boolean;
           max_participants: number | null;

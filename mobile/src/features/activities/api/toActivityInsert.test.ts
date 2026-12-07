@@ -8,6 +8,7 @@ const VALID_FORM: ActivityForm = {
   description: "   ",
   category: "swimming",
   type: "whole_year",
+  eventType: null,
   startDate: null,
   endDate: null,
   targetAgeRanges: ["7-9", "10-12"],

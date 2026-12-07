@@ -11,6 +11,7 @@ export const ACTIVITY: Activity = {
   isTutor: false,
   languages: [],
   type: "whole_year",
+  eventType: null,
   startDate: null,
   endDate: null,
   targetAgeRanges: ["7-9", "10-12"],

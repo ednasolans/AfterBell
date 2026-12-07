@@ -61,6 +61,7 @@ export function useActivityForm({
       ) {
         next = { ...next, startDate: null, endDate: null };
       }
+      if (next.type !== "event") next = { ...next, eventType: null };
       // "No limit" has no maximum
       if (next.unlimitedParticipants) {
         next = { ...next, maxParticipants: null };

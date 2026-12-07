@@ -1,3 +1,4 @@
+import { EVENT_TYPE_OPTIONS } from "@/lib/eventTypes";
 import { Ionicons } from "@expo/vector-icons";
 import { type ReactNode } from "react";
 import { ScrollView, StyleSheet, Switch, Text, View } from "react-native";
@@ -109,6 +110,17 @@ export function ActivityForm({
         onChange={(value) => updateField("type", value)}
         error={errors.type}
       />
+
+      {form.type === "event" ? (
+        <Select
+          label="Event type"
+          placeholder="Choose an event type"
+          options={EVENT_TYPE_OPTIONS}
+          value={form.eventType}
+          onChange={(value) => updateField("eventType", value)}
+          error={errors.eventType}
+        />
+      ) : null}
 
       <View style={styles.sectionHeader}>
         <View style={styles.sectionIcon}>
