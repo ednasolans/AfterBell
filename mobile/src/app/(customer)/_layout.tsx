@@ -53,8 +53,12 @@ export default function GroupLayout() {
               options={{ headerShown: false }}
             />
             <Stack.Screen
-              name="activities/[id]"
+              name="activities/[id]/index"
               options={{ title: t("activity") }}
+            />
+            <Stack.Screen
+              name="activities/[id]/review"
+              options={{ title: t("yourReview") }}
             />
             <Stack.Screen
               name="marketplace-items/new"
