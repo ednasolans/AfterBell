@@ -24,10 +24,13 @@ import { EnrolmentStatusBadge } from "./EnrolmentStatusBadge";
 
 type MyEnrolmentRequestsListProps = {
   onExplore: () => void;
+  // Opens the review of an activity the family was accepted in
+  onReview: (activityId: string) => void;
 };
 
 export function MyEnrolmentRequestsList({
   onExplore,
+  onReview,
 }: Readonly<MyEnrolmentRequestsListProps>) {
   const { t } = useTranslation();
   const requests = useMyEnrolmentRequests();
@@ -121,6 +124,18 @@ export function MyEnrolmentRequestsList({
           {item.message ? (
             <Text style={styles.message}>{item.message}</Text>
           ) : null}
+          {item.status === "accepted" ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("reviewActivityTitle", {
+                title: item.activityTitle,
+              })}
+              onPress={() => onReview(item.activityId)}
+              hitSlop={8}
+            >
+              <Text style={styles.review}>{t("reviewActivity")}</Text>
+            </Pressable>
+          ) : null}
           {isActiveStatus(item.status) ? (
             <Pressable
               accessibilityRole="button"
@@ -158,6 +173,7 @@ const styles = StyleSheet.create({
   text: { color: colors.textMuted },
   message: { color: colors.text, fontStyle: "italic" },
   unavailable: { color: colors.danger, fontWeight: "700" },
+  review: { color: colors.primaryDark, fontWeight: "700", marginTop: 4 },
   cancel: { color: colors.danger, fontWeight: "700", marginTop: 4 },
   error: { color: colors.danger, textAlign: "center", marginBottom: 8 },
   empty: { alignItems: "center", gap: 8, marginTop: 24 },

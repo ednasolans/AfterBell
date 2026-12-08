@@ -6,6 +6,12 @@ export default function MyRequestsScreen() {
   return (
     <MyEnrolmentRequestsList
       onExplore={() => router.navigate("/customer-home")}
+      onReview={(activityId) =>
+        router.push({
+          pathname: "/activities/[id]/review",
+          params: { id: activityId },
+        })
+      }
     />
   );
 }
