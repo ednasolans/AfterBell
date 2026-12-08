@@ -81,7 +81,13 @@ Everything is in `mobile/src/features/chat/`. The screens use the hooks; they ne
 - On two devices: log in as a family and as the provider of a request on each one, open the same chat and send a message; it appears on the other device without reloading. A third account never receives it.
 - The first subscription after starting Supabase locally can take a few seconds, while Realtime prepares the database.
 
-## 5. Files
+## 5. Customer conversation list (#225)
+
+Open the Chat tab and switch between Marketplace and Activities. Each option uses the matching `my_conversations` context and keeps the server's newest-first order. Rows show the subject, participant, last message and date. Marketplace participants without a display name are shown as Buyer or Seller. A closed conversation is marked in the list. Opening the message screen and composing messages are covered by #226.
+
+To verify locally, sign in with a customer account that participates in both types of conversation. Check that the switch shows the matching rows, including each context's empty state when applicable. Send a message from another account to verify that the list preview updates. The component tests exercise the switch, loading, empty and retry states with a mocked API.
+
+## 6. Files
 
 | File | Content |
 |---|---|
