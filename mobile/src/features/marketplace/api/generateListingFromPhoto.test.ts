@@ -20,7 +20,7 @@ const LISTING = {
 
 function mockFile(text: string) {
   const bytes = new TextEncoder().encode(text);
-  jest.spyOn(global, "fetch").mockResolvedValue({
+  jest.spyOn(globalThis, "fetch").mockResolvedValue({
     arrayBuffer: () => Promise.resolve(bytes.buffer),
   } as Response);
 }
@@ -39,7 +39,7 @@ describe("readAsBase64", () => {
     mockFile("hi");
 
     await expect(readAsBase64(PHOTO.uri)).resolves.toBe("aGk=");
-    expect(global.fetch).toHaveBeenCalledWith(PHOTO.uri);
+    expect(globalThis.fetch).toHaveBeenCalledWith(PHOTO.uri);
   });
 });
 
