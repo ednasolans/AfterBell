@@ -193,12 +193,10 @@ describe("createActivityReview", () => {
       ["activity_review_photos", { data: null, error: DATABASE_ERROR }],
       ["activity_reviews", { data: null, error: null }],
     ]);
-    jest
-      .mocked(uploadNewPhotos)
-      .mockResolvedValue({
-        paths: ["review-9/1.jpg"],
-        uploaded: ["review-9/1.jpg"],
-      });
+    jest.mocked(uploadNewPhotos).mockResolvedValue({
+      paths: ["review-9/1.jpg"],
+      uploaded: ["review-9/1.jpg"],
+    });
 
     await expect(
       createActivityReview({
@@ -290,12 +288,10 @@ describe("updateActivityReview", () => {
       ],
       ["activity_review_photos", { data: null, error: null }],
     ]);
-    jest
-      .mocked(uploadNewPhotos)
-      .mockResolvedValue({
-        paths: ["review-1/n.jpg"],
-        uploaded: ["review-1/n.jpg"],
-      });
+    jest.mocked(uploadNewPhotos).mockResolvedValue({
+      paths: ["review-1/n.jpg"],
+      uploaded: ["review-1/n.jpg"],
+    });
 
     await updateActivityReview({
       ...INPUT,
@@ -332,12 +328,10 @@ describe("updateActivityReview", () => {
       ["activity_review_photos", { data: [], error: null }],
       ["activity_review_photos", { data: null, error: DATABASE_ERROR }],
     ]);
-    jest
-      .mocked(uploadNewPhotos)
-      .mockResolvedValue({
-        paths: ["review-1/n.jpg"],
-        uploaded: ["review-1/n.jpg"],
-      });
+    jest.mocked(uploadNewPhotos).mockResolvedValue({
+      paths: ["review-1/n.jpg"],
+      uploaded: ["review-1/n.jpg"],
+    });
 
     await expect(
       updateActivityReview({
