@@ -40,7 +40,7 @@ Bucket `marketplace-photos`: public, 5 MB per file, only `image/jpeg`, `image/pn
 
 ## 3. App
 
-The publish and edit form, the photo upload and a provisional list of the family's own items are in `mobile/src/features/marketplace/` (#183, see section 6). The value lists (`as const` arrays of types and sizes with their labels) are in `types.ts`; their values match the `CHECK` constraints above exactly. The search and filters (#184) are described in section 7. The detail and chat (#185) and marking as sold (#186) come later.
+The publish and edit form, the photo upload and a provisional list of the family's own items are in `mobile/src/features/marketplace/` (#183, see section 6). The value lists (`as const` arrays of types and sizes with their labels) are in `types.ts`; their values match the `CHECK` constraints above exactly. The search and filters (#184) are described in section 7, the item detail (#185) in section 8 and the seller actions (#186) in section 9.
 
 ## 4. Tests
 
@@ -57,14 +57,15 @@ The publish and edit form, the photo upload and a provisional list of the family
 ## 5. Pending
 
 - Pagination of the search (#184): the app asks only for the 50 newest items. Add `p_offset` to `search_marketplace_items` and `useInfiniteQuery` when it is needed.
-- The results of the search do not open the item yet (#185).
 - The text has no index: it is normalised with `unaccent` when searching. If the number of items grows, add a normalised column kept by a trigger with a trigram index, as `activities` has.
 - The filter panel and the price slider have not been tried on a physical device yet (dragging inside the scrolling list, iOS and Android).
-- Seller side of the screens: my items, mark as sold and delete with its photos (#186).
+- Editing a sold item is blocked only in the app (#186 hides the button): the database still allows it.
+- When the chat (#223) reaches main, deleting an item also deletes its conversations (ON DELETE CASCADE in link_chat_to_marketplace_items). The delete dialog does not say so yet.
 - Chat (#223): `conversations.marketplace_item_id` has no foreign key yet. It goes in a later migration, and it must choose `ON DELETE CASCADE` or `NO ACTION`, because sellers can delete items. `my_conversations` must read the title of the item itself (it is `SECURITY DEFINER`), because a buyer cannot read a sold item through the table.
 - If the app fails between deleting an item and deleting its photos, the files stay in the bucket. The files are not checked against the row either (a path can point to a file that does not exist).
 - AI ad from a photo (#187): it can reuse `MarketplaceItemForm` by passing the suggested values in `initialForm`. `pickFromLibrary()` and `takePhoto()` in `photoPicker.ts` already exist.
 - If the app is closed in the middle of an upload, the files already uploaded stay in the bucket without an item.
+- "Contact the seller" (#185) only opens the Chat tab. #227 replaces it with the button of the chat feature, which opens the conversation with the seller, through the `renderFooter` of `MarketplaceItemDetail`.
 
 ## 6. Publish and edit form (#183)
 
@@ -200,3 +201,83 @@ The price of the items that can be searched: `marketplace_max_price()` has no ar
    - Press **Reset** and then **Apply filters**: everything is back. Change something and fold the panel with **Filters** without applying: nothing changes.
    - Type "natacion" (no accent) and press search: the goggles.
    - Press **My items**: your own list opens, with the sold ones.
+
+## 8. Item detail (#185)
+
+### What was built
+
+- Pressing an item of the search, or a row of **"My items"**, opens its **detail** (`/marketplace-items/[id]`): the photos in a carousel with a `2 / 4` counter, the price, the type and size, the description, and the date it was published. The title of the item is the title of the screen.
+- A buyer sees **"Contact the seller"**. For now it only opens the Chat tab: the chat (C13) is not in `main` yet, and #227 replaces the button with the one that opens the conversation.
+- The seller sees its actions instead (section 9).
+- An item that was deleted, or sold to someone else, shows "This item is no longer available.".
+
+### Decisions
+
+- **Whether the item is mine is decided in `api/`** (`fetchMarketplaceItemDetail` compares `seller_id` with the logged-in user), so the feature does not import from `auth`.
+- **`maybeSingle()` instead of `single()`:** RLS hides sold items from everyone but their seller, so an item can disappear between the search and the tap. That is an empty result, not an error. The edit form keeps `fetchMarketplaceItem`.
+- **Its own query key** (`marketplaceKeys.view(id)`): the edit form reads the same row with another shape. Both start with `marketplaceKeys.all`, so saving an edit refreshes the detail.
+- **The footer comes from the screen** (`renderFooter`), as in the activity detail, so #227 can plug in the button of the chat feature without the marketplace importing from it.
+- **Photo carousel without new dependencies:** a horizontal `ScrollView` with `pagingEnabled`. The counter changes when a swipe stops (`onMomentumScrollEnd`).
+- **The date is the local day** of `created_at` (`toIsoDate`), never `toISOString()`.
+- No data about the seller is shown: accounts have no name.
+
+### Files
+
+| File | What it does |
+| --- | --- |
+| `features/marketplace/api/fetchMarketplaceItemDetail.ts` | Reads the item with `maybeSingle()` and decides `isMine` |
+| `features/marketplace/hooks/useMarketplaceItemDetail.ts` | Query of the above (`marketplaceKeys.view`) |
+| `features/marketplace/components/MarketplaceItemDetail.tsx` | The detail, with its four states and `renderFooter` |
+| `features/marketplace/components/PhotoCarousel.tsx` | Photos one per page with the counter |
+| `features/marketplace/components/ContactSellerButton.tsx` | Provisional button, replaced in #227 |
+| `features/marketplace/format.ts` | `formatItemPublishedDate` |
+| `src/app/(customer)/marketplace-items/[id]/index.tsx` | Detail screen: title in the header, edit and contact |
+
+### How to test
+
+1. In `mobile/`: `npx tsc --noEmit`, `npm run lint` and `npm test`.
+2. With two customer accounts (A sells, B buys), A publishes an item with three photos and a description.
+3. B opens the Marketplace tab and presses the item: the title is in the header, the photos change with a swipe and the counter follows (`1 / 3`, `2 / 3`…), and price, type and size, description and date are shown. "Contact the seller" opens the Chat tab.
+4. A opens the same item from the search and from "My items": "Edit item" instead of "Contact the seller"; editing and going back shows the new values.
+
+## 9. My items and mark as sold (#186)
+
+### What was built
+
+- Every row of **"My items"** and the detail of an item of one's own show the seller actions: **Edit**, **Mark as sold** and **Delete** for a published item; **Publish again** and **Delete** for a sold one.
+- In **"My items"** each item is one card: the photo and data with **Mark as sold** at the right (where a sold item shows its "Sold" label), and below the other buttons in one row. In the detail the buttons are all in one row.
+- "Mark as sold" asks for confirmation: the item leaves the search for every other family. "Publish again" does not ask. "Delete" asks, and then removes the row and its photos.
+- "My items" lists the published items first and the sold ones at the end, newest first in each group.
+- The detail of a sold item of one's own shows a "Sold" label next to the price. Deleting the item from its detail goes back to the previous screen.
+
+### Decisions
+
+- **One component for both places** (`SellerItemActions`), with its own mutations, so each row shows its own spinner and error.
+- **A sold item cannot be edited from the app:** the button is hidden. Publish it again to edit it.
+- **The photos to delete come from the deleted row** (`delete().select("photos")`), not from the screen, so they are the paths saved at that moment. They are removed after the row, as when editing.
+- **The delete mutation does not wait for the refetch.** TanStack Query only calls the `onSuccess` of `mutate` while the component is mounted; waiting would first show the detail as "no longer available", unmount the button and never go back.
+- **Order of "My items":** `order("status")` then `order("created_at", desc)`: "published" sorts before "sold".
+- No database changes: the status, the delete and RLS come from #182, and `search_marketplace_items` already returns only published items.
+
+### Files
+
+| File | What it does |
+| --- | --- |
+| `features/marketplace/api/changeMarketplaceItemStatus.ts` | `published` ↔ `sold`, fails if no row changed |
+| `features/marketplace/api/deleteMarketplaceItem.ts` | Deletes the row, then its photos |
+| `features/marketplace/api/fetchMyMarketplaceItems.ts` | Published first, then sold |
+| `features/marketplace/hooks/useChangeMarketplaceItemStatus.ts`, `useDeleteMarketplaceItem.ts` | Mutations; both refresh `marketplaceKeys.all` (lists, detail and search) |
+| `features/marketplace/components/SellerItemActions.tsx` | The row of buttons, with the confirmation of deleting and its errors |
+| `features/marketplace/components/MarkAsSoldButton.tsx`, `ActionButton.tsx` | The button that marks as sold (with its confirmation), and the small button both use |
+| `features/marketplace/components/MyMarketplaceItems.tsx`, `MarketplaceItemDetail.tsx` | Use `SellerItemActions`; the detail shows "Sold" |
+| `src/app/(customer)/marketplace-items/mine.tsx`, `[id]/index.tsx` | Open the edit form; go back after deleting |
+
+### How to test
+
+1. In `mobile/`: `npx tsc --noEmit`, `npm run lint` and `npm test`.
+2. With two customer accounts (A sells, B buys), A publishes two items.
+3. A opens **My items**: each row has Edit, Mark as sold and Delete. A presses **Mark as sold** on one and confirms: the row shows "Sold", moves to the end, and offers Publish again and Delete (no Edit).
+4. B searches in the Marketplace tab: the sold item is not listed. A does not find it in the search either.
+5. A presses **Publish again**: B finds it again (pull the search again or reopen the tab).
+6. A opens an item from My items, presses **Delete** and confirms: the app goes back, the item is gone from the list, and its files are gone from `marketplace-photos/<A's user id>/` in Studio.
+7. A opens a sold item: "Sold" next to the price, no Edit.

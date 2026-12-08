@@ -11,9 +11,16 @@ import {
   useActiveProfile,
 } from "../../features/family-profiles/context/ActiveProfileProvider";
 import { ActiveProfileSelector } from "../../features/family-profiles/components/ActiveProfileSelector";
+import { useOpenNotifiedActivity } from "@/features/notifications/hooks/useOpenNotifiedActivity";
 
 function CustomerHeaderRight() {
   return <ActiveProfileSelector />;
+}
+
+// Opens the activity of a tapped notification (#161), once the stack exists
+function NotifiedActivityOpener() {
+  useOpenNotifiedActivity();
+  return null;
 }
 
 // Favourites belong to the active family profile: the catalog gets it here,
@@ -54,6 +61,11 @@ export default function GroupLayout() {
               options={{ title: t("sellAnItem") }}
             />
             <Stack.Screen
+              name="marketplace-items/[id]/index"
+              // The screen puts the title of the item once it is loaded
+              options={{ title: "" }}
+            />
+            <Stack.Screen
               name="marketplace-items/[id]/edit"
               options={{ title: t("editItem") }}
             />
@@ -86,7 +98,10 @@ export default function GroupLayout() {
               options={{ title: t("familyProfile") }}
             />
           </Stack>
+          <NotifiedActivityOpener />
+
         </ActiveProfileFavourites>
+
       </ActiveProfileProvider>
     </AreaGuard>
   );

@@ -1,6 +1,11 @@
+import { formatDate } from "@/lib/dates";
 import { MARKETPLACE_ITEM } from "@/test-utils/marketplaceItemFixtures";
 
-import { formatItemKind, formatItemPrice } from "./format";
+import {
+  formatItemKind,
+  formatItemPrice,
+  formatItemPublishedDate,
+} from "./format";
 
 describe("formatItemPrice", () => {
   it("shows Free for a gift", () => {
@@ -40,5 +45,21 @@ describe("formatItemKind", () => {
         clothingSize: null,
       }),
     ).toBe("Books");
+  });
+});
+
+describe("formatItemPublishedDate", () => {
+  it("shows the day the item was published", () => {
+    expect(formatItemPublishedDate("2026-12-01T10:00:00Z")).toBe(
+      `Published on ${formatDate("2026-12-01")}`,
+    );
+  });
+
+  it("uses the local day, not the UTC one", () => {
+    const lateAtNight = new Date(2026, 11, 1, 23, 30).toISOString();
+
+    expect(formatItemPublishedDate(lateAtNight)).toBe(
+      `Published on ${formatDate("2026-12-01")}`,
+    );
   });
 });

@@ -48,3 +48,7 @@ coverage/
 .claude/
 
 .vscode/
+
+
+# Firebase config (public repo): EAS builds get it from the GOOGLE_SERVICES_JSON variable
+google-services.json

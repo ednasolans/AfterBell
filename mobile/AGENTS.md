@@ -320,10 +320,14 @@ When the CI fails but local checks pass, reproduce the CI with `npm ci` (clean i
 - During a rebase, continue with `git rebase --continue` (not `git commit`). `git rebase --abort` returns to the state before the rebase.
 - After rebasing an already pushed branch, push with `git push --force-with-lease` (never `--force`, and never on `main`).
 
-## Native code and Expo Go
+## Native code, Expo Go and development builds
 
-- The team develops with **Expo Go**, which only includes its bundled native modules. Do not add libraries with native code that Expo Go does not support without the team's agreement.
-- `ios/` and `android/` are generated (Continuous Native Generation). Never create or edit them by hand; configure native behaviour in `app.json` and config plugins.
+- Since #157 the app uses `expo-notifications` and `expo-dev-client`. Push notifications do not work in Expo Go on Android, so they are tested with the **Android development build** made with EAS (project `@apriluu/afterbell`, profile `development` in `eas.json`).
+- Everything else is still developed with **Expo Go**. `npx expo start` opens in development build mode: press `s` to switch to Expo Go. iPhone users keep using Expo Go: an iOS development build needs a paid Apple Developer account.
+- Install the development build: download the APK from the build page on expo.dev and open it on an Android phone. Make a new build (`npx eas-cli build --profile development --platform android`) only when the native configuration changes: a new native library, a config plugin, `scheme`, `package` or permissions.
+- `google-services.json` (Firebase, needed for push on Android) is **not committed**. EAS builds receive it from the file environment variable `GOOGLE_SERVICES_JSON` (environment `development`); `app.config.ts` reads it. To build locally, ask the team for the file and put it in `mobile/`. The FCM V1 key is only in the EAS credentials.
+- Do not add other libraries with native code without the team's agreement: every one forces a new development build.
+- `ios/` and `android/` are generated (Continuous Native Generation). Never create or edit them by hand; configure native behaviour in `app.json`, `app.config.ts` and config plugins.
 - Prefer Expo modules over third-party libraries.
 
 ## Conventions
