@@ -63,7 +63,7 @@ The publish and edit form, the photo upload and a provisional list of the family
 - When the chat (#223) reaches main, deleting an item also deletes its conversations (ON DELETE CASCADE in link_chat_to_marketplace_items). The delete dialog does not say so yet.
 - Chat (#223): `conversations.marketplace_item_id` has no foreign key yet. It goes in a later migration, and it must choose `ON DELETE CASCADE` or `NO ACTION`, because sellers can delete items. `my_conversations` must read the title of the item itself (it is `SECURITY DEFINER`), because a buyer cannot read a sold item through the table.
 - If the app fails between deleting an item and deleting its photos, the files stay in the bucket. The files are not checked against the row either (a path can point to a file that does not exist).
-- AI ad from a photo (#187): it can reuse `MarketplaceItemForm` by passing the suggested values in `initialForm`. `pickFromLibrary()` and `takePhoto()` in `photoPicker.ts` already exist.
+- AI ad from a photo (#187): it can reuse `MarketplaceItemForm` by passing the suggested values in `initialForm`. `pickFromLibrary()` and `takePhoto()` in `src/lib/photoPicker.ts` already exist.
 - If the app is closed in the middle of an upload, the files already uploaded stay in the bucket without an item.
 - "Contact the seller" (#185) only opens the Chat tab. #227 replaces it with the button of the chat feature, which opens the conversation with the seller, through the `renderFooter` of `MarketplaceItemDetail`.
 
@@ -86,7 +86,7 @@ The publish and edit form, the photo upload and a provisional list of the family
 
 ### Files
 
-- `src/features/marketplace/`: `types.ts`, `validation.ts`, `format.ts`, `photoPicker.ts`, `saveErrors.ts`, `api/` (photo storage, mappers, create, update, fetch), `hooks/`, `components/` (`PhotosEditor`, `MarketplaceItemForm`, `EditMarketplaceItem`, `MyMarketplaceItems`).
+- `src/features/marketplace/`: `types.ts`, `validation.ts`, `format.ts`, `saveErrors.ts`, `api/` (`photoStorage.ts` with the marketplace bucket, mappers, create, update, fetch), `hooks/`, `components/` (`MarketplaceItemForm`, `EditMarketplaceItem`, `MyMarketplaceItems`).
 - `src/app/(customer)/marketplace-items/new.tsx` and `[id]/edit.tsx`, `src/app/(customer)/(tabs)/marketplace.tsx` and the two new screens in `src/app/(customer)/_layout.tsx`.
 - `src/lib/currentUserId.ts` (moved from `features/ai-profile/api/`).
 - `src/test-utils/marketplaceItemFixtures.ts`.
