@@ -56,3 +56,15 @@ export async function registerForPushNotifications(): Promise<PushRegistration> 
   const { data } = await getExpoPushTokenAsync({ projectId: getProjectId() });
   return { status: "granted", token: data };
 }
+
+/**
+ * Push token of this device if the user already granted permission, without
+ * asking again. Null on emulators or without permission.
+ */
+export async function getGrantedPushToken(): Promise<string | null> {
+  if (!Device.isDevice) return null;
+  const current = await getPermissionsAsync();
+  if (!current.granted) return null;
+  const { data } = await getExpoPushTokenAsync({ projectId: getProjectId() });
+  return data;
+}
