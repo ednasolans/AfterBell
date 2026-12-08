@@ -7,51 +7,63 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import LoadingButton from "@/components/LoadingButton";
 import { colors } from "@/theme/colors";
 
-import { photoUrl } from "../api/photoStorage";
-import { pickFromLibrary, takePhoto, type PickResult } from "../photoPicker";
-import { type ItemPhoto } from "../types";
-import { MAX_PHOTOS } from "../validation";
+import { pickFromLibrary, takePhoto, type PickResult } from "@/lib/photoPicker";
+import { photoUrl } from "@/lib/photoStorage";
+import { type ItemPhoto } from "@/lib/photos";
 
 type PhotosEditorProps = {
   photos: ItemPhoto[];
   onChange: (photos: ItemPhoto[]) => void;
+  title: string;
+  help: string;
+  max: number;
+  // Bucket of the saved photos, to show them
+  bucket: string;
   error?: string;
 };
 
-function photoSource(photo: ItemPhoto): string {
-  return photo.kind === "saved" ? photoUrl(photo.path) : photo.uri;
+function photoSource(photo: ItemPhoto, bucket: string): string {
+  return photo.kind === "saved" ? photoUrl(bucket, photo.path) : photo.uri;
 }
 
 function photoKey(photo: ItemPhoto): string {
   return photo.kind === "saved" ? photo.path : photo.uri;
 }
 
-export function PhotosEditor({ photos, onChange, error }: PhotosEditorProps) {
+export function PhotosEditor({
+  photos,
+  onChange,
+  title,
+  help,
+  max,
+  bucket,
+  error,
+}: PhotosEditorProps) {
   const { t } = useTranslation();
   // Why some photos were not added (UI state, not part of the form)
   const [pickMessage, setPickMessage] = useState<string | null>(null);
-  const remaining = MAX_PHOTOS - photos.length;
+  const remaining = max - photos.length;
 
   async function addPhotos(pick: () => Promise<PickResult>) {
     const result = await pick();
     setPickMessage(result.message);
     if (result.photos.length > 0) {
-      onChange([...photos, ...result.photos].slice(0, MAX_PHOTOS));
+      onChange([...photos, ...result.photos].slice(0, max));
     }
   }
 
   return (
     <View style={styles.container}>
       <Text style={styles.title} accessibilityRole="header">
-        {t("itemPhotos")}
+        {title}
       </Text>
-      <Text style={styles.help}>{t("photosHelp", { max: MAX_PHOTOS })}</Text>
+      <Text style={styles.help}>{help}</Text>
 
       <ScrollView horizontal contentContainerStyle={styles.thumbnails}>
         {photos.map((photo, index) => (
           <View key={photoKey(photo)} style={styles.thumbnail}>
             <Image
-              source={{ uri: photoSource(photo) }}
+              source={{ uri: photoSource(photo, bucket) }}
               style={styles.image}
               contentFit="cover"
               accessibilityLabel={t("photoNumber", { number: index + 1 })}

@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text } from "react-native";
 
 import { FormSubmit } from "@/components/FormSubmit";
 import { NumberField } from "@/components/NumberField";
+import { PhotosEditor } from "@/components/PhotosEditor";
 import { Select } from "@/components/Select";
 import { TextField } from "@/components/TextField";
 import { categoryOptions } from "@/lib/activityCategories";
@@ -15,8 +16,11 @@ import { colors } from "@/theme/colors";
 import { useMarketplaceItemForm } from "../hooks/useMarketplaceItemForm";
 import { clothingSizeOptions, itemTypeOptions } from "../options";
 import { toSaveErrorMessage } from "../saveErrors";
-import { type MarketplaceItemForm as MarketplaceItemFormValues } from "../types";
-import { PhotosEditor } from "./PhotosEditor";
+import {
+  MARKETPLACE_PHOTOS_BUCKET,
+  type MarketplaceItemForm as MarketplaceItemFormValues,
+} from "../types";
+import { MAX_PHOTOS } from "../validation";
 
 type MarketplaceItemFormProps = {
   // Starting values: empty to create, the saved item to edit
@@ -64,6 +68,10 @@ export function MarketplaceItemForm({
       <PhotosEditor
         photos={form.photos}
         onChange={(photos) => updateField("photos", photos)}
+        title={t("itemPhotos")}
+        help={t("photosHelp", { max: MAX_PHOTOS })}
+        max={MAX_PHOTOS}
+        bucket={MARKETPLACE_PHOTOS_BUCKET}
         error={errors.photos}
       />
 
