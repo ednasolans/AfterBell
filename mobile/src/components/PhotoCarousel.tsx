@@ -11,20 +11,26 @@ import {
   View,
 } from "react-native";
 
+import { photoUrl } from "@/lib/photoStorage";
 import { colors } from "@/theme/colors";
 
-import { photoUrl } from "../api/photoStorage";
-
 type PhotoCarouselProps = {
-  // Paths in the bucket marketplace-photos
+  // Paths in the bucket
   photos: string[];
+  bucket: string;
+  // The photo shown first (e.g. the thumbnail that was tapped)
+  initialIndex?: number;
 };
 
-// The photos of an item, one square page each, with "2 / 4" over them
-export function PhotoCarousel({ photos }: Readonly<PhotoCarouselProps>) {
+// The photos of an item or a review, one square page each, with "2 / 4" over them
+export function PhotoCarousel({
+  photos,
+  bucket,
+  initialIndex = 0,
+}: Readonly<PhotoCarouselProps>) {
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
-  const [current, setCurrent] = useState(0);
+  const [current, setCurrent] = useState(initialIndex);
 
   // Only when a swipe stops: onScroll would re-render on every frame
   function showPageAt(event: NativeSyntheticEvent<NativeScrollEvent>) {
@@ -38,12 +44,14 @@ export function PhotoCarousel({ photos }: Readonly<PhotoCarouselProps>) {
         pagingEnabled
         showsHorizontalScrollIndicator={false}
         onMomentumScrollEnd={showPageAt}
+        // Starts at the chosen photo, without animating from the first one
+        contentOffset={{ x: initialIndex * width, y: 0 }}
         accessibilityLabel={t("itemPhotos")}
       >
         {photos.map((path, index) => (
           <Image
             key={path}
-            source={{ uri: photoUrl(path) }}
+            source={{ uri: photoUrl(bucket, path) }}
             style={[styles.photo, { width, height: width }]}
             contentFit="cover"
             accessibilityLabel={t("photoNumber", { number: index + 1 })}
