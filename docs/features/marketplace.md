@@ -227,7 +227,7 @@ The price of the items that can be searched: `marketplace_max_price()` has no ar
 | `features/marketplace/api/fetchMarketplaceItemDetail.ts` | Reads the item with `maybeSingle()` and decides `isMine` |
 | `features/marketplace/hooks/useMarketplaceItemDetail.ts` | Query of the above (`marketplaceKeys.view`) |
 | `features/marketplace/components/MarketplaceItemDetail.tsx` | The detail, with its four states and `renderFooter` |
-| `features/marketplace/components/PhotoCarousel.tsx` | Photos one per page with the counter |
+| `components/PhotoCarousel.tsx` | Photos one per page with the counter (shared with the reviews) |
 | `features/marketplace/components/ContactSellerButton.tsx` | Provisional button, replaced in #227 |
 | `features/marketplace/format.ts` | `formatItemPublishedDate` |
 | `src/app/(customer)/marketplace-items/[id]/index.tsx` | Detail screen: title in the header, edit and contact |

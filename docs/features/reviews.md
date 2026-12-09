@@ -1,6 +1,6 @@
 # Feature guide: reviews of activities (C10)
 
-Families who were accepted in an activity rate it from 1 to 5, can write a text and add up to three photos. The detail of the activity shows the reviews, and the cards show the average rating. This guide explains the backend (#206) and the screen to write a review (#207); the reviews in the detail and the cards (#208) are added here when they are done.
+Families who were accepted in an activity rate it from 1 to 5, can write a text and add up to three photos. The detail of the activity shows the reviews, and the cards show the average rating. This guide explains the backend (#206), the screen to write a review (#207) and the reviews in the detail and the average rating on the cards (#208).
 
 ## 1. Rules
 
@@ -141,4 +141,56 @@ The photo code of the marketplace was moved so both features use it: `src/lib/ph
 
 - If removing the files fails when a review is deleted, they stay in the bucket (best effort, like the marketplace).
 - After editing, the order of the photos may differ from the one in the editor.
-- The reviews in the detail and the average rating of the cards are #208.
+
+## 5. Reviews in the detail and ratings on the cards (#208)
+
+### Where the average is shown
+
+The average rating is shown on the customer cards (home, search, favourites, recommendations), on the map preview, on the activities list of the provider and under the title of the detail. `RatingSummary` draws it:
+
+- On a card: `★ 4,3 (12)`. Under the title of the detail: `★ 4,3 · 12 reviews`. The decimal separator is always a comma.
+- An activity without reviews shows "No reviews".
+- While the rating loads, or if loading it fails, nothing is shown: a missing average must not block the card.
+- Favourites that are no longer available show no average.
+
+Each list asks for the ratings of all its activities with **one** request (`useActivityRatings(ids)`, which calls `activity_ratings`). Its query key starts with `"reviews"`, so any change of a review (`reviewKeys.all`) refreshes the averages too. `ratingOf(ratings, id)` tells apart "not known yet" (`undefined`) from "no reviews" (`null`).
+
+### Reviews in the detail
+
+`ActivityReviewsSection` goes after "Your review" in the detail. It shows the average and the 3 newest reviews (`LATEST_REVIEWS_COUNT`); when the activity has more than 3 it shows "See all reviews", which opens `/activities/[id]/reviews` (`ActivityReviewsList`, 20 reviews per page, `REVIEWS_PAGE_SIZE`). Both handle loading, error with retry and "There are no reviews yet.".
+
+A review (`ReviewItem`) shows "Verified family" (the author is never shown), the stars, the date and "(edited)" when it was changed, the text and the photo thumbnails. Tapping a thumbnail opens `ReviewPhotosViewer`, a full-screen modal with the `PhotoCarousel` starting at that photo.
+
+### Shared code
+
+| File | Content |
+|---|---|
+| `src/lib/ratings.ts` | `ActivityRating` and `formatRating`. |
+| `src/lib/activityRatings.ts` | `fetchActivityRatings`. |
+| `src/lib/useActivityRatings.ts` | `useActivityRatings` and `ratingOf`. |
+| `src/components/RatingSummary.tsx` | The average, as a card or as a detail. |
+| `src/components/PhotoCarousel.tsx` | Moved from the marketplace; receives the bucket and the first photo. |
+
+### Files
+
+| File | Content |
+|---|---|
+| `src/features/reviews/api/fetchActivityReviews.ts`, `toActivityReview.ts` | `list_activity_reviews` and its mapper (no author, no `is_mine`). |
+| `src/features/reviews/hooks/` | `useLatestActivityReviews`, `useActivityReviews` (infinite query) and the keys `latest` and `list`. |
+| `src/features/reviews/components/` | `ActivityReviewsSection`, `ActivityReviewsList`, `ReviewItem`, `ReviewPhotosViewer`. |
+| `src/app/(customer)/activities/[id]/reviews.tsx` | The screen with all the reviews. |
+
+### How to test
+
+1. With two families accepted in an activity, each publishes a review (one with photos). One edits theirs.
+2. In home, search, favourites, recommendations and the map, the card shows `★ x,x (2)`; an activity without reviews shows "No reviews".
+3. In the detail: the average under the title, the "Reviews" section, "Verified family" and "(edited)" in the edited one. Tapping a thumbnail opens the photos and they can be closed.
+4. With more than 3 reviews "See all reviews" appears; the screen loads more at the end of the list (with more than 20).
+5. As a provider, the list of activities shows the average.
+6. Publishing, editing or deleting a review updates the averages of the cards and the detail.
+7. The detail of a marketplace item still shows its photo carousel.
+
+### Pending
+
+- Not tried on a device: the first photo of the viewer (`contentOffset` of the carousel), the layout of the viewer and the paging at the end of the list.
+- The reviews do not show who wrote them (team decision).
