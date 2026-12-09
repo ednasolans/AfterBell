@@ -5,7 +5,8 @@ import { StyleSheet, Text, View } from "react-native";
 import LoadingButton from "@/components/LoadingButton";
 import { type TranslationKey } from "@/lib/i18n/i18n";
 import { resolveLanguage } from "@/lib/i18n/language";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import {
   generateListingFromPhoto,
@@ -28,7 +29,11 @@ type AiListingButtonProps = {
 
 // Asks the AI to describe the photo (#187). The suggestion only fills the
 // empty fields: the seller reviews the form and publishes it.
-export function AiListingButton({ photo, onSuggestion }: Readonly<AiListingButtonProps>) {
+export function AiListingButton({
+  photo,
+  onSuggestion,
+}: Readonly<AiListingButtonProps>) {
+  const styles = useThemedStyles(createStyles);
   const { t, i18n } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState<ListingResult["status"] | null>(null);
@@ -67,8 +72,9 @@ export function AiListingButton({ photo, onSuggestion }: Readonly<AiListingButto
   );
 }
 
-const styles = StyleSheet.create({
-  container: { gap: 8 },
-  hint: { color: colors.textMuted, fontSize: 14 },
-  notice: { color: colors.danger, fontSize: 14 },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: { gap: 8 },
+    hint: { color: colors.textMuted, fontSize: 14 },
+    notice: { color: colors.danger, fontSize: 14 },
+  });

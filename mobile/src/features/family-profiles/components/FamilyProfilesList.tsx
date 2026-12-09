@@ -13,7 +13,9 @@ import { type ReactNode } from "react";
 
 import { useFamilyProfiles } from "../hooks/useFamilyProfiles";
 import { profileAgeLabel } from "../profileAge";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 type Props = Readonly<{
   userId: string;
@@ -33,6 +35,8 @@ export function FamilyProfilesList({
   isDeleting = false,
   header,
 }: Props) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const {
     data: profiles,
@@ -211,96 +215,102 @@ export function FamilyProfilesList({
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flexGrow: 1,
-    padding: 20,
-    gap: 10,
-    backgroundColor: colors.background,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: "800",
-    color: colors.text,
-  },
-  eyebrow: {
-    color: colors.primaryDark,
-    fontSize: 12,
-    fontWeight: "800",
-    letterSpacing: 1,
-  },
-  subtitle: { color: colors.textMuted, lineHeight: 21, marginBottom: 10 },
-  empty: {
-    gap: 16,
-    paddingVertical: 24,
-    alignItems: "center",
-  },
-  emptyIcon: {
-    width: 72,
-    height: 72,
-    borderRadius: 24,
-    backgroundColor: colors.primarySoft,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  emptyTitle: { color: colors.text, fontSize: 18, fontWeight: "800" },
-  emptyText: { color: colors.textMuted },
-  card: {
-    padding: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    borderRadius: 20,
-    gap: 10,
-    marginBottom: 4,
-  },
-  cardHeader: { flexDirection: "row", alignItems: "center", gap: 12 },
-  avatar: {
-    width: 50,
-    height: 50,
-    borderRadius: 18,
-    backgroundColor: colors.primarySoft,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  nameBlock: { flex: 1, gap: 3 },
-  name: {
-    fontSize: 18,
-    fontWeight: "800",
-    color: colors.text,
-  },
-  mainLabel: {
-    color: colors.primaryDark,
-    fontWeight: "700",
-    fontSize: 12,
-  },
-  ageRow: { flexDirection: "row", alignItems: "center", gap: 6, paddingTop: 4 },
-  age: { color: colors.textMuted },
-  actions: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginTop: 3,
-  },
-  editButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    backgroundColor: colors.primarySoft,
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-  },
-  link: { color: colors.primaryDark, fontWeight: "700" },
-  deleteText: { color: colors.danger, fontWeight: "700", padding: 8 },
-  button: {
-    backgroundColor: colors.primary,
-    padding: 15,
-    borderRadius: 14,
-    alignItems: "center",
-  },
-  buttonText: {
-    color: colors.white,
-    fontWeight: "700",
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flexGrow: 1,
+      padding: 20,
+      gap: 10,
+      backgroundColor: colors.background,
+    },
+    title: {
+      fontSize: 28,
+      fontWeight: "800",
+      color: colors.text,
+    },
+    eyebrow: {
+      color: colors.primaryDark,
+      fontSize: 12,
+      fontWeight: "800",
+      letterSpacing: 1,
+    },
+    subtitle: { color: colors.textMuted, lineHeight: 21, marginBottom: 10 },
+    empty: {
+      gap: 16,
+      paddingVertical: 24,
+      alignItems: "center",
+    },
+    emptyIcon: {
+      width: 72,
+      height: 72,
+      borderRadius: 24,
+      backgroundColor: colors.primarySoft,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    emptyTitle: { color: colors.text, fontSize: 18, fontWeight: "800" },
+    emptyText: { color: colors.textMuted },
+    card: {
+      padding: 16,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.surface,
+      borderRadius: 20,
+      gap: 10,
+      marginBottom: 4,
+    },
+    cardHeader: { flexDirection: "row", alignItems: "center", gap: 12 },
+    avatar: {
+      width: 50,
+      height: 50,
+      borderRadius: 18,
+      backgroundColor: colors.primarySoft,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    nameBlock: { flex: 1, gap: 3 },
+    name: {
+      fontSize: 18,
+      fontWeight: "800",
+      color: colors.text,
+    },
+    mainLabel: {
+      color: colors.primaryDark,
+      fontWeight: "700",
+      fontSize: 12,
+    },
+    ageRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      paddingTop: 4,
+    },
+    age: { color: colors.textMuted },
+    actions: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginTop: 3,
+    },
+    editButton: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 5,
+      backgroundColor: colors.primarySoft,
+      borderRadius: 10,
+      paddingHorizontal: 10,
+      paddingVertical: 8,
+    },
+    link: { color: colors.primaryDark, fontWeight: "700" },
+    deleteText: { color: colors.danger, fontWeight: "700", padding: 8 },
+    button: {
+      backgroundColor: colors.primary,
+      padding: 15,
+      borderRadius: 14,
+      alignItems: "center",
+    },
+    buttonText: {
+      color: colors.white,
+      fontWeight: "700",
+    },
+  });

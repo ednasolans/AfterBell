@@ -3,9 +3,11 @@ import { LanguageSelector } from "@/features/language/components/LanguageSelecto
 import { Link } from "expo-router";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import LogoutButton from "@/components/LogoutButton";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 export default function ProviderHomeScreen() {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -42,29 +44,30 @@ export default function ProviderHomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flexGrow: 1,
-    padding: 24,
-    gap: 12,
-    backgroundColor: colors.background,
-  },
-  eyebrow: {
-    color: colors.primaryDark,
-    fontSize: 12,
-    fontWeight: "800",
-    letterSpacing: 1,
-  },
-  title: { color: colors.text, fontSize: 28, fontWeight: "800" },
-  subtitle: { color: colors.textMuted, fontSize: 16, marginBottom: 12 },
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: 20,
-    padding: 18,
-    gap: 6,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  link: { color: colors.primaryDark, fontSize: 18, fontWeight: "800" },
-  cardText: { color: colors.textMuted, lineHeight: 20 },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flexGrow: 1,
+      padding: 24,
+      gap: 12,
+      backgroundColor: colors.background,
+    },
+    eyebrow: {
+      color: colors.primaryDark,
+      fontSize: 12,
+      fontWeight: "800",
+      letterSpacing: 1,
+    },
+    title: { color: colors.text, fontSize: 28, fontWeight: "800" },
+    subtitle: { color: colors.textMuted, fontSize: 16, marginBottom: 12 },
+    card: {
+      backgroundColor: colors.surface,
+      borderRadius: 20,
+      padding: 18,
+      gap: 6,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    link: { color: colors.primaryDark, fontSize: 18, fontWeight: "800" },
+    cardText: { color: colors.textMuted, lineHeight: 20 },
+  });

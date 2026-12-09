@@ -8,7 +8,9 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { formatAgeRanges, formatActivityPrice } from "@/lib/activityFormat";
 
 import { type Activity } from "@/lib/activity";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 import { ACTIVITY_STATUS_LABEL_KEYS } from "@/lib/activityStatus";
 import { activityImage } from "@/lib/activityVisuals";
 import { Image } from "expo-image";
@@ -35,6 +37,8 @@ export function ActivityCard({
   isDeleting,
   footer,
 }: ActivityCardProps) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const { label: categoryLabel } = useCategoryLabels();
   const dates =
@@ -152,67 +156,68 @@ export function ActivityCard({
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    overflow: "hidden",
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    borderRadius: 20,
-    marginBottom: 14,
-  },
-  imageWrap: { height: 116, position: "relative" },
-  image: { width: "100%", height: "100%" },
-  badge: {
-    position: "absolute",
-    left: 12,
-    top: 12,
-    paddingHorizontal: 9,
-    paddingVertical: 5,
-    borderRadius: 9,
-    backgroundColor: colors.white,
-  },
-  badgeText: { color: colors.primaryDark, fontSize: 11, fontWeight: "800" },
-  // Draft or Published, in the opposite corner to the category
-  status: {
-    position: "absolute",
-    right: 12,
-    top: 12,
-    paddingHorizontal: 9,
-    paddingVertical: 5,
-    borderRadius: 9,
-    backgroundColor: colors.surfaceMuted,
-  },
-  statusPublished: { backgroundColor: colors.primarySoft },
-  statusText: { color: colors.textMuted, fontSize: 11, fontWeight: "800" },
-  statusTextPublished: { color: colors.primaryDark },
-  content: { padding: 15, gap: 6 },
-  titleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  title: { flex: 1, fontSize: 18, fontWeight: "800", color: colors.text },
-  metaRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  detail: { color: colors.textMuted },
-  actions: {
-    flexDirection: "row",
-    justifyContent: "flex-end",
-    gap: 8,
-    paddingHorizontal: 15,
-    paddingBottom: 15,
-  },
-  button: {
-    paddingVertical: 9,
-    paddingHorizontal: 12,
-    borderRadius: 10,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-  },
-  editButton: { backgroundColor: colors.primarySoft },
-  deleteButton: { backgroundColor: "#fff0f0" },
-  buttonDisabled: { opacity: 0.4 },
-  editText: { color: colors.primaryDark, fontWeight: "700" },
-  deleteText: { color: colors.danger, fontWeight: "700" },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    card: {
+      overflow: "hidden",
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.surface,
+      borderRadius: 20,
+      marginBottom: 14,
+    },
+    imageWrap: { height: 116, position: "relative" },
+    image: { width: "100%", height: "100%" },
+    badge: {
+      position: "absolute",
+      left: 12,
+      top: 12,
+      paddingHorizontal: 9,
+      paddingVertical: 5,
+      borderRadius: 9,
+      backgroundColor: colors.white,
+    },
+    badgeText: { color: colors.primaryDark, fontSize: 11, fontWeight: "800" },
+    // Draft or Published, in the opposite corner to the category
+    status: {
+      position: "absolute",
+      right: 12,
+      top: 12,
+      paddingHorizontal: 9,
+      paddingVertical: 5,
+      borderRadius: 9,
+      backgroundColor: colors.surfaceMuted,
+    },
+    statusPublished: { backgroundColor: colors.primarySoft },
+    statusText: { color: colors.textMuted, fontSize: 11, fontWeight: "800" },
+    statusTextPublished: { color: colors.primaryDark },
+    content: { padding: 15, gap: 6 },
+    titleRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    title: { flex: 1, fontSize: 18, fontWeight: "800", color: colors.text },
+    metaRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+    detail: { color: colors.textMuted },
+    actions: {
+      flexDirection: "row",
+      justifyContent: "flex-end",
+      gap: 8,
+      paddingHorizontal: 15,
+      paddingBottom: 15,
+    },
+    button: {
+      paddingVertical: 9,
+      paddingHorizontal: 12,
+      borderRadius: 10,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 5,
+    },
+    editButton: { backgroundColor: colors.primarySoft },
+    deleteButton: { backgroundColor: "#fff0f0" },
+    buttonDisabled: { opacity: 0.4 },
+    editText: { color: colors.primaryDark, fontWeight: "700" },
+    deleteText: { color: colors.danger, fontWeight: "700" },
+  });

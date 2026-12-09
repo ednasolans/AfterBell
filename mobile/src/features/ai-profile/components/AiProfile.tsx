@@ -20,7 +20,9 @@ import { OutdatedWarning } from "./OutdatedWarning";
 import { ProfileDraftEditor } from "./ProfileDraftEditor";
 import { type ProfileForm, type ProviderProfile } from "../types";
 import { PublishedProfile } from "./PublishedProfile";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 type GenerateSectionProps = {
   hasSheet: boolean;
@@ -38,6 +40,8 @@ function GenerateSection({
   onPress,
   generate,
 }: GenerateSectionProps) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   if (!hasSheet) {
     return (
@@ -155,6 +159,8 @@ function ProfileReview({
 }
 
 export function AiProfile() {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const profile = useMyProfile();
   const sheet = useHasTechnicalSheet();
@@ -254,26 +260,27 @@ export function AiProfile() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { gap: 8 },
-  eyebrow: {
-    color: colors.primaryDark,
-    fontSize: 12,
-    fontWeight: "800",
-    letterSpacing: 1,
-  },
-  title: { fontSize: 28, fontWeight: "800", color: colors.text },
-  subtitle: { color: colors.textMuted, lineHeight: 21, marginBottom: 10 },
-  hint: { flex: 1, color: colors.textMuted, lineHeight: 20 },
-  infoCard: {
-    flexDirection: "row",
-    gap: 12,
-    padding: 16,
-    borderRadius: 16,
-    backgroundColor: colors.primarySoft,
-    marginBottom: 12,
-  },
-  generate: { marginTop: 8 },
-  error: { color: colors.danger, textAlign: "center", marginBottom: 8 },
-  success: { color: colors.primaryDark, fontWeight: "700" },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: { gap: 8 },
+    eyebrow: {
+      color: colors.primaryDark,
+      fontSize: 12,
+      fontWeight: "800",
+      letterSpacing: 1,
+    },
+    title: { fontSize: 28, fontWeight: "800", color: colors.text },
+    subtitle: { color: colors.textMuted, lineHeight: 21, marginBottom: 10 },
+    hint: { flex: 1, color: colors.textMuted, lineHeight: 20 },
+    infoCard: {
+      flexDirection: "row",
+      gap: 12,
+      padding: 16,
+      borderRadius: 16,
+      backgroundColor: colors.primarySoft,
+      marginBottom: 12,
+    },
+    generate: { marginTop: 8 },
+    error: { color: colors.danger, textAlign: "center", marginBottom: 8 },
+    success: { color: colors.primaryDark, fontWeight: "700" },
+  });

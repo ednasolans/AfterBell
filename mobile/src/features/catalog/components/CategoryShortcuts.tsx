@@ -2,7 +2,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { useCategoryLabels } from "@/lib/useCategoryLabels";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { useAvailableFilters } from "@/lib/useAvailableFilters";
 import { activityIcon, CATEGORY_TINTS } from "@/lib/activityVisuals";
@@ -19,6 +20,7 @@ export function CategoryShortcuts({
   selected,
   onToggle,
 }: Readonly<CategoryShortcutsProps>) {
+  const styles = useThemedStyles(createStyles);
   const { options: categoryOptions } = useCategoryLabels();
   const available = useAvailableFilters();
   const options = categoryOptions(
@@ -70,22 +72,23 @@ export function CategoryShortcuts({
   );
 }
 
-const styles = StyleSheet.create({
-  // A horizontal ScrollView can shrink by default: on short screens the list
-  // below would be drawn over the icons
-  scroll: { flexGrow: 0, flexShrink: 0 },
-  row: { gap: 14, paddingHorizontal: 16, paddingBottom: 8 },
-  item: { alignItems: "center", gap: 6, width: 68 },
-  icon: {
-    width: 54,
-    height: 54,
-    borderRadius: 16,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 2,
-    borderColor: "transparent",
-  },
-  iconSelected: { borderColor: colors.primary },
-  label: { color: colors.text, fontSize: 12, fontWeight: "600" },
-  labelSelected: { color: colors.primaryDark, fontWeight: "800" },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    // A horizontal ScrollView can shrink by default: on short screens the list
+    // below would be drawn over the icons
+    scroll: { flexGrow: 0, flexShrink: 0 },
+    row: { gap: 14, paddingHorizontal: 16, paddingBottom: 8 },
+    item: { alignItems: "center", gap: 6, width: 68 },
+    icon: {
+      width: 54,
+      height: 54,
+      borderRadius: 16,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 2,
+      borderColor: "transparent",
+    },
+    iconSelected: { borderColor: colors.primary },
+    label: { color: colors.text, fontSize: 12, fontWeight: "600" },
+    labelSelected: { color: colors.primaryDark, fontWeight: "800" },
+  });

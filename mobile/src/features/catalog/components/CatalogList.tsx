@@ -4,7 +4,8 @@ import { FlatList, StyleSheet, Text } from "react-native";
 
 import { ErrorView } from "@/components/ErrorView";
 import { LoadingView } from "@/components/LoadingView";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { matchesCatalogMode, type CatalogMode } from "../catalogMode";
 import { type EventFilters } from "../eventFilters";
@@ -26,6 +27,7 @@ export function CatalogList({
   mode,
   eventFilters,
 }: Readonly<CatalogListProps>) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const activities = useCatalogActivities();
 
@@ -85,8 +87,9 @@ export function CatalogList({
   );
 }
 
-const styles = StyleSheet.create({
-  list: { backgroundColor: colors.background },
-  container: { padding: 16, paddingTop: 0 },
-  empty: { textAlign: "center", color: colors.textMuted, marginTop: 24 },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    list: { backgroundColor: colors.background },
+    container: { padding: 16, paddingTop: 0 },
+    empty: { textAlign: "center", color: colors.textMuted, marginTop: 24 },
+  });

@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 
 import { ACTIVITY_TYPE_LABEL_KEYS } from "@/lib/activityTypes";
-import { colors } from "@/theme/colors";
+import { useTheme } from "@/theme/ThemeProvider";
 
 import { type MapActivity } from "../types";
 import { CircleMarker } from "./CircleMarker";
@@ -21,6 +21,7 @@ export function ActivityMarker({
   activity,
   onPress,
 }: Readonly<ActivityMarkerProps>) {
+  const { colors } = useTheme();
   const { t } = useTranslation();
   const isEvent = activity.type === "event";
 

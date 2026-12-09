@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 type FormSubmitProps = {
   label: string;
@@ -20,6 +21,7 @@ export function FormSubmit({
   hasFieldErrors,
   saveError,
 }: FormSubmitProps) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   return (
     <>
@@ -49,26 +51,27 @@ export function FormSubmit({
   );
 }
 
-const styles = StyleSheet.create({
-  formError: {
-    color: colors.danger,
-    marginTop: 8,
-    textAlign: "center",
-  },
-  button: {
-    marginTop: 16,
-    marginBottom: 32,
-    paddingVertical: 14,
-    borderRadius: 14,
-    alignItems: "center",
-    backgroundColor: colors.primary,
-  },
-  buttonDisabled: {
-    opacity: 0.6,
-  },
-  buttonText: {
-    color: colors.white,
-    fontSize: 16,
-    fontWeight: "600",
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    formError: {
+      color: colors.danger,
+      marginTop: 8,
+      textAlign: "center",
+    },
+    button: {
+      marginTop: 16,
+      marginBottom: 32,
+      paddingVertical: 14,
+      borderRadius: 14,
+      alignItems: "center",
+      backgroundColor: colors.primary,
+    },
+    buttonDisabled: {
+      opacity: 0.6,
+    },
+    buttonText: {
+      color: colors.white,
+      fontSize: 16,
+      fontWeight: "600",
+    },
+  });

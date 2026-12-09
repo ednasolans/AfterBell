@@ -4,7 +4,8 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { ErrorView } from "@/components/ErrorView";
 import { LoadingView } from "@/components/LoadingView";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import {
   formatItemKind,
@@ -35,6 +36,7 @@ export function MarketplaceItemDetail({
   onDeleted,
   renderFooter,
 }: Readonly<MarketplaceItemDetailProps>) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const query = useMarketplaceItemDetail(id);
 
@@ -89,18 +91,19 @@ export function MarketplaceItemDetail({
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
-  body: { padding: 16, gap: 8 },
-  priceRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  sold: { color: colors.textMuted, fontWeight: "700" },
-  price: { fontSize: 26, fontWeight: "800", color: colors.primaryDark },
-  kind: { color: colors.text, fontWeight: "700" },
-  description: { color: colors.textMuted, lineHeight: 22 },
-  date: { color: colors.textMuted, fontSize: 12, marginBottom: 8 },
-  notFound: { textAlign: "center", color: colors.textMuted, marginTop: 24 },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    screen: { flex: 1, backgroundColor: colors.background },
+    body: { padding: 16, gap: 8 },
+    priceRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    sold: { color: colors.textMuted, fontWeight: "700" },
+    price: { fontSize: 26, fontWeight: "800", color: colors.primaryDark },
+    kind: { color: colors.text, fontWeight: "700" },
+    description: { color: colors.textMuted, lineHeight: 22 },
+    date: { color: colors.textMuted, fontSize: 12, marginBottom: 8 },
+    notFound: { textAlign: "center", color: colors.textMuted, marginTop: 24 },
+  });

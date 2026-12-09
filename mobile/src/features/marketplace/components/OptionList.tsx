@@ -2,7 +2,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { type SelectOption } from "@/components/Select";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 type OptionListProps<T extends string> = {
   title: string;
@@ -22,6 +24,8 @@ export function OptionList<T extends string>({
   onPress,
   multiple,
 }: Readonly<OptionListProps<T>>) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   return (
     <View>
       <Text style={styles.title} accessibilityRole="header">
@@ -62,20 +66,21 @@ function optionIcon(multiple: boolean, isSelected: boolean) {
   return isSelected ? "radio-button-on" : "radio-button-off";
 }
 
-const styles = StyleSheet.create({
-  title: {
-    color: colors.text,
-    fontSize: 14,
-    fontWeight: "800",
-    marginBottom: 8,
-  },
-  options: { flexDirection: "row", flexWrap: "wrap" },
-  option: {
-    width: "50%",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    paddingVertical: 8,
-  },
-  label: { color: colors.text, fontSize: 15, flexShrink: 1 },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    title: {
+      color: colors.text,
+      fontSize: 14,
+      fontWeight: "800",
+      marginBottom: 8,
+    },
+    options: { flexDirection: "row", flexWrap: "wrap" },
+    option: {
+      width: "50%",
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      paddingVertical: 8,
+    },
+    label: { color: colors.text, fontSize: 15, flexShrink: 1 },
+  });

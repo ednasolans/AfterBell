@@ -19,7 +19,9 @@ import { useDeleteActivity } from "../hooks/useDeleteActivity";
 import { useMyActivities } from "../hooks/useMyActivities";
 import { useMyAddresses } from "../hooks/useMyAddresses";
 import { ActivityCard } from "./ActivityCard";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 type MyActivitiesListProps = {
   onCreate: () => void;
@@ -33,6 +35,8 @@ export function MyActivitiesList({
   onEdit,
   renderCardFooter,
 }: MyActivitiesListProps) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const activities = useMyActivities();
   const deleteActivity = useDeleteActivity();
@@ -135,48 +139,54 @@ export function MyActivitiesList({
   );
 }
 
-const styles = StyleSheet.create({
-  container: { padding: 16, backgroundColor: colors.background, flexGrow: 1 },
-  eyebrow: {
-    color: colors.primaryDark,
-    fontSize: 12,
-    fontWeight: "800",
-    letterSpacing: 1,
-  },
-  title: { color: colors.text, fontSize: 28, fontWeight: "800", marginTop: 4 },
-  subtitle: {
-    color: colors.textMuted,
-    fontSize: 15,
-    marginTop: 6,
-    marginBottom: 18,
-  },
-  createButton: {
-    paddingVertical: 14,
-    borderRadius: 14,
-    alignItems: "center",
-    backgroundColor: colors.primary,
-    marginBottom: 16,
-    flexDirection: "row",
-    justifyContent: "center",
-    gap: 8,
-  },
-  createButtonText: { color: colors.white, fontSize: 16, fontWeight: "700" },
-  error: { color: colors.danger, textAlign: "center", marginBottom: 12 },
-  empty: { alignItems: "center", paddingVertical: 42, paddingHorizontal: 24 },
-  emptyIcon: {
-    width: 68,
-    height: 68,
-    borderRadius: 24,
-    backgroundColor: colors.primarySoft,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 14,
-  },
-  emptyTitle: {
-    color: colors.text,
-    fontSize: 18,
-    fontWeight: "800",
-    marginBottom: 6,
-  },
-  emptyText: { color: colors.textMuted, textAlign: "center", lineHeight: 21 },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: { padding: 16, backgroundColor: colors.background, flexGrow: 1 },
+    eyebrow: {
+      color: colors.primaryDark,
+      fontSize: 12,
+      fontWeight: "800",
+      letterSpacing: 1,
+    },
+    title: {
+      color: colors.text,
+      fontSize: 28,
+      fontWeight: "800",
+      marginTop: 4,
+    },
+    subtitle: {
+      color: colors.textMuted,
+      fontSize: 15,
+      marginTop: 6,
+      marginBottom: 18,
+    },
+    createButton: {
+      paddingVertical: 14,
+      borderRadius: 14,
+      alignItems: "center",
+      backgroundColor: colors.primary,
+      marginBottom: 16,
+      flexDirection: "row",
+      justifyContent: "center",
+      gap: 8,
+    },
+    createButtonText: { color: colors.white, fontSize: 16, fontWeight: "700" },
+    error: { color: colors.danger, textAlign: "center", marginBottom: 12 },
+    empty: { alignItems: "center", paddingVertical: 42, paddingHorizontal: 24 },
+    emptyIcon: {
+      width: 68,
+      height: 68,
+      borderRadius: 24,
+      backgroundColor: colors.primarySoft,
+      alignItems: "center",
+      justifyContent: "center",
+      marginBottom: 14,
+    },
+    emptyTitle: {
+      color: colors.text,
+      fontSize: 18,
+      fontWeight: "800",
+      marginBottom: 6,
+    },
+    emptyText: { color: colors.textMuted, textAlign: "center", lineHeight: 21 },
+  });

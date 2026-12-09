@@ -13,7 +13,8 @@ import {
 import { ErrorView } from "@/components/ErrorView";
 import { LoadingView } from "@/components/LoadingView";
 import { formatDate } from "@/lib/dates";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { isActiveStatus } from "../enrolmentRules";
 import { toEnrolmentErrorMessage } from "../enrolmentErrors";
@@ -29,6 +30,7 @@ type MyEnrolmentRequestsListProps = {
 export function MyEnrolmentRequestsList({
   onExplore,
 }: Readonly<MyEnrolmentRequestsListProps>) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const requests = useMyEnrolmentRequests();
   const cancel = useCancelEnrolmentRequest();
@@ -142,24 +144,25 @@ export function MyEnrolmentRequestsList({
   );
 }
 
-const styles = StyleSheet.create({
-  list: { backgroundColor: colors.background },
-  container: { padding: 16, gap: 12 },
-  card: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 16,
-    padding: 14,
-    gap: 6,
-  },
-  row: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
-  title: { flex: 1, fontSize: 16, fontWeight: "800", color: colors.text },
-  text: { color: colors.textMuted },
-  message: { color: colors.text, fontStyle: "italic" },
-  unavailable: { color: colors.danger, fontWeight: "700" },
-  cancel: { color: colors.danger, fontWeight: "700", marginTop: 4 },
-  error: { color: colors.danger, textAlign: "center", marginBottom: 8 },
-  empty: { alignItems: "center", gap: 8, marginTop: 24 },
-  link: { color: colors.primaryDark, fontWeight: "700" },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    list: { backgroundColor: colors.background },
+    container: { padding: 16, gap: 12 },
+    card: {
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 16,
+      padding: 14,
+      gap: 6,
+    },
+    row: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
+    title: { flex: 1, fontSize: 16, fontWeight: "800", color: colors.text },
+    text: { color: colors.textMuted },
+    message: { color: colors.text, fontStyle: "italic" },
+    unavailable: { color: colors.danger, fontWeight: "700" },
+    cancel: { color: colors.danger, fontWeight: "700", marginTop: 4 },
+    error: { color: colors.danger, textAlign: "center", marginBottom: 8 },
+    empty: { alignItems: "center", gap: 8, marginTop: 24 },
+    link: { color: colors.primaryDark, fontWeight: "700" },
+  });

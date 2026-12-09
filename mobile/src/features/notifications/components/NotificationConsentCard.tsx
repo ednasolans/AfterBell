@@ -9,7 +9,9 @@ import {
   View,
 } from "react-native";
 
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import {
   type ConsentResult,
@@ -26,6 +28,8 @@ function noticeKey(failed: boolean, result: ConsentResult | undefined) {
 // Consent for the notifications of new activities (#162). They are off until
 // the user turns them on here; nothing is sent without it.
 export function NotificationConsentCard() {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const { enabled, isLoading, isSaving, result, error, setEnabled } =
     useNotificationConsent();
@@ -60,22 +64,23 @@ export function NotificationConsentCard() {
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 16,
-    gap: 8,
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  title: { color: colors.text, fontSize: 16, fontWeight: "600" },
-  text: { color: colors.textMuted, fontSize: 14 },
-  notice: { color: colors.danger, fontSize: 14 },
-  link: { color: colors.primaryDark, fontSize: 14, fontWeight: "600" },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    card: {
+      backgroundColor: colors.surface,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: 16,
+      gap: 8,
+    },
+    row: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    title: { color: colors.text, fontSize: 16, fontWeight: "600" },
+    text: { color: colors.textMuted, fontSize: 14 },
+    notice: { color: colors.danger, fontSize: 14 },
+    link: { color: colors.primaryDark, fontSize: 14, fontWeight: "600" },
+  });

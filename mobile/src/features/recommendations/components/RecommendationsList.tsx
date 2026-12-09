@@ -3,7 +3,8 @@ import { FlatList, StyleSheet, Text, View } from "react-native";
 
 import { ErrorView } from "@/components/ErrorView";
 import { LoadingView } from "@/components/LoadingView";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { loadNextPage, useRecommendations } from "../hooks/useRecommendations";
 import { NextPageFooter } from "./NextPageFooter";
@@ -30,6 +31,7 @@ export function RecommendationsList({
   onOpen,
   actions,
 }: Readonly<RecommendationsListProps>) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const recommendations = useRecommendations(profileId, profileReady);
 
@@ -85,9 +87,10 @@ export function RecommendationsList({
   );
 }
 
-const styles = StyleSheet.create({
-  list: { backgroundColor: colors.background },
-  container: { padding: 16 },
-  status: { padding: 16 },
-  empty: { textAlign: "center", color: colors.textMuted, marginTop: 24 },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    list: { backgroundColor: colors.background },
+    container: { padding: 16 },
+    status: { padding: 16 },
+    empty: { textAlign: "center", color: colors.textMuted, marginTop: 24 },
+  });

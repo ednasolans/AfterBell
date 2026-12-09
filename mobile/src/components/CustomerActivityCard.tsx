@@ -6,7 +6,9 @@ import { type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { ACTIVITY_TYPE_LABEL_KEYS } from "@/lib/activityTypes";
 import { type Activity, isFinished } from "@/lib/activity";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 import { type TimeSlot } from "@/lib/schedule";
 
 import {
@@ -56,6 +58,8 @@ export function CustomerActivityCard({
   accessory,
   onPress,
 }: Readonly<CustomerActivityCardProps>) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const { label: categoryLabel } = useCategoryLabels();
   const image = activityImage(activity.category);
@@ -150,6 +154,8 @@ function IconChip({
   icon: "time-outline" | "calendar-outline";
   text: string;
 }) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={[styles.chip, styles.iconChip]}>
       <Ionicons name={icon} size={13} color={colors.textMuted} />
@@ -158,81 +164,86 @@ function IconChip({
   );
 }
 
-const styles = StyleSheet.create({
-  wrapper: { marginBottom: 12 },
-  card: {
-    overflow: "hidden",
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 20,
-    shadowColor: "#17342f",
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
-  },
-  pressed: { opacity: 0.8 },
-  unavailable: { opacity: 0.6 },
-  imageWrap: { height: 130, position: "relative" },
-  image: { width: "100%", height: "100%" },
-  categoryBadge: {
-    position: "absolute",
-    left: 12,
-    top: 12,
-    backgroundColor: colors.white,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 10,
-  },
-  categoryText: { color: colors.primaryDark, fontSize: 12, fontWeight: "800" },
-  finishedBadge: {
-    position: "absolute",
-    left: 12,
-    bottom: 12,
-    backgroundColor: colors.danger,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 10,
-  },
-  finishedText: { color: colors.white, fontSize: 12, fontWeight: "800" },
-  accessory: { position: "absolute", right: 13, top: 13 },
-  body: { padding: 16, gap: 8 },
-  title: { fontSize: 18, fontWeight: "800", color: colors.text },
-  typeLabel: { color: colors.primaryDark, fontWeight: "700" },
-  providerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 12,
-  },
-  provider: { flex: 1, color: colors.textMuted, fontSize: 14 },
-  price: { color: colors.primaryDark, fontSize: 15, fontWeight: "800" },
-  suitable: { flexDirection: "row", alignItems: "center", gap: 6 },
-  suitableText: {
-    flex: 1,
-    color: colors.primaryDark,
-    fontSize: 13,
-    fontWeight: "700",
-  },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 2 },
-  chip: {
-    borderRadius: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    fontSize: 12,
-    overflow: "hidden",
-  },
-  ageChip: {
-    backgroundColor: colors.primarySoft,
-    color: colors.primaryDark,
-    fontWeight: "700",
-  },
-  iconChip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    backgroundColor: colors.surfaceMuted,
-  },
-  chipText: { color: colors.textMuted, fontSize: 12, fontWeight: "600" },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    wrapper: { marginBottom: 12 },
+    card: {
+      overflow: "hidden",
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 20,
+      shadowColor: "#17342f",
+      shadowOpacity: 0.06,
+      shadowRadius: 10,
+      shadowOffset: { width: 0, height: 4 },
+      elevation: 2,
+    },
+    pressed: { opacity: 0.8 },
+    unavailable: { opacity: 0.6 },
+    imageWrap: { height: 130, position: "relative" },
+    image: { width: "100%", height: "100%" },
+    categoryBadge: {
+      position: "absolute",
+      left: 12,
+      top: 12,
+      backgroundColor: colors.white,
+      paddingHorizontal: 10,
+      paddingVertical: 6,
+      borderRadius: 10,
+    },
+    categoryText: {
+      color: colors.primaryDark,
+      fontSize: 12,
+      fontWeight: "800",
+    },
+    finishedBadge: {
+      position: "absolute",
+      left: 12,
+      bottom: 12,
+      backgroundColor: colors.danger,
+      paddingHorizontal: 10,
+      paddingVertical: 6,
+      borderRadius: 10,
+    },
+    finishedText: { color: colors.white, fontSize: 12, fontWeight: "800" },
+    accessory: { position: "absolute", right: 13, top: 13 },
+    body: { padding: 16, gap: 8 },
+    title: { fontSize: 18, fontWeight: "800", color: colors.text },
+    typeLabel: { color: colors.primaryDark, fontWeight: "700" },
+    providerRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 12,
+    },
+    provider: { flex: 1, color: colors.textMuted, fontSize: 14 },
+    price: { color: colors.primaryDark, fontSize: 15, fontWeight: "800" },
+    suitable: { flexDirection: "row", alignItems: "center", gap: 6 },
+    suitableText: {
+      flex: 1,
+      color: colors.primaryDark,
+      fontSize: 13,
+      fontWeight: "700",
+    },
+    chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 2 },
+    chip: {
+      borderRadius: 8,
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+      fontSize: 12,
+      overflow: "hidden",
+    },
+    ageChip: {
+      backgroundColor: colors.primarySoft,
+      color: colors.primaryDark,
+      fontWeight: "700",
+    },
+    iconChip: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 4,
+      backgroundColor: colors.surfaceMuted,
+    },
+    chipText: { color: colors.textMuted, fontSize: 12, fontWeight: "600" },
+  });

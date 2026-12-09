@@ -6,7 +6,8 @@ import { FilterPanel } from "@/components/filters/FilterPanel";
 import { LoadingView } from "@/components/LoadingView";
 import { type AgeBounds } from "@/lib/ages";
 import { useProfileSearchFilters } from "@/lib/useProfileSearchFilters";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { useStartRegion } from "../hooks/useStartRegion";
 import { DEFAULT_REGION } from "../region";
@@ -23,6 +24,7 @@ type MapTabProps = {
 // its own, separate from the ones of the home. It waits for the location of
 // the phone so the map opens around the family instead of jumping there.
 export function MapTab({ profileAges = null, onOpen }: Readonly<MapTabProps>) {
+  const styles = useThemedStyles(createStyles);
   const { data, isPending } = useStartRegion();
   const [filters, setFilters] = useProfileSearchFilters(profileAges);
   const [isPanelOpen, setIsPanelOpen] = useState(false);
@@ -60,8 +62,9 @@ export function MapTab({ profileAges = null, onOpen }: Readonly<MapTabProps>) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  // The bar has a bottom margin for the lists; here it sits on the map
-  filters: { paddingTop: 8 },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.background },
+    // The bar has a bottom margin for the lists; here it sits on the map
+    filters: { paddingTop: 8 },
+  });

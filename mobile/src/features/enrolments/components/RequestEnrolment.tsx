@@ -9,7 +9,9 @@ import {
 } from "react-native";
 
 import { type Activity } from "@/lib/activity";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import {
   activeRequestsFor,
@@ -35,6 +37,7 @@ function LinkButton({
   label,
   onPress,
 }: Readonly<{ label: string; onPress: () => void }>) {
+  const styles = useThemedStyles(createStyles);
   return (
     <Pressable accessibilityRole="button" onPress={onPress} hitSlop={8}>
       <Text style={styles.link}>{label}</Text>
@@ -50,6 +53,8 @@ export function RequestEnrolment({
   onAddProfile,
   onOpenRequests,
 }: Readonly<RequestEnrolmentProps>) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const requests = useMyEnrolmentRequests();
   const profiles = useEnrolmentProfiles();
@@ -161,19 +166,20 @@ export function RequestEnrolment({
   );
 }
 
-const styles = StyleSheet.create({
-  container: { marginTop: 16, gap: 10 },
-  title: { fontSize: 20, fontWeight: "800", color: colors.text },
-  text: { color: colors.textMuted, lineHeight: 21 },
-  confirmation: { color: colors.primaryDark, fontWeight: "700" },
-  requests: { gap: 6 },
-  requestRow: { flexDirection: "row", justifyContent: "space-between" },
-  link: { color: colors.primaryDark, fontWeight: "700", marginTop: 4 },
-  button: {
-    paddingVertical: 14,
-    borderRadius: 14,
-    alignItems: "center",
-    backgroundColor: colors.primary,
-  },
-  buttonText: { color: colors.white, fontSize: 16, fontWeight: "600" },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: { marginTop: 16, gap: 10 },
+    title: { fontSize: 20, fontWeight: "800", color: colors.text },
+    text: { color: colors.textMuted, lineHeight: 21 },
+    confirmation: { color: colors.primaryDark, fontWeight: "700" },
+    requests: { gap: 6 },
+    requestRow: { flexDirection: "row", justifyContent: "space-between" },
+    link: { color: colors.primaryDark, fontWeight: "700", marginTop: 4 },
+    button: {
+      paddingVertical: 14,
+      borderRadius: 14,
+      alignItems: "center",
+      backgroundColor: colors.primary,
+    },
+    buttonText: { color: colors.white, fontSize: 16, fontWeight: "600" },
+  });

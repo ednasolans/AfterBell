@@ -4,7 +4,9 @@ import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { ErrorView } from "@/components/ErrorView";
 import { LoadingView } from "@/components/LoadingView";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { useMyMarketplaceItems } from "../hooks/useMyMarketplaceItems";
 import { type MarketplaceItem } from "../types";
@@ -27,6 +29,7 @@ function ItemRow({
   onOpen: (id: string) => void;
   onEdit: (id: string) => void;
 }) {
+  const styles = useThemedStyles(createStyles);
   // The buttons are outside the pressable row: a button inside another one
   // is not reachable with a screen reader. "Mark as sold" goes at the right
   // of the row, where a sold item shows its "Sold" label.
@@ -62,6 +65,8 @@ export function MyMarketplaceItems({
   onOpen,
   onEdit,
 }: MyMarketplaceItemsProps) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const items = useMyMarketplaceItems();
 
@@ -121,57 +126,58 @@ export function MyMarketplaceItems({
   );
 }
 
-const styles = StyleSheet.create({
-  container: { padding: 16, backgroundColor: colors.background, flexGrow: 1 },
-  eyebrow: {
-    color: colors.primaryDark,
-    fontSize: 12,
-    fontWeight: "800",
-    letterSpacing: 1,
-  },
-  title: {
-    color: colors.text,
-    fontSize: 28,
-    fontWeight: "800",
-    marginTop: 4,
-    marginBottom: 14,
-  },
-  createButton: {
-    paddingVertical: 14,
-    borderRadius: 14,
-    backgroundColor: colors.primary,
-    marginBottom: 16,
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    gap: 8,
-  },
-  createButtonText: { color: colors.white, fontSize: 16, fontWeight: "700" },
-  empty: { alignItems: "center", paddingVertical: 42, paddingHorizontal: 24 },
-  emptyTitle: {
-    color: colors.text,
-    fontSize: 18,
-    fontWeight: "800",
-    marginBottom: 6,
-  },
-  emptyText: { color: colors.textMuted, textAlign: "center" },
-  // One card per item, with its buttons inside, so that the buttons of an item
-  // are not mistaken for the ones of the next item
-  row: {
-    marginBottom: 14,
-    borderRadius: 14,
-    overflow: "hidden",
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  top: { flexDirection: "row", alignItems: "center" },
-  summary: { flex: 1 },
-  markAsSold: { width: 112, marginRight: 10 },
-  actions: {
-    padding: 10,
-    paddingTop: 8,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: { padding: 16, backgroundColor: colors.background, flexGrow: 1 },
+    eyebrow: {
+      color: colors.primaryDark,
+      fontSize: 12,
+      fontWeight: "800",
+      letterSpacing: 1,
+    },
+    title: {
+      color: colors.text,
+      fontSize: 28,
+      fontWeight: "800",
+      marginTop: 4,
+      marginBottom: 14,
+    },
+    createButton: {
+      paddingVertical: 14,
+      borderRadius: 14,
+      backgroundColor: colors.primary,
+      marginBottom: 16,
+      flexDirection: "row",
+      justifyContent: "center",
+      alignItems: "center",
+      gap: 8,
+    },
+    createButtonText: { color: colors.white, fontSize: 16, fontWeight: "700" },
+    empty: { alignItems: "center", paddingVertical: 42, paddingHorizontal: 24 },
+    emptyTitle: {
+      color: colors.text,
+      fontSize: 18,
+      fontWeight: "800",
+      marginBottom: 6,
+    },
+    emptyText: { color: colors.textMuted, textAlign: "center" },
+    // One card per item, with its buttons inside, so that the buttons of an item
+    // are not mistaken for the ones of the next item
+    row: {
+      marginBottom: 14,
+      borderRadius: 14,
+      overflow: "hidden",
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    top: { flexDirection: "row", alignItems: "center" },
+    summary: { flex: 1 },
+    markAsSold: { width: 112, marginRight: 10 },
+    actions: {
+      padding: 10,
+      paddingTop: 8,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+    },
+  });

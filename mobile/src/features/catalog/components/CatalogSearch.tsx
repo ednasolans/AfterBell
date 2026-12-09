@@ -29,7 +29,8 @@ import {
 } from "@/lib/searchText";
 import { useDebouncedValue } from "@/lib/useDebouncedValue";
 import { useProfileSearchFilters } from "@/lib/useProfileSearchFilters";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { type CatalogMode } from "../catalogMode";
 import { NO_EVENT_FILTERS } from "../eventFilters";
@@ -67,6 +68,7 @@ export function CatalogSearch({
   listHeader,
   ref,
 }: Readonly<CatalogSearchProps>) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const [mode, setMode] = useState<CatalogMode>("activities");
   const [eventFilters, setEventFilters] = useState(NO_EVENT_FILTERS);
@@ -198,40 +200,41 @@ export function CatalogSearch({
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1 },
-  switch: {
-    flexDirection: "row",
-    marginHorizontal: 16,
-    marginVertical: 8,
-    padding: 4,
-    gap: 4,
-    borderRadius: 16,
-    backgroundColor: colors.surfaceMuted,
-  },
-  option: {
-    flex: 1,
-    minHeight: 44,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 12,
-  },
-  selectedOption: { backgroundColor: colors.primarySoft },
-  optionLabel: { color: colors.primaryDark, fontWeight: "700" },
-  // The list has a side padding of 16; the filter rows draw their own, and
-  // scroll sideways from edge to edge
-  fullWidth: { marginHorizontal: -16 },
-  sectionTitle: {
-    color: colors.text,
-    fontSize: 20,
-    fontWeight: "800",
-    marginTop: 4,
-    marginBottom: 10,
-  },
-  invalid: {
-    color: colors.danger,
-    marginHorizontal: 16,
-    marginTop: 6,
-    marginBottom: 6,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: { flex: 1 },
+    switch: {
+      flexDirection: "row",
+      marginHorizontal: 16,
+      marginVertical: 8,
+      padding: 4,
+      gap: 4,
+      borderRadius: 16,
+      backgroundColor: colors.surfaceMuted,
+    },
+    option: {
+      flex: 1,
+      minHeight: 44,
+      alignItems: "center",
+      justifyContent: "center",
+      borderRadius: 12,
+    },
+    selectedOption: { backgroundColor: colors.primarySoft },
+    optionLabel: { color: colors.primaryDark, fontWeight: "700" },
+    // The list has a side padding of 16; the filter rows draw their own, and
+    // scroll sideways from edge to edge
+    fullWidth: { marginHorizontal: -16 },
+    sectionTitle: {
+      color: colors.text,
+      fontSize: 20,
+      fontWeight: "800",
+      marginTop: 4,
+      marginBottom: 10,
+    },
+    invalid: {
+      color: colors.danger,
+      marginHorizontal: 16,
+      marginTop: 6,
+      marginBottom: 6,
+    },
+  });

@@ -4,7 +4,9 @@ import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { ErrorView } from "@/components/ErrorView";
 import { LoadingView } from "@/components/LoadingView";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { useFavouritesProfileId } from "../favouritesProfile";
 import { useFavourites } from "../hooks/useFavourites";
@@ -21,6 +23,8 @@ export function FavouritesList({
   onOpen,
   onExplore,
 }: Readonly<FavouritesListProps>) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const favourites = useFavourites();
   const profileId = useFavouritesProfileId();
@@ -82,10 +86,11 @@ export function FavouritesList({
   );
 }
 
-const styles = StyleSheet.create({
-  list: { backgroundColor: colors.background },
-  container: { padding: 16, paddingTop: 8 },
-  empty: { alignItems: "center", gap: 8, marginTop: 32 },
-  emptyText: { color: colors.textMuted },
-  link: { color: colors.primaryDark, fontWeight: "700" },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    list: { backgroundColor: colors.background },
+    container: { padding: 16, paddingTop: 8 },
+    empty: { alignItems: "center", gap: 8, marginTop: 32 },
+    emptyText: { color: colors.textMuted },
+    link: { color: colors.primaryDark, fontWeight: "700" },
+  });

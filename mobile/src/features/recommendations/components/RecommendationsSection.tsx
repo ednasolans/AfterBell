@@ -9,7 +9,8 @@ import {
 } from "react-native";
 
 import { ErrorView } from "@/components/ErrorView";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { loadNextPage, useRecommendations } from "../hooks/useRecommendations";
 import { NextPageFooter } from "./NextPageFooter";
@@ -43,6 +44,7 @@ export function RecommendationsSection({
   onSeeAll,
   actions,
 }: Readonly<RecommendationsSectionProps>) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const recommendations = useRecommendations(profileId, profileReady);
 
@@ -128,6 +130,7 @@ export function RecommendationsSection({
 }
 
 function SectionTitle() {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   return (
     <Text style={styles.title} accessibilityRole="header">
@@ -137,24 +140,26 @@ function SectionTitle() {
 }
 
 function Separator() {
+  const styles = useThemedStyles(createStyles);
   return <View style={styles.separator} />;
 }
 
-const styles = StyleSheet.create({
-  section: { marginBottom: 8 },
-  titleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  title: {
-    color: colors.text,
-    fontSize: 20,
-    fontWeight: "800",
-    marginBottom: 10,
-  },
-  seeAll: { color: colors.primaryDark, fontWeight: "700", marginBottom: 10 },
-  loading: { paddingVertical: 24 },
-  card: { width: CARD_WIDTH },
-  separator: { width: 12 },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    section: { marginBottom: 8 },
+    titleRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    title: {
+      color: colors.text,
+      fontSize: 20,
+      fontWeight: "800",
+      marginBottom: 10,
+    },
+    seeAll: { color: colors.primaryDark, fontWeight: "700", marginBottom: 10 },
+    loading: { paddingVertical: 24 },
+    card: { width: CARD_WIDTH },
+    separator: { width: 12 },
+  });

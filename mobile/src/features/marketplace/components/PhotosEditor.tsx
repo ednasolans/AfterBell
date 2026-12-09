@@ -5,7 +5,9 @@ import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import LoadingButton from "@/components/LoadingButton";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { photoUrl } from "../api/photoStorage";
 import { pickFromLibrary, takePhoto, type PickResult } from "../photoPicker";
@@ -27,6 +29,8 @@ function photoKey(photo: ItemPhoto): string {
 }
 
 export function PhotosEditor({ photos, onChange, error }: PhotosEditorProps) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   // Why some photos were not added (UI state, not part of the form)
   const [pickMessage, setPickMessage] = useState<string | null>(null);
@@ -92,20 +96,21 @@ export function PhotosEditor({ photos, onChange, error }: PhotosEditorProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { marginBottom: 16 },
-  title: { color: colors.text, fontSize: 19, fontWeight: "800" },
-  help: { color: colors.textMuted, marginTop: 2, marginBottom: 10 },
-  thumbnails: { gap: 10, paddingTop: 8, paddingRight: 8 },
-  thumbnail: { width: 88, height: 88 },
-  image: {
-    width: 88,
-    height: 88,
-    borderRadius: 12,
-    backgroundColor: colors.surfaceMuted,
-  },
-  remove: { position: "absolute", top: -8, right: -8 },
-  buttons: { flexDirection: "row", gap: 10, marginTop: 12 },
-  button: { flex: 1 },
-  error: { color: colors.danger, fontSize: 12, marginTop: 6 },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: { marginBottom: 16 },
+    title: { color: colors.text, fontSize: 19, fontWeight: "800" },
+    help: { color: colors.textMuted, marginTop: 2, marginBottom: 10 },
+    thumbnails: { gap: 10, paddingTop: 8, paddingRight: 8 },
+    thumbnail: { width: 88, height: 88 },
+    image: {
+      width: 88,
+      height: 88,
+      borderRadius: 12,
+      backgroundColor: colors.surfaceMuted,
+    },
+    remove: { position: "absolute", top: -8, right: -8 },
+    buttons: { flexDirection: "row", gap: 10, marginTop: 12 },
+    button: { flex: 1 },
+    error: { color: colors.danger, fontSize: 12, marginTop: 6 },
+  });

@@ -3,11 +3,12 @@ import { StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 
 import LoadingButton from "@/components/LoadingButton";
-import { authStyles } from "@/features/auth/authStyles";
+import { useAuthStyles } from "@/features/auth/authStyles";
 
 // Cover screen: the entry point for users without a session.
 // Signed-in users never see it: AuthGate sends them to their own area.
 export default function Index() {
+  const authStyles = useAuthStyles();
   const { t } = useTranslation();
   const router = useRouter();
 

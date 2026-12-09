@@ -3,7 +3,8 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { DateField } from "@/components/DateField";
 import { MultiSelect } from "@/components/MultiSelect";
 import { EVENT_TYPE_OPTIONS } from "@/lib/eventTypes";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { type EventFilters, NO_EVENT_FILTERS } from "../eventFilters";
 
@@ -14,6 +15,7 @@ export function EventFilterFields({
   filters: EventFilters;
   onChange: (filters: EventFilters) => void;
 }>) {
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.container}>
       <MultiSelect
@@ -54,7 +56,8 @@ export function EventFilterFields({
   );
 }
 
-const styles = StyleSheet.create({
-  container: { gap: 8, marginBottom: 8 },
-  reset: { color: colors.primaryDark, fontWeight: "700", paddingVertical: 8 },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: { gap: 8, marginBottom: 8 },
+    reset: { color: colors.primaryDark, fontWeight: "700", paddingVertical: 8 },
+  });

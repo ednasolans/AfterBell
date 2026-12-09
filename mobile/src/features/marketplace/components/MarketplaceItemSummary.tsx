@@ -2,7 +2,8 @@ import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { photoUrl } from "../api/photoStorage";
 import { formatItemKind, formatItemPrice } from "../format";
@@ -17,6 +18,7 @@ type MarketplaceItemSummaryProps = {
 export function MarketplaceItemSummary({
   item,
 }: Readonly<MarketplaceItemSummaryProps>) {
+  const styles = useThemedStyles(createStyles);
   // Subscribes to the language: the price and the kind are translated texts
   useTranslation();
   return (
@@ -40,22 +42,23 @@ export function MarketplaceItemSummary({
   );
 }
 
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    padding: 10,
-  },
-  photo: {
-    width: 64,
-    height: 64,
-    borderRadius: 10,
-    backgroundColor: colors.surfaceMuted,
-  },
-  rowText: { flex: 1, gap: 2 },
-  rowTitle: { color: colors.text, fontSize: 16, fontWeight: "700" },
-  rowPrice: { color: colors.primaryDark, fontWeight: "700" },
-  rowMeta: { color: colors.textMuted, fontSize: 12 },
-  sold: { color: colors.textMuted, fontWeight: "700" },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    row: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      padding: 10,
+    },
+    photo: {
+      width: 64,
+      height: 64,
+      borderRadius: 10,
+      backgroundColor: colors.surfaceMuted,
+    },
+    rowText: { flex: 1, gap: 2 },
+    rowTitle: { color: colors.text, fontSize: 16, fontWeight: "700" },
+    rowPrice: { color: colors.primaryDark, fontWeight: "700" },
+    rowMeta: { color: colors.textMuted, fontSize: 12 },
+    sold: { color: colors.textMuted, fontWeight: "700" },
+  });

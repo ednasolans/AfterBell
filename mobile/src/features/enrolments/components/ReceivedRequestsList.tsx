@@ -14,7 +14,8 @@ import {
 import { ErrorView } from "@/components/ErrorView";
 import { LoadingView } from "@/components/LoadingView";
 import { formatDate } from "@/lib/dates";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import {
   formatPlaces,
@@ -48,6 +49,7 @@ type ChipProps = {
 };
 
 function Chip({ label, selected, onPress }: Readonly<ChipProps>) {
+  const styles = useThemedStyles(createStyles);
   return (
     <Pressable
       onPress={onPress}
@@ -67,6 +69,7 @@ function Chip({ label, selected, onPress }: Readonly<ChipProps>) {
 export function ReceivedRequestsList({
   initialActivityId = null,
 }: Readonly<ReceivedRequestsListProps>) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const [filters, setFilters] = useState<ReceivedRequestFilters>({
     activityId: initialActivityId,
@@ -310,53 +313,54 @@ export function ReceivedRequestsList({
   );
 }
 
-const styles = StyleSheet.create({
-  list: { backgroundColor: colors.background },
-  container: { padding: 16, gap: 12 },
-  header: { gap: 8 },
-  filterLabel: { color: colors.textMuted, fontWeight: "700", fontSize: 12 },
-  chips: { gap: 8, paddingBottom: 4 },
-  chip: {
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  chipSelected: {
-    backgroundColor: colors.primarySoft,
-    borderColor: colors.primary,
-  },
-  chipText: { color: colors.text, fontWeight: "600" },
-  chipTextSelected: { color: colors.primaryDark, fontWeight: "800" },
-  summary: { color: colors.text, fontWeight: "800", marginTop: 4 },
-  card: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 16,
-    padding: 14,
-    gap: 6,
-  },
-  row: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
-  title: { flex: 1, fontSize: 16, fontWeight: "800", color: colors.text },
-  activity: { color: colors.primaryDark, fontWeight: "700" },
-  text: { color: colors.textMuted },
-  message: { color: colors.text, fontStyle: "italic" },
-  full: { color: colors.danger, fontWeight: "700" },
-  actions: { flexDirection: "row", gap: 10, marginTop: 6 },
-  button: {
-    flex: 1,
-    alignItems: "center",
-    paddingVertical: 10,
-    borderRadius: 12,
-  },
-  accept: { backgroundColor: colors.primary },
-  acceptText: { color: colors.white, fontWeight: "800" },
-  reject: { borderWidth: 1, borderColor: colors.danger },
-  rejectText: { color: colors.danger, fontWeight: "800" },
-  disabled: { opacity: 0.5 },
-  error: { color: colors.danger, textAlign: "center" },
-  empty: { textAlign: "center", color: colors.textMuted, marginTop: 24 },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    list: { backgroundColor: colors.background },
+    container: { padding: 16, gap: 12 },
+    header: { gap: 8 },
+    filterLabel: { color: colors.textMuted, fontWeight: "700", fontSize: 12 },
+    chips: { gap: 8, paddingBottom: 4 },
+    chip: {
+      paddingHorizontal: 12,
+      paddingVertical: 7,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.surface,
+    },
+    chipSelected: {
+      backgroundColor: colors.primarySoft,
+      borderColor: colors.primary,
+    },
+    chipText: { color: colors.text, fontWeight: "600" },
+    chipTextSelected: { color: colors.primaryDark, fontWeight: "800" },
+    summary: { color: colors.text, fontWeight: "800", marginTop: 4 },
+    card: {
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 16,
+      padding: 14,
+      gap: 6,
+    },
+    row: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
+    title: { flex: 1, fontSize: 16, fontWeight: "800", color: colors.text },
+    activity: { color: colors.primaryDark, fontWeight: "700" },
+    text: { color: colors.textMuted },
+    message: { color: colors.text, fontStyle: "italic" },
+    full: { color: colors.danger, fontWeight: "700" },
+    actions: { flexDirection: "row", gap: 10, marginTop: 6 },
+    button: {
+      flex: 1,
+      alignItems: "center",
+      paddingVertical: 10,
+      borderRadius: 12,
+    },
+    accept: { backgroundColor: colors.primary },
+    acceptText: { color: colors.white, fontWeight: "800" },
+    reject: { borderWidth: 1, borderColor: colors.danger },
+    rejectText: { color: colors.danger, fontWeight: "800" },
+    disabled: { opacity: 0.5 },
+    error: { color: colors.danger, textAlign: "center" },
+    empty: { textAlign: "center", color: colors.textMuted, marginTop: 24 },
+  });

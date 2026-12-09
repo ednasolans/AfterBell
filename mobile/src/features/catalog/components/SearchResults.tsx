@@ -13,7 +13,8 @@ import {
 import { ErrorView } from "@/components/ErrorView";
 import { LoadingView } from "@/components/LoadingView";
 import { type SearchFilters } from "@/lib/searchFilters";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 import { SearchSummary } from "@/features/search-summary/components/SearchSummary";
 
 import { matchesCatalogMode, type CatalogMode } from "../catalogMode";
@@ -74,6 +75,7 @@ export function SearchResults({
   onOpen,
   header,
 }: Readonly<SearchResultsProps>) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const results = useSearchActivities(query, filters);
   const count = useSearchCount(query, filters);
@@ -192,6 +194,7 @@ type SearchFooterProps = {
 
 // Below the results: a spinner while the next page loads, or a retry if it failed
 function SearchFooter({ loading, failed, onRetry }: SearchFooterProps) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   if (loading) {
     return (
@@ -214,18 +217,19 @@ function SearchFooter({ loading, failed, onRetry }: SearchFooterProps) {
   return null;
 }
 
-const styles = StyleSheet.create({
-  list: { backgroundColor: colors.background },
-  container: { padding: 16, paddingTop: 0 },
-  scope: { color: colors.textMuted, fontSize: 12, marginBottom: 4 },
-  count: {
-    color: colors.textMuted,
-    fontWeight: "700",
-    marginBottom: 8,
-  },
-  empty: { alignItems: "center", marginTop: 24, gap: 6 },
-  emptyTitle: { color: colors.text, fontWeight: "700", textAlign: "center" },
-  emptyHint: { color: colors.textMuted, textAlign: "center" },
-  footer: { alignItems: "center", paddingVertical: 16, gap: 6 },
-  retry: { color: colors.primaryDark, fontWeight: "700" },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    list: { backgroundColor: colors.background },
+    container: { padding: 16, paddingTop: 0 },
+    scope: { color: colors.textMuted, fontSize: 12, marginBottom: 4 },
+    count: {
+      color: colors.textMuted,
+      fontWeight: "700",
+      marginBottom: 8,
+    },
+    empty: { alignItems: "center", marginTop: 24, gap: 6 },
+    emptyTitle: { color: colors.text, fontWeight: "700", textAlign: "center" },
+    emptyHint: { color: colors.textMuted, textAlign: "center" },
+    footer: { alignItems: "center", paddingVertical: 16, gap: 6 },
+    retry: { color: colors.primaryDark, fontWeight: "700" },
+  });

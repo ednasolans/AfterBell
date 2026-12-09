@@ -3,7 +3,9 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
 import { formatAmount } from "@/lib/price";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { nudgePriceRange, priceRangeToFilters } from "../filters";
 
@@ -28,6 +30,7 @@ type ThumbProps = {
 // One thumb of the slider. Screen readers cannot drag it: they move it one
 // euro at a time with the increment and decrement actions.
 function Thumb({ index, low, high, top, onChange }: Readonly<ThumbProps>) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const value = index === 0 ? low : high;
   return (
@@ -60,6 +63,8 @@ export function PriceRangeField({
   priceMax,
   onChange,
 }: Readonly<PriceRangeFieldProps>) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const low = priceMin ?? 0;
   // The top can go down when items are sold: a limit above it is not shown
@@ -99,22 +104,23 @@ export function PriceRangeField({
   );
 }
 
-const styles = StyleSheet.create({
-  title: {
-    color: colors.text,
-    fontSize: 14,
-    fontWeight: "800",
-    marginBottom: 4,
-  },
-  range: { color: colors.primaryDark, fontWeight: "700" },
-  // Room for the thumbs at both ends
-  slider: { paddingHorizontal: 12 },
-  thumb: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: colors.primary,
-    borderWidth: 2,
-    borderColor: colors.white,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    title: {
+      color: colors.text,
+      fontSize: 14,
+      fontWeight: "800",
+      marginBottom: 4,
+    },
+    range: { color: colors.primaryDark, fontWeight: "700" },
+    // Room for the thumbs at both ends
+    slider: { paddingHorizontal: 12 },
+    thumb: {
+      width: 24,
+      height: 24,
+      borderRadius: 12,
+      backgroundColor: colors.primary,
+      borderWidth: 2,
+      borderColor: colors.white,
+    },
+  });

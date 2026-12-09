@@ -8,7 +8,9 @@ import { ACTIVITY_TYPE_LABEL_KEYS } from "@/lib/activityTypes";
 import { activityImage } from "@/lib/activityVisuals";
 import { formatDateRange } from "@/lib/dates";
 import { useCategoryLabels } from "@/lib/useCategoryLabels";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { type MapActivity } from "../types";
 
@@ -23,6 +25,8 @@ export function MapPreviewCard({
   activity,
   onPress,
 }: Readonly<MapPreviewCardProps>) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const { label: categoryLabel } = useCategoryLabels();
   const dates = formatDateRange(activity.startDate, activity.endDate);
@@ -66,23 +70,24 @@ export function MapPreviewCard({
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    padding: 10,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 16,
-  },
-  pressed: { opacity: 0.8 },
-  image: { width: 72, height: 72, borderRadius: 12 },
-  body: { flex: 1, gap: 3 },
-  title: { color: colors.text, fontSize: 16, fontWeight: "800" },
-  type: { color: colors.primaryDark, fontSize: 13, fontWeight: "700" },
-  dates: { flexDirection: "row", alignItems: "center", gap: 4 },
-  datesText: { color: colors.textMuted, fontSize: 13 },
-  price: { color: colors.text, fontSize: 14, fontWeight: "700" },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    card: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      padding: 10,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 16,
+    },
+    pressed: { opacity: 0.8 },
+    image: { width: 72, height: 72, borderRadius: 12 },
+    body: { flex: 1, gap: 3 },
+    title: { color: colors.text, fontSize: 16, fontWeight: "800" },
+    type: { color: colors.primaryDark, fontSize: 13, fontWeight: "700" },
+    dates: { flexDirection: "row", alignItems: "center", gap: 4 },
+    datesText: { color: colors.textMuted, fontSize: 13 },
+    price: { color: colors.text, fontSize: 14, fontWeight: "700" },
+  });

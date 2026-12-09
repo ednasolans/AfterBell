@@ -3,7 +3,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { type ComponentProps } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
 
 import { ENROLMENT_STATUS_LABEL_KEYS, type EnrolmentStatus } from "../types";
 
@@ -17,18 +18,19 @@ const STATUS_ICONS: Record<EnrolmentStatus, IconName> = {
   cancelled: "remove-circle-outline",
 };
 
-const STATUS_COLORS: Record<EnrolmentStatus, string> = {
-  pending: colors.text,
-  accepted: colors.primaryDark,
-  rejected: colors.danger,
-  cancelled: colors.textMuted,
+const STATUS_COLORS: Record<EnrolmentStatus, keyof ThemeColors> = {
+  pending: "text",
+  accepted: "primaryDark",
+  rejected: "danger",
+  cancelled: "textMuted",
 };
 
 export function EnrolmentStatusBadge({
   status,
 }: Readonly<{ status: EnrolmentStatus }>) {
   const { t } = useTranslation();
-  const color = STATUS_COLORS[status];
+  const { colors } = useTheme();
+  const color = colors[STATUS_COLORS[status]];
   return (
     <View style={styles.badge}>
       <Ionicons name={STATUS_ICONS[status]} size={16} color={color} />

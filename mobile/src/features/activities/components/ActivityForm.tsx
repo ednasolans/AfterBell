@@ -35,7 +35,9 @@ import {
 
 import { ActivityLanguages } from "./ActivityLanguages";
 import { AddressSelect } from "./AddressSelect";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 type ActivityFormProps = {
   // Starting values: empty to create, the saved activity to edit
@@ -62,6 +64,8 @@ export function ActivityForm({
   onSaved,
   header,
 }: ActivityFormProps) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const ageOptions: SelectOption<AgeRange>[] = AGE_RANGES.map((age) => ({
     value: age,
@@ -313,55 +317,61 @@ export function ActivityForm({
   );
 }
 
-const styles = StyleSheet.create({
-  switchRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    marginBottom: 12,
-  },
-  switchText: { flex: 1, gap: 2 },
-  switchLabel: { color: colors.text, fontWeight: "700" },
-  switchHint: { color: colors.textMuted, fontSize: 12 },
-  container: {
-    padding: 20,
-    paddingBottom: 8,
-    backgroundColor: colors.background,
-  },
-  eyebrow: {
-    color: colors.primaryDark,
-    fontSize: 12,
-    fontWeight: "800",
-    letterSpacing: 1,
-  },
-  title: { color: colors.text, fontSize: 28, fontWeight: "800", marginTop: 4 },
-  subtitle: {
-    color: colors.textMuted,
-    lineHeight: 21,
-    marginTop: 6,
-    marginBottom: 20,
-  },
-  tutoring: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 14,
-  },
-  tutoringLabel: { fontWeight: "600", color: colors.text },
-  sectionHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 9,
-    marginTop: 8,
-    marginBottom: 13,
-  },
-  sectionIcon: {
-    width: 34,
-    height: 34,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.primarySoft,
-  },
-  sectionTitle: { color: colors.text, fontSize: 19, fontWeight: "800" },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    switchRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      marginBottom: 12,
+    },
+    switchText: { flex: 1, gap: 2 },
+    switchLabel: { color: colors.text, fontWeight: "700" },
+    switchHint: { color: colors.textMuted, fontSize: 12 },
+    container: {
+      padding: 20,
+      paddingBottom: 8,
+      backgroundColor: colors.background,
+    },
+    eyebrow: {
+      color: colors.primaryDark,
+      fontSize: 12,
+      fontWeight: "800",
+      letterSpacing: 1,
+    },
+    title: {
+      color: colors.text,
+      fontSize: 28,
+      fontWeight: "800",
+      marginTop: 4,
+    },
+    subtitle: {
+      color: colors.textMuted,
+      lineHeight: 21,
+      marginTop: 6,
+      marginBottom: 20,
+    },
+    tutoring: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: 14,
+    },
+    tutoringLabel: { fontWeight: "600", color: colors.text },
+    sectionHeader: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 9,
+      marginTop: 8,
+      marginBottom: 13,
+    },
+    sectionIcon: {
+      width: 34,
+      height: 34,
+      borderRadius: 12,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.primarySoft,
+    },
+    sectionTitle: { color: colors.text, fontSize: 19, fontWeight: "800" },
+  });

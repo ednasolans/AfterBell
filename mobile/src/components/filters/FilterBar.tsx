@@ -4,7 +4,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { NO_SEARCH_FILTERS, type SearchFilters } from "@/lib/searchFilters";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { activeFilterChips } from "@/lib/filterChips";
 
@@ -21,6 +23,8 @@ export function FilterBar({
   onChange,
   onOpenPanel,
 }: Readonly<FilterBarProps>) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const { label } = useCategoryLabels();
   const chips = activeFilterChips(filters, label);
@@ -77,48 +81,49 @@ export function FilterBar({
   );
 }
 
-const styles = StyleSheet.create({
-  bar: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    paddingLeft: 16,
-    marginBottom: 8,
-  },
-  filtersButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    backgroundColor: colors.primarySoft,
-    borderRadius: 14,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-  },
-  filtersText: { color: colors.primaryDark, fontWeight: "700" },
-  badge: {
-    minWidth: 20,
-    textAlign: "center",
-    color: colors.white,
-    backgroundColor: colors.primary,
-    borderRadius: 10,
-    overflow: "hidden",
-    fontSize: 12,
-    fontWeight: "800",
-    paddingHorizontal: 5,
-  },
-  chips: { alignItems: "center", gap: 8, paddingRight: 16 },
-  chip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    borderWidth: 1,
-    borderColor: colors.primary,
-    backgroundColor: colors.surface,
-    borderRadius: 16,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-  },
-  chipText: { color: colors.primaryDark, fontWeight: "600" },
-  clearAll: { paddingHorizontal: 6, paddingVertical: 6 },
-  clearAllText: { color: colors.danger, fontWeight: "700" },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    bar: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      paddingLeft: 16,
+      marginBottom: 8,
+    },
+    filtersButton: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      backgroundColor: colors.primarySoft,
+      borderRadius: 14,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+    },
+    filtersText: { color: colors.primaryDark, fontWeight: "700" },
+    badge: {
+      minWidth: 20,
+      textAlign: "center",
+      color: colors.white,
+      backgroundColor: colors.primary,
+      borderRadius: 10,
+      overflow: "hidden",
+      fontSize: 12,
+      fontWeight: "800",
+      paddingHorizontal: 5,
+    },
+    chips: { alignItems: "center", gap: 8, paddingRight: 16 },
+    chip: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 4,
+      borderWidth: 1,
+      borderColor: colors.primary,
+      backgroundColor: colors.surface,
+      borderRadius: 16,
+      paddingHorizontal: 10,
+      paddingVertical: 6,
+    },
+    chipText: { color: colors.primaryDark, fontWeight: "600" },
+    clearAll: { paddingHorizontal: 6, paddingVertical: 6 },
+    clearAllText: { color: colors.danger, fontWeight: "700" },
+  });

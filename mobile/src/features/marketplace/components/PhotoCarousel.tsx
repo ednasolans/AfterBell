@@ -11,7 +11,8 @@ import {
   View,
 } from "react-native";
 
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { photoUrl } from "../api/photoStorage";
 
@@ -22,6 +23,7 @@ type PhotoCarouselProps = {
 
 // The photos of an item, one square page each, with "2 / 4" over them
 export function PhotoCarousel({ photos }: Readonly<PhotoCarouselProps>) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
   const [current, setCurrent] = useState(0);
@@ -59,18 +61,19 @@ export function PhotoCarousel({ photos }: Readonly<PhotoCarouselProps>) {
   );
 }
 
-const styles = StyleSheet.create({
-  photo: { backgroundColor: colors.surfaceMuted },
-  counter: {
-    position: "absolute",
-    top: 12,
-    right: 12,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-    overflow: "hidden",
-    backgroundColor: colors.text,
-    color: colors.white,
-    fontWeight: "700",
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    photo: { backgroundColor: colors.surfaceMuted },
+    counter: {
+      position: "absolute",
+      top: 12,
+      right: 12,
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+      borderRadius: 12,
+      overflow: "hidden",
+      backgroundColor: colors.text,
+      color: colors.white,
+      fontWeight: "700",
+    },
+  });

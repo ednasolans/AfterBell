@@ -11,7 +11,8 @@ import {
 import { toggleItemInArray } from "@/lib/arrays";
 import { useCategories } from "@/lib/useCategories";
 import { useCategoryLabels } from "@/lib/useCategoryLabels";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { changeTypeFilter } from "../filters";
 import { useMarketplaceMaxPrice } from "../hooks/useMarketplaceMaxPrice";
@@ -38,6 +39,7 @@ export function MarketplaceFilterPanel({
   filters,
   onApply,
 }: Readonly<MarketplaceFilterPanelProps>) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const [draft, setDraft] = useState(filters);
   const categories = useCategories();
@@ -131,31 +133,32 @@ export function MarketplaceFilterPanel({
   );
 }
 
-const styles = StyleSheet.create({
-  panel: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 14,
-    padding: 16,
-    gap: 16,
-    marginBottom: 12,
-  },
-  error: { color: colors.danger },
-  retry: { color: colors.primaryDark, fontWeight: "700", marginTop: 4 },
-  buttons: { flexDirection: "row", gap: 8 },
-  button: {
-    flex: 1,
-    paddingVertical: 12,
-    borderRadius: 14,
-    alignItems: "center",
-  },
-  resetButton: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  resetText: { color: colors.primaryDark, fontSize: 16, fontWeight: "700" },
-  applyButton: { backgroundColor: colors.primary },
-  applyText: { color: colors.white, fontSize: 16, fontWeight: "700" },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    panel: {
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 14,
+      padding: 16,
+      gap: 16,
+      marginBottom: 12,
+    },
+    error: { color: colors.danger },
+    retry: { color: colors.primaryDark, fontWeight: "700", marginTop: 4 },
+    buttons: { flexDirection: "row", gap: 8 },
+    button: {
+      flex: 1,
+      paddingVertical: 12,
+      borderRadius: 14,
+      alignItems: "center",
+    },
+    resetButton: {
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    resetText: { color: colors.primaryDark, fontSize: 16, fontWeight: "700" },
+    applyButton: { backgroundColor: colors.primary },
+    applyText: { color: colors.white, fontSize: 16, fontWeight: "700" },
+  });

@@ -3,7 +3,8 @@ import { StyleSheet, View } from "react-native";
 import { Marker } from "react-native-maps";
 
 import { type Coordinates } from "@/lib/location";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { MIX_COLORS } from "../markerColors";
 import { type MapMix } from "../types";
@@ -35,6 +36,7 @@ export function CircleMarker({
   onPress,
   children,
 }: Readonly<CircleMarkerProps>) {
+  const styles = useThemedStyles(createStyles);
   const [tracksViewChanges, setTracksViewChanges] = useState(true);
 
   useEffect(() => {
@@ -68,11 +70,12 @@ export function CircleMarker({
   );
 }
 
-const styles = StyleSheet.create({
-  circle: {
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 2,
-    borderColor: colors.white,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    circle: {
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 2,
+      borderColor: colors.white,
+    },
+  });

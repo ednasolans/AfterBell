@@ -8,7 +8,9 @@ import {
   type ViewStyle,
 } from "react-native";
 
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 type ActionButtonProps = {
   label: string;
@@ -31,6 +33,8 @@ export function ActionButton({
   busy = false,
   style,
 }: Readonly<ActionButtonProps>) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const isDanger = tone === "danger";
   return (
     <Pressable
@@ -59,32 +63,33 @@ export function ActionButton({
   );
 }
 
-const styles = StyleSheet.create({
-  button: {
-    paddingVertical: 9,
-    paddingHorizontal: 6,
-    borderRadius: 10,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 4,
-  },
-  primaryButton: { backgroundColor: colors.primarySoft },
-  dangerButton: { backgroundColor: "#fff0f0" },
-  buttonBusy: { opacity: 0.4 },
-  // A long label goes on two lines instead of moving the button down
-  primaryText: {
-    flexShrink: 1,
-    textAlign: "center",
-    fontSize: 13,
-    color: colors.primaryDark,
-    fontWeight: "700",
-  },
-  dangerText: {
-    flexShrink: 1,
-    textAlign: "center",
-    fontSize: 13,
-    color: colors.danger,
-    fontWeight: "700",
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    button: {
+      paddingVertical: 9,
+      paddingHorizontal: 6,
+      borderRadius: 10,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 4,
+    },
+    primaryButton: { backgroundColor: colors.primarySoft },
+    dangerButton: { backgroundColor: "#fff0f0" },
+    buttonBusy: { opacity: 0.4 },
+    // A long label goes on two lines instead of moving the button down
+    primaryText: {
+      flexShrink: 1,
+      textAlign: "center",
+      fontSize: 13,
+      color: colors.primaryDark,
+      fontWeight: "700",
+    },
+    dangerText: {
+      flexShrink: 1,
+      textAlign: "center",
+      fontSize: 13,
+      color: colors.danger,
+      fontWeight: "700",
+    },
+  });
