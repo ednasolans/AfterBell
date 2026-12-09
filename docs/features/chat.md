@@ -83,11 +83,17 @@ Everything is in `mobile/src/features/chat/`. The screens use the hooks; they ne
 
 ## 5. Customer conversation list (#225)
 
-Open the Chat tab and switch between Marketplace and Activities. Each option uses the matching `my_conversations` context and keeps the server's newest-first order. Rows show the subject, participant, last message and date. Marketplace participants without a display name are shown as Buyer or Seller. A closed conversation is marked in the list. Opening the message screen and composing messages are covered by #226.
+Open the Chat tab and switch between Marketplace and Activities. Each option uses the matching `my_conversations` context and keeps the server's newest-first order. Rows show the subject, participant, last message and date. Marketplace participants without a display name are shown as Buyer or Seller. A closed conversation is marked in the list. Select a row to open its message thread.
 
 To verify locally, sign in with a customer account that participates in both types of conversation. Check that the switch shows the matching rows, including each context's empty state when applicable. Send a message from another account to verify that the list preview updates. The component tests exercise the switch, loading, empty and retry states with a mocked API.
 
-## 6. Files
+## 6. Customer chat screen (#226)
+
+Select a conversation from the Chat tab. Enrolment conversations have yellow accents and marketplace conversations have turquoise accents. Outgoing and incoming bubbles are aligned on opposite sides. The composer preserves the draft if sending fails. Closed conversations show their history and a read-only notice.
+
+To verify locally, open an activity and a marketplace conversation. Send a message and reply from a second account. Verify that both messages appear without refreshing the screen, that the colours match the context, and that rejected or cancelled enrolments can still be read.
+
+## 7. Files
 
 | File | Content |
 |---|---|
