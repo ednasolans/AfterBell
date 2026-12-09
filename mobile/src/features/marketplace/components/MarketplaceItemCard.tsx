@@ -1,3 +1,4 @@
+import { type ReactNode } from "react";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
@@ -10,11 +11,13 @@ import { type MarketplaceItem } from "../types";
 
 type MarketplaceItemCardProps = {
   item: MarketplaceItem;
+  action?: ReactNode;
 };
 
 // Cover photo, title, price and kind of an item, to show it in a two-column grid
 export function MarketplaceItemCard({
   item,
+  action,
 }: Readonly<MarketplaceItemCardProps>) {
   // Subscribes to the language: the price and the kind are translated texts
   useTranslation();
@@ -33,6 +36,7 @@ export function MarketplaceItemCard({
         <Text style={styles.meta} numberOfLines={1}>
           {formatItemKind(item)}
         </Text>
+        {action}
       </View>
     </View>
   );
