@@ -38,3 +38,13 @@ jest.mock("expo-localization", () => ({
   getLocales: () => [{ languageCode: "en" }],
   useLocales: () => [{ languageCode: "en" }],
 }));
+
+
+// The theme provider saves the light/dark choice in AsyncStorage, and every
+// themed component imports it: an in-memory store instead of the native one.
+// Tests that check the storage still mock it in their own file.
+jest.mock("@react-native-async-storage/async-storage", () =>
+  jest.requireActual(
+    "@react-native-async-storage/async-storage/jest/async-storage-mock",
+  ),
+);

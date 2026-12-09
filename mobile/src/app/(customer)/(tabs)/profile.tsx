@@ -3,6 +3,7 @@ import { NotificationConsentCard } from "@/features/notifications/components/Not
 import { router } from "expo-router";
 
 import { ProfileMenu } from "@/features/profile/components/ProfileMenu";
+import { ThemeSelector } from "@/features/profile/components/ThemeSelector";
 
 export default function ProfileScreen() {
   return (
@@ -10,6 +11,7 @@ export default function ProfileScreen() {
       settings={
         <>
           <LanguageSelector />
+          <ThemeSelector />
           <NotificationConsentCard />
         </>
       }

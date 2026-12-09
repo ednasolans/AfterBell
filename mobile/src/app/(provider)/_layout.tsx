@@ -2,13 +2,14 @@ import { useTranslation } from "react-i18next";
 import { Stack } from "expo-router";
 
 import AreaGuard from "@/features/auth/AreaGuard";
-import { STACK_HEADER_OPTIONS } from "@/theme/header";
+import { useStackHeaderOptions } from "@/theme/header";
 
 export default function GroupLayout() {
   const { t } = useTranslation();
+  const headerOptions = useStackHeaderOptions();
   return (
     <AreaGuard area="provider">
-      <Stack screenOptions={STACK_HEADER_OPTIONS}>
+      <Stack screenOptions={headerOptions}>
         <Stack.Screen name="provider-home" options={{ title: t("home") }} />
         <Stack.Screen
           name="activities/index"

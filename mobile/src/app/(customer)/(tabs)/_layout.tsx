@@ -6,8 +6,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BrandTitle } from "@/components/BrandTitle";
 import { ActiveProfileSelector } from "@/features/family-profiles/components/ActiveProfileSelector";
-import { colors } from "@/theme/colors";
-import { STACK_HEADER_OPTIONS } from "@/theme/header";
+import { useStackHeaderOptions } from "@/theme/header";
+import { useTheme } from "@/theme/ThemeProvider";
 
 // The default height (49) is too short for the icon and the label: the bottom
 // of the letters is cut, and a taller one leaves the content stuck to the
@@ -20,9 +20,11 @@ type TabIconProps = Parameters<
   NonNullable<BottomTabNavigationOptions["tabBarIcon"]>
 >[0];
 
+
 // Filled icon for the active tab, outline for the rest
 function tabIcon(active: IconName, inactive: IconName) {
   return function TabIcon({ focused, size }: TabIconProps) {
+    const { colors } = useTheme();
     return (
       <Ionicons
         name={focused ? active : inactive}
@@ -42,11 +44,14 @@ function CustomerHeaderRight() {
 export default function CustomerTabsLayout() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
+  const headerOptions = useStackHeaderOptions();
 
   return (
     <Tabs
       screenOptions={{
-        ...STACK_HEADER_OPTIONS,
+        ...headerOptions,
+        sceneStyle: { backgroundColor: colors.background },
         headerTitle: BrandTitle,
         headerTitleAlign: "left",
         headerRight: CustomerHeaderRight,
