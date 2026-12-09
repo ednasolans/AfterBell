@@ -20,7 +20,7 @@ University group project of the Master's in Informatics Engineering (MEINF, Univ
 | Location of families and provider addresses, for recommendations by distance | Sprint 2 | [location.md](docs/features/location.md) |
 | Search and filters, events, tutors and recommendations | Sprint 2 | — |
 | Activities and events map (visible area with the search filters, map tab with OpenStreetMap, clustering, preview and filters, markers per type) | Sprint 3 | [map.md](docs/features/map.md) |
-| In-app payment of accepted enrolments with Stripe (payments table) | Sprint 3 | [payments.md](docs/features/payments.md) |
+| In-app payment of accepted enrolments with Stripe (payments table, Edge Function to start a payment) | Sprint 3 | [payments.md](docs/features/payments.md) |
 
 ## Tech stack
 

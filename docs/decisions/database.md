@@ -95,7 +95,7 @@ erDiagram
         bool is_tutor
         text_array target_age_ranges
         jsonb schedule "list of slots, optional unless whole_year"
-        numeric price
+        numeric price "0 (free) or >= 0.50"
         text price_period
         int max_participants "1 to 1000, empty only with no limit"
         bool unlimited_participants "true only on purpose"
@@ -328,6 +328,8 @@ The source of truth is always the migrations in `supabase/migrations/`. To see t
 | **A paid enrolment cannot be cancelled from the app** (`cancel_enrolment_request`) | Cancelling without refund / with an automatic refund | Team decision (#175): the family talks to the provider. Refunds are future work. |
 | **The payments go with their enrolment** (`ON DELETE CASCADE`) | Keeping them / blocking the deletion | Stripe keeps the record of every charge; the app only needs the payments of enrolments that exist. |
 | **Free activities are not paid** | A payment of 0 | Stripe does not accept less than 0.50 €, so `amount_cents >= 50`. |
+| **An activity costs 0 (free) or at least 0.50 €** (`activity_price_is_valid`, #177) | Allowing any price and paying small ones outside the app | Team decision: every price can be charged in the app, so there is no case of "it cannot be paid". The form checks the same rule. |
+| **The rules to pay are in `prepare_enrolment_payment`**, called with the family's session | Checking them in the Edge Function with the service role | The function checks `auth.uid()` like the enrolment functions do, and the rules are tested in SQL. The Edge Function only talks to Stripe and writes the payment. |
 
 ### Families
 

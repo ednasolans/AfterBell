@@ -106,7 +106,7 @@ Table activities {
   is_tutor boolean [not null, default: false]
   target_age_ranges text[] [not null, note: 'at least one: 0-3 | 4-6 | 7-9 | 10-12 | 13-15 | 16-17 | adult | all_publics']
   schedule jsonb [note: 'list of { day, startTime, endTime }, checked by is_valid_schedule(); required if whole_year']
-  price "numeric(8,2)" [not null, note: '>= 0']
+  price "numeric(8,2)" [not null, note: '0 (free) or >= 0.50, the Stripe minimum (#177)']
   price_period text [not null, note: 'per_hour | per_day | per_week | per_month | per_term | per_year']
   max_participants integer [note: '1 to 1000; empty only when unlimited_participants; never below the accepted participants (trigger)']
   unlimited_participants boolean [not null, default: false, note: 'no limit, only on purpose']
