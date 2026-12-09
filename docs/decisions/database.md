@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted. Every table in this document is implemented: `accounts`, `technical_sheets`, `addresses`, `activities`, `categories`, `languages`, `favourites`, `enrolment_requests`, `family_groups`, `family_group_members`, `family_profiles`, `provider_profiles`, `search_summary_cache`, `search_summary_requests`, `marketplace_items`, `push_tokens`, `search_interests` and `notification_log`.
+Accepted. Every table in this document is implemented: `accounts`, `technical_sheets`, `addresses`, `activities`, `categories`, `languages`, `favourites`, `enrolment_requests`, `family_groups`, `family_group_members`, `family_profiles`, `provider_profiles`, `search_summary_cache`, `search_summary_requests`, `conversations`, `messages`, `marketplace_items`, `push_tokens`, `search_interests` and `notification_log`.
 
 New tables (events, enrollments, favourites…) are added to this document, its diagrams and `database.dbml` in the same pull request as their migration.
 
@@ -214,6 +214,36 @@ erDiagram
     }
 ```
 
+### Chat (C13)
+
+```mermaid
+erDiagram
+    ENROLMENT_REQUESTS ||--o| CONVERSATIONS : "enrolment_request_id (one chat per request)"
+    ACCOUNTS ||--o{ CONVERSATIONS : "customer_id (requester or buyer)"
+    ACCOUNTS ||--o{ CONVERSATIONS : "owner_id (provider or seller)"
+    CONVERSATIONS ||--o{ MESSAGES : "conversation_id"
+    ACCOUNTS ||--o{ MESSAGES : "sender_id"
+    MARKETPLACE_ITEMS ||--o{ CONVERSATIONS : "marketplace_item_id (one chat per buyer)"
+
+    CONVERSATIONS {
+        uuid id PK
+        text context "enrolment | marketplace"
+        uuid enrolment_request_id FK "unique, only for enrolment"
+        uuid marketplace_item_id FK "unique per buyer, only for marketplace"
+        uuid customer_id FK
+        uuid owner_id FK
+        timestamptz created_at
+        timestamptz last_message_at "set by a trigger"
+    }
+    MESSAGES {
+        uuid id PK
+        uuid conversation_id FK
+        uuid sender_id FK "DEFAULT auth.uid()"
+        text body "1-2000, no spaces around"
+        timestamptz created_at
+    }
+```
+
 The whole schema, with every table, is also in [`database.dbml`](database.dbml): paste it in [dbdiagram.io](https://dbdiagram.io) to see and move the diagram, and export it as an image or PDF. Keep it in sync with these diagrams.
 
 The source of truth is always the migrations in `supabase/migrations/`. To see the real schema of your local database, open Studio (`http://127.0.0.1:54323`) → *Database → Schema Visualizer*. Update the diagrams above in the same pull request as any migration that changes a table.
@@ -283,7 +313,7 @@ The source of truth is always the migrations in `supabase/migrations/`. To see t
 | **`category` is a foreign key to `categories`**, like activities | A separate list of sports | The search chips use the same sports as activities (#184). A new category added to the catalogue works in both places. |
 | **`published` and `sold`, no `draft`** | `draft \| published \| sold` | The AI only pre-fills the form in the app (#181); the user reviews it before saving, so there is nothing to keep half done in the database. The seller can switch between the two states. |
 | **Sold items are readable only by their seller** | Readable by everyone, filtered by the app | A sold item must disappear from the search (#186) without relying on the app to filter it. |
-| **The seller can delete its items** | No delete (mark as sold only) | Team decision. The conversations that point to the item must choose `CASCADE` or `NO ACTION` when #223 adds its foreign key. |
+| **The seller can delete its items** | No delete (mark as sold only) | Team decision. The conversations about a deleted item are deleted with it (`ON DELETE CASCADE`, #223). |
 | **Sizes depend on the type, enforced by one constraint** (`marketplace_item_size_matches_type`) | Two free optional columns | A shirt without a size or a book with a shoe size would break the filters. Clothing sizes are a `TEXT` list (children by age, adults by letter) and shoe sizes an EU number from 16 to 48. |
 | **Price is `NUMERIC(8, 2)` and can be 0** | A price greater than 0 | Giving material away is a real use. `0` is a valid price here, not a missing value. |
 | **Photos are paths in a `text[]` column**, checked by `is_valid_marketplace_photos()` (1 to 5, inside the seller's folder) | A `marketplace_item_photos` table | The list is always read and written with the item. The function stops an item from pointing to another seller's photos; a `CHECK` cannot loop over an array, so it is a function. |
@@ -316,6 +346,19 @@ The source of truth is always the migrations in `supabase/migrations/`. To see t
 | **Membership checks use a `SECURITY DEFINER` helper** (`is_family_member(group_id)`) | A subquery on `family_group_members` inside its own policy | A policy on `family_group_members` that reads `family_group_members` calls itself and fails with *infinite recursion*. The helper reads the table without RLS and returns only `true` or `false`. |
 | **The family location is a town and a point blurred to about 1-2 km, stored in `family_groups` and written only through `set_family_location`** (#139) | The exact position / a location per profile | Recommendations by distance need it, but a family's home must never be stored. See [`location.md`](../features/location.md). |
 | **Protect the first family profile from deletion** | Adding an `is_main` column or allowing every profile to be deleted | The first profile in a family group is considered the main profile, determined by `created_at ASC, id ASC`. The database does not store an `is_main` column. A `BEFORE DELETE` trigger prevents deleting this profile, ensuring that a family with at least one profile cannot become empty through profile deletion. |
+
+### Chat (C13)
+
+| Decision | Alternatives considered | Why |
+|---|---|---|
+| **One `conversations` table for enrolments and the marketplace**, with a `context` and one id per context (`conversations_one_context`) | One table per context | One chat screen and one list for both. The `CHECK` makes sure each conversation points to exactly one subject. |
+| **Only the two accounts read and write a conversation**: the one that made the request (or the buyer) and the provider (or the seller) | Every member of the family group | Team decision (#223): the chat belongs to whoever made the request. |
+| **Conversations are opened with `start_enrolment_conversation`**, which returns the existing one | Inserting from the app | The function checks that the caller is part of the request and that the request is pending or accepted, and never creates two conversations for the same request. |
+| **Messages are inserted directly**, with only `conversation_id` and `body` granted | A `send_message` function | Supabase Realtime sends the inserted rows to the other side and applies the same policies. The sender (`auth.uid()`) and the time are always set by the database. |
+| **An enrolment chat is read-only after the request is rejected or cancelled** | Writing forever / deleting the chat | Team decision (#223): it can only be opened while the request is pending or accepted. The old messages stay readable. |
+| **Messages cannot be edited or deleted** | Editing and deleting | Simpler, and both sides always see the same conversation. |
+| **`marketplace_item_id` was created without a foreign key, added in a later migration** (`ON DELETE CASCADE`) | Waiting for `marketplace_items` (#182) | The chat was ready first. When the seller deletes an item, its chats go with it. |
+| **A sold item cannot start a new chat; existing ones go on** | Closing them after the sale | Team decision: the buyer and the seller may still need to arrange the handover. |
 
 ### Map (C3)
 
