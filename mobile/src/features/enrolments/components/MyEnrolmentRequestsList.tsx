@@ -1,3 +1,4 @@
+import { type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useRef } from "react";
@@ -23,10 +24,12 @@ import { type EnrolmentRequest } from "../types";
 import { EnrolmentStatusBadge } from "./EnrolmentStatusBadge";
 
 type MyEnrolmentRequestsListProps = {
+  renderChatAction?: (requestId: string) => ReactNode;
   onExplore: () => void;
 };
 
 export function MyEnrolmentRequestsList({
+  renderChatAction,
   onExplore,
 }: Readonly<MyEnrolmentRequestsListProps>) {
   const { t } = useTranslation();
@@ -121,6 +124,7 @@ export function MyEnrolmentRequestsList({
           {item.message ? (
             <Text style={styles.message}>{item.message}</Text>
           ) : null}
+          {isActiveStatus(item.status) ? renderChatAction?.(item.id) : null}
           {isActiveStatus(item.status) ? (
             <Pressable
               accessibilityRole="button"

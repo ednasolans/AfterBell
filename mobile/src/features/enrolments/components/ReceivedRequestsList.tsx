@@ -1,3 +1,4 @@
+import { type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState } from "react";
@@ -20,6 +21,7 @@ import {
   formatPlaces,
   formatProfileAge,
   isFullActivity,
+  isActiveStatus,
 } from "../enrolmentRules";
 import { toEnrolmentErrorMessage } from "../enrolmentErrors";
 import { useActivityPlaces } from "../hooks/useActivityPlaces";
@@ -37,6 +39,7 @@ import {
 import { EnrolmentStatusBadge } from "./EnrolmentStatusBadge";
 
 type ReceivedRequestsListProps = {
+  renderChatAction?: (requestId: string) => ReactNode;
   // Opens the screen filtered by one activity, e.g. from its card
   initialActivityId?: string | null;
 };
@@ -65,6 +68,7 @@ function Chip({ label, selected, onPress }: Readonly<ChipProps>) {
 // The requests received by the provider, pending first, with filters by
 // activity and status and the places of each activity
 export function ReceivedRequestsList({
+  renderChatAction,
   initialActivityId = null,
 }: Readonly<ReceivedRequestsListProps>) {
   const { t } = useTranslation();
@@ -257,6 +261,8 @@ export function ReceivedRequestsList({
             {item.message ? (
               <Text style={styles.message}>{item.message}</Text>
             ) : null}
+
+            {isActiveStatus(item.status) ? renderChatAction?.(item.id) : null}
 
             {item.status === "pending" ? (
               <>
