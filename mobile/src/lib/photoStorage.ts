@@ -73,7 +73,7 @@ export async function uploadNewPhotos(
   photos: ItemPhoto[],
 ): Promise<UploadedPhotos> {
   const results = await Promise.allSettled(
-    photos.map((photo) =>
+    photos.map(async (photo) =>
       photo.kind === "saved" ? photo.path : uploadPhoto(bucket, folder, photo),
     ),
   );
