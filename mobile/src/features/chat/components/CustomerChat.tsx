@@ -39,7 +39,8 @@ export function CustomerChat({
     ({ id }) => id === conversationId,
   );
 
-  if (conversations.isPending) return <LoadingView />;
+  if (!conversation && (conversations.isPending || conversations.isFetching))
+    return <LoadingView />;
   if (!conversation && conversations.isError) {
     return (
       <ErrorView
