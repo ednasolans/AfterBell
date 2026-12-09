@@ -11,6 +11,10 @@ import { toMarketplaceItemForm } from "../api/toMarketplaceItem";
 import { updateMarketplaceItem } from "../api/updateMarketplaceItem";
 import { EditMarketplaceItem } from "./EditMarketplaceItem";
 
+jest.mock("../api/generateListingFromPhoto", () => ({
+  generateListingFromPhoto: jest.fn(),
+}));
+
 jest.mock("../api/fetchMarketplaceItem", () => ({
   fetchMarketplaceItem: jest.fn(),
 }));

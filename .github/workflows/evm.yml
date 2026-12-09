@@ -7,7 +7,7 @@ on:
       milestone:
         description: "Milestone title (e.g. Sprint 1)"
         required: true
-        default: "Sprint 2"
+        default: "Sprint 3"
       report_date:
         description: "Report date, usually the last day of the sprint (YYYY-MM-DD)"
         required: true

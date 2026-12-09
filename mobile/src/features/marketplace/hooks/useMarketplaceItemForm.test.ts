@@ -99,4 +99,48 @@ describe("useMarketplaceItemForm", () => {
 
     expect(saved).toBe(false);
   });
+
+    it("fills the empty fields with the AI suggestion", async () => {
+    const { result } = await renderHook(() =>
+      useMarketplaceItemForm({ onSubmit: jest.fn() }),
+    );
+
+    await act(() =>
+      result.current.fillEmptyFields({
+        title: "Football boots",
+        description: "Black boots with studs.",
+        type: "footwear",
+        category: "football",
+      }),
+    );
+
+    expect(result.current.form).toMatchObject({
+      title: "Football boots",
+      description: "Black boots with studs.",
+      type: "footwear",
+      category: "football",
+    });
+  });
+
+  it("never overwrites what the seller wrote", async () => {
+    const { result } = await renderHook(() =>
+      useMarketplaceItemForm({ onSubmit: jest.fn() }),
+    );
+    await act(() => result.current.updateField("title", "My boots"));
+    await act(() => result.current.updateField("type", "clothing"));
+
+    await act(() =>
+      result.current.fillEmptyFields({
+        title: "Football boots",
+        description: "Black boots with studs.",
+        type: "footwear",
+        category: null,
+      }),
+    );
+
+    expect(result.current.form.title).toBe("My boots");
+    expect(result.current.form.type).toBe("clothing");
+    expect(result.current.form.description).toBe("Black boots with studs.");
+    expect(result.current.form.category).toBeNull();
+  });
 });
