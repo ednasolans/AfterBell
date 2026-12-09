@@ -12,6 +12,8 @@ import {
 
 import { useActiveProfile } from "../context/ActiveProfileProvider";
 import type { FamilyProfile } from "../types";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 type ProfileSwitchModalProps = {
   visible: boolean;
@@ -24,6 +26,7 @@ export function ProfileSwitchModal({
   visible,
   onClose,
 }: Readonly<ProfileSwitchModalProps>) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const { activeProfileId, profiles, setActiveProfile } = useActiveProfile();
   const [isSaving, setIsSaving] = useState(false);
@@ -109,71 +112,72 @@ export function ProfileSwitchModal({
   );
 }
 
-const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.45)",
-    justifyContent: "center",
-    padding: 24,
-  },
-  dialog: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 16,
-    padding: 20,
-    maxHeight: "70%",
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: "700",
-    marginBottom: 8,
-    color: "#111827",
-  },
-  description: {
-    fontSize: 14,
-    color: "#6B7280",
-    marginBottom: 16,
-  },
-  list: {
-    flexGrow: 0,
-  },
-  profileOption: {
-    paddingVertical: 14,
-    paddingHorizontal: 12,
-    borderRadius: 8,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 6,
-  },
-  activeOption: {
-    backgroundColor: "#E5E7EB",
-  },
-  profileText: {
-    flex: 1,
-  },
-  profileName: {
-    fontSize: 16,
-    color: "#111827",
-    fontWeight: "600",
-  },
-  mainLabel: {
-    fontSize: 12,
-    color: "#6B7280",
-    marginTop: 3,
-  },
-  checkmark: {
-    fontSize: 20,
-    color: "#111827",
-    fontWeight: "700",
-  },
-  cancelButton: {
-    marginTop: 16,
-    alignSelf: "flex-end",
-    padding: 10,
-  },
-  cancelText: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: "#374151",
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    overlay: {
+      flex: 1,
+      backgroundColor: "rgba(0, 0, 0, 0.45)",
+      justifyContent: "center",
+      padding: 24,
+    },
+    dialog: {
+      backgroundColor: colors.surface,
+      borderRadius: 16,
+      padding: 20,
+      maxHeight: "70%",
+    },
+    title: {
+      fontSize: 20,
+      fontWeight: "700",
+      marginBottom: 8,
+      color: colors.text,
+    },
+    description: {
+      fontSize: 14,
+      color: colors.textMuted,
+      marginBottom: 16,
+    },
+    list: {
+      flexGrow: 0,
+    },
+    profileOption: {
+      paddingVertical: 14,
+      paddingHorizontal: 12,
+      borderRadius: 8,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      marginBottom: 6,
+    },
+    activeOption: {
+      backgroundColor: colors.border,
+    },
+    profileText: {
+      flex: 1,
+    },
+    profileName: {
+      fontSize: 16,
+      color: colors.text,
+      fontWeight: "600",
+    },
+    mainLabel: {
+      fontSize: 12,
+      color: colors.textMuted,
+      marginTop: 3,
+    },
+    checkmark: {
+      fontSize: 20,
+      color: colors.text,
+      fontWeight: "700",
+    },
+    cancelButton: {
+      marginTop: 16,
+      alignSelf: "flex-end",
+      padding: 10,
+    },
+    cancelText: {
+      fontSize: 15,
+      fontWeight: "600",
+      color: colors.text,
+    },
+  });

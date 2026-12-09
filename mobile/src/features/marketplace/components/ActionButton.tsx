@@ -75,7 +75,7 @@ const createStyles = (colors: ThemeColors) =>
       gap: 4,
     },
     primaryButton: { backgroundColor: colors.primarySoft },
-    dangerButton: { backgroundColor: "#fff0f0" },
+    dangerButton: { backgroundColor: colors.dangerSoft },
     buttonBusy: { opacity: 0.4 },
     // A long label goes on two lines instead of moving the button down
     primaryText: {

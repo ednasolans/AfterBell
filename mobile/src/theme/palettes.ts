@@ -19,6 +19,11 @@ export const darkColors: ThemeColors = {
   accent: "#f5c84b",
   border: "#2a3a36",
   danger: "#e57373",
+  dangerSoft: "#3a2224",
+  warning: "#f2c46d",
+  warningSoft: "#3b3015",
+  success: "#8fd6a5",
+  successSoft: "#173a26",
   white: "#ffffff",
 };
 

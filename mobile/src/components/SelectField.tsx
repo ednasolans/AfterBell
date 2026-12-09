@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { type ThemeColors } from "@/theme/palettes";
 import { useThemedStyles } from "@/theme/useThemedStyles";
+import { useTheme } from "@/theme/ThemeProvider";
 
 interface SelectFieldProps {
   label: string;
@@ -20,6 +21,7 @@ export function SelectField({
   onPress,
   error,
 }: SelectFieldProps) {
+  const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const hasValue = text !== "";
 
@@ -39,7 +41,7 @@ export function SelectField({
         >
           {hasValue ? text : placeholder}
         </Text>
-        <Ionicons name="chevron-down" size={20} color="#666" />
+        <Ionicons name="chevron-down" size={20} color={colors.textMuted} />
       </Pressable>
 
       {error ? <Text style={styles.error}>{error}</Text> : null}

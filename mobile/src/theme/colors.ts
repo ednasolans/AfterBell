@@ -10,5 +10,10 @@ export const colors = {
   accent: "#f5c84b",
   border: "#dce8e4",
   danger: "#c94b4b",
+  dangerSoft: "#fff0f0",
+  warning: "#92400e",
+  warningSoft: "#fef3c7",
+  success: "#166534",
+  successSoft: "#dcfce7",
   white: "#ffffff",
 } as const;

@@ -1,6 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 type OutdatedWarningProps = {
   onRegenerate: () => void;
@@ -9,10 +12,12 @@ type OutdatedWarningProps = {
 // Same amber tones as the draft badge (ProfileStatusBadge)
 // Shown when the technical sheet changed after the AI wrote the profile
 export function OutdatedWarning({ onRegenerate }: OutdatedWarningProps) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   return (
     <View style={styles.card} accessibilityRole="alert">
-      <Ionicons name="alert-circle-outline" size={22} color="#92400e" />
+      <Ionicons name="alert-circle-outline" size={22} color={colors.warning} />
       <View style={styles.body}>
         <Text style={styles.text}>
           {t("yourTechnicalSheetChangedAfterThisProfile")}
@@ -29,16 +34,17 @@ export function OutdatedWarning({ onRegenerate }: OutdatedWarningProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    flexDirection: "row",
-    gap: 12,
-    padding: 16,
-    borderRadius: 16,
-    backgroundColor: "#fef3c7",
-    marginBottom: 12,
-  },
-  body: { flex: 1, gap: 8 },
-  text: { color: "#92400e", lineHeight: 20 },
-  link: { color: "#92400e", fontWeight: "800" },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    card: {
+      flexDirection: "row",
+      gap: 12,
+      padding: 16,
+      borderRadius: 16,
+      backgroundColor: colors.warningSoft,
+      marginBottom: 12,
+    },
+    body: { flex: 1, gap: 8 },
+    text: { color: colors.warning, lineHeight: 20 },
+    link: { color: colors.warning, fontWeight: "800" },
+  });

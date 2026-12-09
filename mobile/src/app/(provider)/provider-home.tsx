@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { LanguageSelector } from "@/features/language/components/LanguageSelector";
+import { ThemeSelector } from "@/features/profile/components/ThemeSelector";
 import { Link } from "expo-router";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import LogoutButton from "@/components/LogoutButton";
@@ -15,6 +16,7 @@ export default function ProviderHomeScreen() {
       <Text style={styles.title}>{t("providerTitle")}</Text>
       <Text style={styles.subtitle}>{t("providerSubtitle")}</Text>
       <LanguageSelector />
+      <ThemeSelector />
       <LogoutButton />
       <View style={styles.card}>
         <Link href="/activities" style={styles.link}>

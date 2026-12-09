@@ -4,10 +4,13 @@ import { useRouter } from "expo-router";
 
 import LoadingButton from "@/components/LoadingButton";
 import { useAuthStyles } from "@/features/auth/authStyles";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 // Cover screen: the entry point for users without a session.
 // Signed-in users never see it: AuthGate sends them to their own area.
 export default function Index() {
+  const styles = useThemedStyles(createStyles);
   const authStyles = useAuthStyles();
   const { t } = useTranslation();
   const router = useRouter();
@@ -30,16 +33,22 @@ export default function Index() {
   );
 }
 
-const styles = StyleSheet.create({
-  brandMark: {
-    width: 58,
-    height: 58,
-    borderRadius: 18,
-    backgroundColor: "#0d9b8e",
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 14,
-  },
-  brandMarkText: { color: "#fff", fontSize: 28, fontWeight: "800" },
-  tagline: { marginBottom: 16, color: "#6b7d78", fontSize: 16, lineHeight: 23 },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    brandMark: {
+      width: 58,
+      height: 58,
+      borderRadius: 18,
+      backgroundColor: colors.primary,
+      alignItems: "center",
+      justifyContent: "center",
+      marginBottom: 14,
+    },
+    brandMarkText: { color: colors.white, fontSize: 28, fontWeight: "800" },
+    tagline: {
+      marginBottom: 16,
+      color: colors.textMuted,
+      fontSize: 16,
+      lineHeight: 23,
+    },
+  });

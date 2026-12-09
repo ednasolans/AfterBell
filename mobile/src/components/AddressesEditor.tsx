@@ -9,6 +9,8 @@ import {
   type AddressErrors,
   type AddressForm,
 } from "@/lib/addresses";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 const ADDRESS_FIELDS: {
   field: keyof AddressForm;
@@ -39,6 +41,7 @@ export function AddressesEditor({
   onChange,
   errors = [],
 }: AddressesEditorProps) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   function updateAddress(index: number, changes: Partial<AddressForm>) {
     onChange(
@@ -110,31 +113,32 @@ export function AddressesEditor({
   );
 }
 
-const styles = StyleSheet.create({
-  container: { marginBottom: 16 },
-  hint: { color: "#555", marginBottom: 12 },
-  card: {
-    padding: 12,
-    paddingBottom: 0,
-    borderWidth: 1,
-    borderColor: "#ddd",
-    borderRadius: 8,
-    marginBottom: 12,
-  },
-  cardHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 8,
-  },
-  cardTitle: { fontSize: 15, fontWeight: "600" },
-  removeText: { fontSize: 16, color: "#c00" },
-  addButton: {
-    paddingVertical: 12,
-    borderRadius: 8,
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#2563eb",
-  },
-  addButtonText: { color: "#2563eb", fontWeight: "600" },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: { marginBottom: 16 },
+    hint: { color: colors.textMuted, marginBottom: 12 },
+    card: {
+      padding: 12,
+      paddingBottom: 0,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 8,
+      marginBottom: 12,
+    },
+    cardHeader: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: 8,
+    },
+    cardTitle: { fontSize: 15, fontWeight: "600" },
+    removeText: { fontSize: 16, color: colors.danger },
+    addButton: {
+      paddingVertical: 12,
+      borderRadius: 8,
+      alignItems: "center",
+      borderWidth: 1,
+      borderColor: colors.primaryDark,
+    },
+    addButtonText: { color: colors.primaryDark, fontWeight: "600" },
+  });
