@@ -63,7 +63,6 @@ The publish and edit form, the photo upload and a provisional list of the family
 - When the chat (#223) reaches main, deleting an item also deletes its conversations (ON DELETE CASCADE in link_chat_to_marketplace_items). The delete dialog does not say so yet.
 - Chat (#223): `conversations.marketplace_item_id` has no foreign key yet. It goes in a later migration, and it must choose `ON DELETE CASCADE` or `NO ACTION`, because sellers can delete items. `my_conversations` must read the title of the item itself (it is `SECURITY DEFINER`), because a buyer cannot read a sold item through the table.
 - If the app fails between deleting an item and deleting its photos, the files stay in the bucket. The files are not checked against the row either (a path can point to a file that does not exist).
-- AI ad from a photo (#187): it can reuse `MarketplaceItemForm` by passing the suggested values in `initialForm`. `pickFromLibrary()` and `takePhoto()` in `photoPicker.ts` already exist.
 - If the app is closed in the middle of an upload, the files already uploaded stay in the bucket without an item.
 - "Contact the seller" (#185) only opens the Chat tab. #227 replaces it with the button of the chat feature, which opens the conversation with the seller, through the `renderFooter` of `MarketplaceItemDetail`.
 
@@ -281,3 +280,33 @@ The price of the items that can be searched: `marketplace_max_price()` has no ar
 5. A presses **Publish again**: B finds it again (pull the search again or reopen the tab).
 6. A opens an item from My items, presses **Delete** and confirms: the app goes back, the item is gone from the list, and its files are gone from `marketplace-photos/<A's user id>/` in Studio.
 7. A opens a sold item: "Sold" next to the price, no Edit.
+
+## 10. AI listing from a photo (#187)
+
+### What was built
+
+- In the form to sell an item, once a photo is picked, the button **Fill in with AI from the photo** sends the first new photo to the `generate-listing-from-photo` Edge Function.
+- A vision LLM proposes the title, type, sport (category) and a short description, in the language of the app. Only empty fields are filled: what the seller wrote always wins. The price is never suggested.
+- Nothing is saved or published: the seller reviews the form and presses Publish. If the item is not recognised, the AI fails or the limit is reached, a message says so and the form stays as it was.
+
+### Decisions
+
+- The photo goes in base64 in the body (no upload first, no new native library: no new development build). The function accepts the same formats and size as the bucket (JPEG, PNG, WebP, 5 MB).
+- Cache by SHA-256 of the photo, language, categories and prompt version, for 7 days (`listing_ai_cache`). No photo is stored, only the hash and the answer. "Not recognised" is cached too.
+- Rate limit per user (`listing_ai_requests`, `register_listing_ai_request()`); cached answers do not count. Both tables are only for the service role.
+- `MARKETPLACE_AI_ENABLED=false` turns it off without a deploy. Other secrets: `MARKETPLACE_AI_MAX_REQUESTS` (10) and `MARKETPLACE_AI_WINDOW_MINUTES` (60). The LLM is the same as the other functions (`LLM_*`); the model must accept images.
+- The answer is validated: unknown types or categories become empty, and texts with links, contact data or markup are rejected.
+
+### Files
+
+- `supabase/migrations/20261207220000_create_listing_ai_tables.sql`, `supabase/tests/listing_ai.sql`
+- `supabase/functions/_shared/listingFromPhoto.ts` (prompt and validation), `_shared/llm.ts` (messages with an image)
+- `supabase/functions/generate-listing-from-photo/` (`handler.ts`, `repository.ts`, `index.ts`) and its tests
+- `mobile/src/features/marketplace/api/generateListingFromPhoto.ts`, `components/AiListingButton.tsx`, `fillEmptyFields` in `hooks/useMarketplaceItemForm.ts`
+
+### How to test
+
+1. `npx supabase migration up`, then `Get-Content supabase/tests/listing_ai.sql | docker exec -i supabase_db_AfterBell psql -U postgres -d postgres`: every line starts with `ok`.
+2. `npx supabase functions serve --env-file supabase/functions/.env` with the `LLM_*` secrets.
+3. In the app: Marketplace → Sell an item → add a photo of an item → Fill in with AI. Try also a photo without a clear item, and the same photo twice (`cache_hit` in the log).
+4. `deno test --allow-env` in `supabase/functions`; `npx tsc --noEmit`, `npm run lint` and `npm test` in `mobile/`.

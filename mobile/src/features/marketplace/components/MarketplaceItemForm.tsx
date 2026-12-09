@@ -15,7 +15,11 @@ import { colors } from "@/theme/colors";
 import { useMarketplaceItemForm } from "../hooks/useMarketplaceItemForm";
 import { clothingSizeOptions, itemTypeOptions } from "../options";
 import { toSaveErrorMessage } from "../saveErrors";
-import { type MarketplaceItemForm as MarketplaceItemFormValues } from "../types";
+import {
+  type MarketplaceItemForm as MarketplaceItemFormValues,
+  type NewPhoto,
+} from "../types";
+import { AiListingButton } from "./AiListingButton";
 import { PhotosEditor } from "./PhotosEditor";
 
 type MarketplaceItemFormProps = {
@@ -40,10 +44,12 @@ export function MarketplaceItemForm({
 }: MarketplaceItemFormProps) {
   const { t } = useTranslation();
   const categories = useCategories();
-  const { form, updateField, errors, submit } = useMarketplaceItemForm({
-    initialForm,
-    onSubmit,
-  });
+  const { form, updateField, fillEmptyFields, errors, submit } =
+    useMarketplaceItemForm({ initialForm, onSubmit });
+  // Only to sell a new item, with a photo just picked (#187)
+  const newPhoto = initialForm
+    ? undefined
+    : form.photos.find((photo): photo is NewPhoto => photo.kind === "new");
 
   async function handleSave() {
     if (await submit()) {
@@ -66,6 +72,9 @@ export function MarketplaceItemForm({
         onChange={(photos) => updateField("photos", photos)}
         error={errors.photos}
       />
+      {newPhoto ? (
+        <AiListingButton photo={newPhoto} onSuggestion={fillEmptyFields} />
+      ) : null}
 
       <TextField
         label={t("title")}
