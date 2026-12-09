@@ -10,7 +10,11 @@ import { type ActivityRating } from "./ratings";
 // Starts with the root key of the reviews, so saving or deleting a review
 // (which refreshes ["reviews"]) also refreshes the ratings
 export const activityRatingsKey = (activityIds: readonly string[]) =>
-  ["reviews", "ratings", [...activityIds].sort()] as const;
+  [
+    "reviews",
+    "ratings",
+    [...activityIds].sort((a, b) => a.localeCompare(b)),
+  ] as const;
 
 // The ratings of the activities a list shows, in one request
 export function useActivityRatings(activityIds: readonly string[]) {
