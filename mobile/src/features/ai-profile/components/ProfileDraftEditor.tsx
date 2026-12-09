@@ -6,8 +6,10 @@ import { usePreventRemove } from "expo-router";
 import { FormSubmit } from "@/components/FormSubmit";
 import LoadingButton from "@/components/LoadingButton";
 import { TextField } from "@/components/TextField";
+import { type TranslationKey } from "@/lib/i18n/i18n";
 import { hasErrors } from "@/lib/validation";
 
+import { confirmPublish } from "../confirmPublish";
 import { useProfileForm } from "../hooks/useProfileForm";
 import {
   type ProfileForm,
@@ -34,7 +36,7 @@ type ProfileDraftEditorProps = {
 };
 
 // What the provider is reviewing, depending on the status of the profile
-const HINTS: Record<ProfileStatus, string> = {
+const HINTS: Record<ProfileStatus, TranslationKey> = {
   draft: "reviewTheTextWrittenByTheAi",
   pending_approval: "familiesStillSeeYourPublishedProfileApprove",
   approved: "familiesSeeThisTextNowAfterSaving",
@@ -82,23 +84,11 @@ export function ProfileDraftEditor({
 
   // Ask first, and save the edits before publishing
   function confirmApprove() {
-    Alert.alert(
-      t("publishYourProfile"),
-      profile.approvedHeadline === null
-        ? t("familiesWillBeAbleToSeeIt")
-        : t("familiesWillSeeThisVersionInsteadOf"),
-      [
-        { text: t("cancel"), style: "cancel" },
-        {
-          text: t("publish"),
-          onPress: async () => {
-            if (await submit()) {
-              onApprove();
-            }
-          },
-        },
-      ],
-    );
+    confirmPublish(profile, async () => {
+      if (await submit()) {
+        onApprove();
+      }
+    });
   }
 
   // Closing the editor of the published profile only asks when something
@@ -125,7 +115,7 @@ export function ProfileDraftEditor({
         />
         <ProfileStatusBadge status={profile.status} />
       </View>
-      <Text style={styles.hint}>{HINTS[profile.status]}</Text>
+      <Text style={styles.hint}>{t(HINTS[profile.status])}</Text>
       <TextField
         label={t("headline")}
         value={form.headline}
