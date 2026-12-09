@@ -517,7 +517,7 @@
   "theLocationIsNotValid": "La ubicación no es válida",
   "theMessageCanHaveUpToMax": "El mensaje puede tener como máximo {{max}} caracteres",
   "theNewTextWillBeLost": "Se perderá el texto nuevo.",
-  "thePriceMustBe0OrMore": "El precio debe ser igual o superior a 0",
+  "thePriceMustBeFreeOrAtLeast": "El precio debe ser 0 (gratis) o al menos {{min}} €",
   "thePricePeriodIsNotValid": "La periodicidad del precio no es válida.",
   "theRequestsCouldNotBeLoaded": "No se han podido cargar las solicitudes.",
   "theSearchCouldNotBeCompleted": "No se ha podido completar la búsqueda.",

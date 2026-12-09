@@ -517,7 +517,7 @@
   "theLocationIsNotValid": "La ubicació no és vàlida",
   "theMessageCanHaveUpToMax": "El missatge pot tenir com a màxim {{max}} caràcters",
   "theNewTextWillBeLost": "Es perdrà el text nou.",
-  "thePriceMustBe0OrMore": "El preu ha de ser igual o superior a 0",
+  "thePriceMustBeFreeOrAtLeast": "El preu ha de ser 0 (gratuït) o com a mínim {{min}} €",
   "thePricePeriodIsNotValid": "La periodicitat del preu no és vàlida.",
   "theRequestsCouldNotBeLoaded": "No s’han pogut carregar les sol·licituds.",
   "theSearchCouldNotBeCompleted": "No s’ha pogut completar la cerca.",

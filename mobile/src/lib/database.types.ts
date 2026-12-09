@@ -1035,6 +1035,17 @@ export type Database = {
           token: string;
         }[];
       };
+      prepare_enrolment_payment: {
+        Args: { p_request_id: string };
+        Returns: {
+          activity_id: string;
+          activity_title: string;
+          amount_cents: number;
+          pending_amount_cents: number;
+          pending_payment_intent_id: string;
+          price_period: string;
+        }[];
+      };
       provider_activity_capacities: {
         Args: Record<PropertyKey, never>;
         Returns: {

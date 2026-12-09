@@ -517,7 +517,7 @@
   "theLocationIsNotValid": "The location is not valid",
   "theMessageCanHaveUpToMax": "The message can have up to {{max}} characters",
   "theNewTextWillBeLost": "The new text will be lost.",
-  "thePriceMustBe0OrMore": "The price must be 0 or more",
+  "thePriceMustBeFreeOrAtLeast": "The price must be 0 (free) or at least {{min}} €",
   "thePricePeriodIsNotValid": "The price period is not valid.",
   "theRequestsCouldNotBeLoaded": "The requests could not be loaded.",
   "theSearchCouldNotBeCompleted": "The search could not be completed.",
