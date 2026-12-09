@@ -14,6 +14,7 @@ import { ErrorView } from "@/components/ErrorView";
 import { LoadingView } from "@/components/LoadingView";
 import { formatAddress } from "@/lib/addresses";
 import { type Activity } from "@/lib/activity";
+import { ratingOf, useActivityRatings } from "@/lib/useActivityRatings";
 
 import { useDeleteActivity } from "../hooks/useDeleteActivity";
 import { useMyActivities } from "../hooks/useMyActivities";
@@ -35,6 +36,9 @@ export function MyActivitiesList({
 }: MyActivitiesListProps) {
   const { t } = useTranslation();
   const activities = useMyActivities();
+  const ratings = useActivityRatings(
+    activities.data?.map((activity) => activity.id) ?? [],
+  );
   const deleteActivity = useDeleteActivity();
   // Only used to show where each activity takes place: while they load,
   // or if they fail, the cards are shown without the address
@@ -129,6 +133,7 @@ export function MyActivitiesList({
             deleteActivity.isPending && deleteActivity.variables === item.id
           }
           footer={renderCardFooter?.(item)}
+          rating={ratingOf(ratings, item.id)}
         />
       )}
     />

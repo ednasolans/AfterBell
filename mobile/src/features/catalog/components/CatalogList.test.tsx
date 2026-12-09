@@ -1,6 +1,7 @@
 import { act, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { Alert } from "react-native";
 
+import { fetchActivityRatings } from "@/lib/activityRatings";
 import { formatDate } from "@/lib/dates";
 
 import {
@@ -13,6 +14,10 @@ import {
 import { CatalogList } from "./CatalogList";
 
 const mockFetch = jest.fn();
+
+jest.mock("@/lib/activityRatings", () => ({
+  fetchActivityRatings: jest.fn().mockResolvedValue(new Map()),
+}));
 
 jest.mock("../api/fetchCatalogActivities", () => ({
   fetchCatalogActivities: () => mockFetch(),
@@ -295,5 +300,27 @@ describe("events in the customer catalogue", () => {
     ).toBeOnTheScreen();
     await fireEvent.press(card);
     expect(onOpen).toHaveBeenCalledWith("event-1");
+  });
+
+  it("shows the average rating of each activity, and says when it has no reviews", async () => {
+    jest
+      .mocked(fetchActivityRatings)
+      .mockResolvedValue(
+        new Map([["a1", { averageRating: 4.3, reviewCount: 12 }]]),
+      );
+    mockFetch.mockResolvedValue([
+      makeCatalogActivity(),
+      makeCatalogActivity({
+        activity: makeActivity({ id: "a2", title: "Other workshop" }),
+      }),
+    ]);
+
+    const { findByText, getByText } = await renderWithQuery(
+      <CatalogList onOpen={jest.fn()} />,
+    );
+
+    expect(await findByText("4,3 (12)")).toBeTruthy();
+    expect(getByText("No reviews")).toBeTruthy();
+    expect(fetchActivityRatings).toHaveBeenCalledWith(["a1", "a2"]);
   });
 });

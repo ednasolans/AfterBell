@@ -9,6 +9,7 @@ import {
 } from "react-native";
 
 import { ErrorView } from "@/components/ErrorView";
+import { ratingOf, useActivityRatings } from "@/lib/useActivityRatings";
 import { colors } from "@/theme/colors";
 
 import { loadNextPage, useRecommendations } from "../hooks/useRecommendations";
@@ -45,6 +46,11 @@ export function RecommendationsSection({
 }: Readonly<RecommendationsSectionProps>) {
   const { t } = useTranslation();
   const recommendations = useRecommendations(profileId, profileReady);
+  const ratings = useActivityRatings(
+    recommendations.data?.pages.flatMap((page) =>
+      page.recommendations.map((item) => item.activity.id),
+    ) ?? [],
+  );
 
   if (recommendations.isPending) {
     return (
@@ -119,7 +125,11 @@ export function RecommendationsSection({
         }
         renderItem={({ item }) => (
           <View style={styles.card}>
-            <RecommendationCard recommendation={item} onOpen={onOpen} />
+            <RecommendationCard
+              recommendation={item}
+              onOpen={onOpen}
+              rating={ratingOf(ratings, item.activity.id)}
+            />
           </View>
         )}
       />

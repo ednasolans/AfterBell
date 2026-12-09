@@ -3,10 +3,12 @@ import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { RatingSummary } from "@/components/RatingSummary";
 import { formatActivityPrice } from "@/lib/activityFormat";
 import { ACTIVITY_TYPE_LABEL_KEYS } from "@/lib/activityTypes";
 import { activityImage } from "@/lib/activityVisuals";
 import { formatDateRange } from "@/lib/dates";
+import { type ActivityRating } from "@/lib/ratings";
 import { useCategoryLabels } from "@/lib/useCategoryLabels";
 import { colors } from "@/theme/colors";
 
@@ -14,6 +16,8 @@ import { type MapActivity } from "../types";
 
 type MapPreviewCardProps = {
   activity: MapActivity;
+  // undefined: not known yet (nothing is shown); null: no reviews
+  rating?: ActivityRating | null;
   onPress: () => void;
 };
 
@@ -21,6 +25,7 @@ type MapPreviewCardProps = {
 // Tapping it opens the detail.
 export function MapPreviewCard({
   activity,
+  rating,
   onPress,
 }: Readonly<MapPreviewCardProps>) {
   const { t } = useTranslation();
@@ -47,6 +52,7 @@ export function MapPreviewCard({
           {t(ACTIVITY_TYPE_LABEL_KEYS[activity.type])} ·{" "}
           {categoryLabel(activity.category)}
         </Text>
+        <RatingSummary rating={rating} />
         {dates ? (
           <View style={styles.dates}>
             <Ionicons
