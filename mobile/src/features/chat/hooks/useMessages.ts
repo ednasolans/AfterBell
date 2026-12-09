@@ -24,6 +24,13 @@ export function useMessages(conversationId: string) {
 
   return useQuery({
     queryKey: chatKeys.messages(conversationId),
-    queryFn: () => fetchMessages(conversationId),
+    queryFn: async () => {
+      const loaded = await fetchMessages(conversationId);
+      // A message can arrive while the initial history request is in flight.
+      const current = queryClient.getQueryData<ChatMessage[]>(
+        chatKeys.messages(conversationId),
+      );
+      return current?.reduce(addMessage, loaded) ?? loaded;
+    },
   });
 }

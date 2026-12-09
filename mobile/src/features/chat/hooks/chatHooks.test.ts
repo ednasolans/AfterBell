@@ -83,6 +83,22 @@ describe("useMessages", () => {
     expect(fetchMessages).toHaveBeenCalledTimes(1);
   });
 
+  it("keeps a realtime message received during the history request", async () => {
+    let finishHistory: (messages: ChatMessage[]) => void = () => undefined;
+    jest.mocked(fetchMessages).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finishHistory = resolve;
+        }),
+    );
+    const { result } = await renderWithClient(() => useMessages("c1"));
+
+    await act(() => lastSubscriber()(SECOND));
+    await act(() => finishHistory([FIRST]));
+
+    await waitFor(() => expect(result.current.data).toEqual([FIRST, SECOND]));
+  });
+
   it("does not add the same message twice", async () => {
     jest.mocked(fetchMessages).mockResolvedValue([FIRST]);
     const { result } = await renderWithClient(() => useMessages("c1"));
