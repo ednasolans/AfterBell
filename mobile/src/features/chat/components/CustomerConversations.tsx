@@ -11,7 +11,13 @@ import { type ChatContext, type Conversation } from "../types";
 
 const CONTEXTS = ["marketplace", "enrolment"] as const;
 
-export function CustomerConversations() {
+type CustomerConversationsProps = {
+  onOpen: (conversation: Conversation) => void;
+};
+
+export function CustomerConversations({
+  onOpen,
+}: Readonly<CustomerConversationsProps>) {
   const { t } = useTranslation();
   const [context, setContext] = useState<ChatContext>("marketplace");
   const conversations = useConversations(context);
@@ -49,7 +55,9 @@ export function CustomerConversations() {
           contentContainerStyle={styles.list}
           data={conversations.data}
           keyExtractor={({ id }) => id}
-          renderItem={({ item }) => <ConversationRow conversation={item} />}
+          renderItem={({ item }) => (
+            <ConversationRow conversation={item} onPress={() => onOpen(item)} />
+          )}
           refreshing={conversations.isRefetching}
           onRefresh={() => void conversations.refetch()}
           ListEmptyComponent={
@@ -69,7 +77,8 @@ export function CustomerConversations() {
 
 function ConversationRow({
   conversation,
-}: Readonly<{ conversation: Conversation }>) {
+  onPress,
+}: Readonly<{ conversation: Conversation; onPress: () => void }>) {
   const { t, i18n } = useTranslation();
   const {
     context,
@@ -90,7 +99,7 @@ function ConversationRow({
   const fallbackName = isMarketplace ? marketplaceName : "provider";
 
   return (
-    <View style={styles.row}>
+    <Pressable style={styles.row} accessibilityRole="button" onPress={onPress}>
       <View style={styles.rowHeader}>
         <Text style={styles.subject} numberOfLines={1}>
           {subject ?? t(isMarketplace ? "chatMarketplaceItem" : "activity")}
@@ -106,7 +115,7 @@ function ConversationRow({
       <Text style={styles.meta} numberOfLines={1}>
         {lastMessage ?? t("chatNoMessages")}
       </Text>
-    </View>
+    </Pressable>
   );
 }
 

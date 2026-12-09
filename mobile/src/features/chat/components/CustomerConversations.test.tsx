@@ -54,8 +54,8 @@ beforeEach(() => {
   jest.mocked(subscribeToMessages).mockReturnValue(() => undefined);
 });
 
-function renderList() {
-  return render(<CustomerConversations />, {
+function renderList(onOpen = jest.fn()) {
+  return render(<CustomerConversations onOpen={onOpen} />, {
     wrapper: createQueryClientWrapper(createTestQueryClient()),
   });
 }
@@ -66,7 +66,8 @@ it("switches between marketplace and activity conversations", async () => {
     .mockImplementation(async (context) =>
       context === "marketplace" ? [marketplace] : [enrolment],
     );
-  await renderList();
+  const onOpen = jest.fn();
+  await renderList(onOpen);
 
   expect(
     screen.getByRole("radio", { name: "Marketplace", checked: true }),
@@ -74,6 +75,8 @@ it("switches between marketplace and activity conversations", async () => {
   expect(await screen.findByText("Skates")).toBeOnTheScreen();
   expect(screen.getByText("Seller")).toBeOnTheScreen();
   expect(screen.getByText("They are still available.")).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole("button", { name: /Skates/ }));
+  expect(onOpen).toHaveBeenCalledWith(marketplace);
 
   await fireEvent.press(screen.getByRole("radio", { name: "Activities" }));
 
