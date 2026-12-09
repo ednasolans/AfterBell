@@ -38,7 +38,7 @@ export function PhotosEditor({
   max,
   bucket,
   error,
-}: PhotosEditorProps) {
+}: Readonly<PhotosEditorProps>) {
   const { t } = useTranslation();
   // Why some photos were not added (UI state, not part of the form)
   const [pickMessage, setPickMessage] = useState<string | null>(null);

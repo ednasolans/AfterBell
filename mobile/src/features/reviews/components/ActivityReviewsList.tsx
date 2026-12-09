@@ -47,7 +47,7 @@ export function ActivityReviewsList({
       onRefresh={() => reviews.refetch()}
       onEndReached={() => {
         if (reviews.hasNextPage && !reviews.isFetchingNextPage) {
-          reviews.fetchNextPage();
+          void reviews.fetchNextPage();
         }
       }}
       ListHeaderComponent={

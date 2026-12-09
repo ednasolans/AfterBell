@@ -58,10 +58,12 @@ export async function updateActivityReview({
     throw new Error(REVIEW_NOT_EDITABLE_ERROR);
   }
 
-  const kept = form.photos.flatMap((photo) =>
-    photo.kind === "saved" ? [photo.path] : [],
+  const kept = new Set(
+    form.photos.flatMap((photo) =>
+      photo.kind === "saved" ? [photo.path] : [],
+    ),
   );
-  const removed = previousPhotos.filter((path) => !kept.includes(path));
+  const removed = previousPhotos.filter((path) => !kept.has(path));
   if (removed.length > 0) {
     await deletePhotoRows(reviewId, removed);
   }

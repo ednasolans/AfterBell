@@ -65,28 +65,34 @@ export type UploadedPhotos = {
   uploaded: string[];
 };
 
-// Uploads the new photos one by one, so that if one fails, the ones already
-// uploaded are deleted
+// Uploads the new photos at the same time and waits for all of them, so that if
+// one fails, the ones that did upload are deleted
 export async function uploadNewPhotos(
   bucket: string,
   folder: string,
   photos: ItemPhoto[],
 ): Promise<UploadedPhotos> {
+  const results = await Promise.allSettled(
+    photos.map((photo) =>
+      photo.kind === "saved" ? photo.path : uploadPhoto(bucket, folder, photo),
+    ),
+  );
   const paths: string[] = [];
   const uploaded: string[] = [];
-  for (const photo of photos) {
-    if (photo.kind === "saved") {
-      paths.push(photo.path);
-      continue;
+  let failure: PromiseRejectedResult | undefined;
+  results.forEach((result, index) => {
+    if (result.status === "rejected") {
+      failure ??= result;
+      return;
     }
-    try {
-      const path = await uploadPhoto(bucket, folder, photo);
-      paths.push(path);
-      uploaded.push(path);
-    } catch (error) {
-      await removePhotos(bucket, uploaded);
-      throw error;
+    paths.push(result.value);
+    if (photos[index].kind === "new") {
+      uploaded.push(result.value);
     }
+  });
+  if (failure) {
+    await removePhotos(bucket, uploaded);
+    throw failure.reason;
   }
   return { paths, uploaded };
 }
