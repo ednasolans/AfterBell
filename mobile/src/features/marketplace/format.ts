@@ -1,3 +1,4 @@
+import { formatDate, toIsoDate } from "@/lib/dates";
 import { tr } from "@/lib/i18n/i18n";
 import { formatAmount } from "@/lib/price";
 
@@ -19,4 +20,12 @@ export function formatItemKind(item: MarketplaceItem): string {
     return `${type} · ${tr("euShoeSize", { size: item.shoeSize })}`;
   }
   return type;
+}
+
+// "Published on 1 Dec 2026". The day is the local one: created_at is a UTC
+// timestamp, and toIsoDate reads the date in the time zone of the phone
+export function formatItemPublishedDate(createdAt: string): string {
+  return tr("publishedOn", {
+    date: formatDate(toIsoDate(new Date(createdAt))),
+  });
 }

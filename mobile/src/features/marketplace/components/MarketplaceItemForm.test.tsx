@@ -5,6 +5,10 @@ import { VALID_MARKETPLACE_ITEM_FORM } from "@/test-utils/marketplaceItemFixture
 import { pickFromLibrary } from "../photoPicker";
 import { MarketplaceItemForm } from "./MarketplaceItemForm";
 
+jest.mock("../api/generateListingFromPhoto", () => ({
+  generateListingFromPhoto: jest.fn(),
+}));
+
 jest.mock("../photoPicker", () => ({
   pickFromLibrary: jest.fn(),
   takePhoto: jest.fn(),

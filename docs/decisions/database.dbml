@@ -159,8 +159,6 @@ Table favourites {
   }
   Note: 'RLS: the members of the family read, add and delete the favourites of its profiles (is_family_profile_member), of published activities. Listed per profile with my_favourites(p_family_profile_id), which keeps unpublished ones marked as not available.'
 }
-  Note: 'RLS: only the customer reads, adds and deletes its own favourites, of published activities. Listed with my_favourites(), which keeps unpublished ones marked as not available.'
-}
 
 Table enrolment_requests {
   id uuid [pk, default: `gen_random_uuid()`]
@@ -219,6 +217,54 @@ Table search_summary_requests {
   user_id uuid [not null, note: 'FK accounts, ON DELETE CASCADE']
   requested_at timestamptz [not null, default: `now()`]
   Note: 'Rate limit. No client access, and no search text is stored.'
+}
+
+Table push_tokens {
+  id uuid [pk, default: `gen_random_uuid()`]
+  account_id uuid [not null, default: `auth.uid()`, note: 'FK accounts, ON DELETE CASCADE; customer accounts only']
+  token text [not null, unique, note: 'ExponentPushToken[...] or ExpoPushToken[...]; moves to the account that registers it']
+  platform text [not null, note: 'ios | android']
+  created_at timestamptz [not null, default: `now()`]
+  last_seen_at timestamptz [not null, default: `now()`]
+
+  Indexes {
+    account_id
+  }
+  Note: '''
+  Written only with register_push_token() (keeps the 5 most recent per account). The owner reads and deletes its tokens; notify-new-activity reads them with the secret key.
+  '''
+}
+
+Table search_interests {
+  account_id uuid [pk, default: `auth.uid()`, note: 'FK accounts, ON DELETE CASCADE; customer accounts only']
+  category text [pk, note: 'FK categories.name']
+  created_at timestamptz [not null, default: `now()`]
+  last_searched_at timestamptz [not null, default: `now()`]
+
+  Indexes {
+    category
+  }
+  Note: '''
+  Written only with save_search_interest() (keeps the 20 most recent per account). The owner reads and deletes them. No search text, profile or location is stored.
+  '''
+}
+
+Table notification_log {
+  id uuid [pk, default: `gen_random_uuid()`]
+  account_id uuid [not null, note: 'FK accounts, ON DELETE CASCADE']
+  activity_id uuid [not null, note: 'FK activities, ON DELETE CASCADE']
+  title text [not null, note: 'not blank, max 100']
+  body text [not null, note: 'not blank, max 300']
+  source text [not null, note: 'ai | template']
+  sent_on date [not null, note: 'local day (Europe/Madrid)']
+  sent_at timestamptz [not null, default: `now()`]
+
+  Indexes {
+    (account_id, sent_on) [unique, name: 'notification_log_one_per_day']
+    (account_id, activity_id) [unique, name: 'notification_log_once_per_activity']
+    activity_id
+  }
+  Note: 'No client access: only notify-new-activity writes it, with the secret key.'
 }
 
 // ============================================================
@@ -351,6 +397,11 @@ Ref: enrolment_requests.family_profile_id > family_profiles.id
 Ref: search_summary_requests.user_id > accounts.id [delete: cascade]
 Ref: marketplace_items.seller_id > accounts.id [delete: cascade]
 Ref: marketplace_items.category > categories.name
+Ref: push_tokens.account_id > accounts.id [delete: cascade]
+Ref: search_interests.account_id > accounts.id [delete: cascade]
+Ref: search_interests.category > categories.name
+Ref: notification_log.account_id > accounts.id [delete: cascade]
+Ref: notification_log.activity_id > activities.id [delete: cascade]
 
 // Chat
 Ref: conversations.enrolment_request_id - enrolment_requests.id [delete: cascade]
@@ -389,6 +440,12 @@ TableGroup families [color: #16a34a] {
 
 TableGroup marketplace [color: #0d9488] {
   marketplace_items
+}
+
+TableGroup notifications [color: #ea580c] {
+  push_tokens
+  search_interests
+  notification_log
 }
 
 TableGroup ai_profiles [color: #7c3aed] {

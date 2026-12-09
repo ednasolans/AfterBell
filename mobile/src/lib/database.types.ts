@@ -639,6 +639,55 @@ export type Database = {
           },
         ];
       };
+      notification_log: {
+        Row: {
+          account_id: string;
+          activity_id: string;
+          body: string;
+          id: string;
+          sent_at: string;
+          sent_on: string;
+          source: string;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_id: string;
+          activity_id: string;
+          body: string;
+          id?: string;
+          sent_at?: string;
+          sent_on?: string;
+          source: string;
+          title: string;
+        };
+        Update: {
+          account_id?: string;
+          activity_id?: string;
+          body?: string;
+          id?: string;
+          sent_at?: string;
+          sent_on?: string;
+          source?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "notification_log_account_id_fkey";
+            columns: ["account_id"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "notification_log_activity_id_fkey";
+            columns: ["activity_id"];
+            isOneToOne: false;
+            referencedRelation: "activities";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       provider_profiles: {
         Row: {
           approved_at: string | null;
@@ -687,6 +736,79 @@ export type Database = {
             isOneToOne: true;
             referencedRelation: "accounts";
             referencedColumns: ["id"];
+          },
+        ];
+      };
+      push_tokens: {
+        Row: {
+          account_id: string;
+          created_at: string;
+          id: string;
+          last_seen_at: string;
+          platform: string;
+          token: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_id?: string;
+          created_at?: string;
+          id?: string;
+          last_seen_at?: string;
+          platform: string;
+          token: string;
+        };
+        Update: {
+          account_id?: string;
+          created_at?: string;
+          id?: string;
+          last_seen_at?: string;
+          platform?: string;
+          token?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "push_tokens_account_id_fkey";
+            columns: ["account_id"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      search_interests: {
+        Row: {
+          account_id: string;
+          category: string;
+          created_at: string;
+          last_searched_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_id?: string;
+          category: string;
+          created_at?: string;
+          last_searched_at?: string;
+        };
+        Update: {
+          account_id?: string;
+          category?: string;
+          created_at?: string;
+          last_searched_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "search_interests_account_id_fkey";
+            columns: ["account_id"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "search_interests_category_fkey";
+            columns: ["category"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["name"];
           },
         ];
       };
@@ -869,6 +991,16 @@ export type Database = {
         Args: { p_request_id: string };
         Returns: undefined;
       };
+      claim_notifications: {
+        Args: {
+          p_account_ids: string[];
+          p_activity_id: string;
+          p_body: string;
+          p_source: string;
+          p_title: string;
+        };
+        Returns: string[];
+      };
       count_search_activities: {
         Args: {
           p_age_max?: number;
@@ -971,6 +1103,14 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: boolean;
       };
+      notification_recipients: {
+        Args: { p_activity_id: string };
+        Returns: {
+          account_id: string;
+          language: string;
+          token: string;
+        }[];
+      };
       provider_activity_capacities: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1048,6 +1188,10 @@ export type Database = {
           matched_profiles: Json;
         }[];
       };
+      register_push_token: {
+        Args: { p_platform: string; p_token: string };
+        Returns: undefined;
+      };
       register_search_summary_request: {
         Args: {
           p_max_requests: number;
@@ -1063,6 +1207,10 @@ export type Database = {
       save_activity_with_languages: {
         Args: { p_activity: Json; p_activity_id?: string; p_languages: Json };
         Returns: string;
+      };
+      save_search_interest: {
+        Args: { p_category: string };
+        Returns: undefined;
       };
       search_activities: {
         Args: {

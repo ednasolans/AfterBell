@@ -95,7 +95,7 @@ To verify locally, open an activity and a marketplace conversation. Send a messa
 
 ## 7. Start a chat from a request or an item (#227)
 
-Customers and providers can open a chat from a pending or accepted enrolment request. Customers can contact the seller from a published marketplace item that they do not own. Both actions use the existing start RPC and navigate with the conversation ID it returns. If the conversation already exists, they open the existing thread.
+Customers and providers can open a chat from a pending or accepted enrolment request. Customers can contact the seller from the detail screen of a published marketplace item that they do not own. Both actions use the existing start RPC and navigate with the conversation ID it returns. If the conversation already exists, they open the existing thread.
 
 To verify locally, tap Open chat on the same enrolment request as the family and as the provider. Check that both open the same thread. Open Contact seller on an item from another account twice and check that the second attempt returns to the original thread. Confirm that your own marketplace items offer no contact button.
 

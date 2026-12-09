@@ -12,6 +12,7 @@ import { FilterBar } from "@/components/filters/FilterBar";
 import { FilterPanel } from "@/components/filters/FilterPanel";
 import { SearchBar } from "@/components/SearchBar";
 import { type AgeBounds } from "@/lib/ages";
+import { useSaveSearchInterests } from "@/features/notifications/hooks/useSaveSearchInterests";
 import { toggleItemInArray } from "@/lib/arrays";
 import { activeFilterChips } from "@/lib/filterChips";
 import { NO_SEARCH_FILTERS } from "@/lib/searchFilters";
@@ -65,6 +66,9 @@ export function CatalogSearch({
   const [filters, setFilters] = useProfileSearchFilters(profileAges);
   const [isPanelOpen, setIsPanelOpen] = useState(false);
   const inputRef = useRef<TextInputInstance>(null);
+
+  // The categories searched become interests for the notifications (#159)
+  useSaveSearchInterests(filters.categories);
 
   useImperativeHandle(ref, () => ({
     focusSearch: () => inputRef.current?.focus(),

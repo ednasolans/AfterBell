@@ -1,4 +1,3 @@
-import { type ReactNode } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -21,11 +20,7 @@ import {
   describeMarketplaceFilters,
 } from "../filters";
 import { useSearchMarketplaceItems } from "../hooks/useSearchMarketplaceItems";
-import {
-  NO_MARKETPLACE_FILTERS,
-  type MarketplaceFilters,
-  type MarketplaceItem,
-} from "../types";
+import { NO_MARKETPLACE_FILTERS, type MarketplaceFilters } from "../types";
 import { FiltersButton } from "./FiltersButton";
 import { MarketplaceFilterPanel } from "./MarketplaceFilterPanel";
 import { MarketplaceItemCard } from "./MarketplaceItemCard";
@@ -33,7 +28,7 @@ import { MarketplaceItemCard } from "./MarketplaceItemCard";
 type MarketplaceSearchProps = {
   onCreate: () => void;
   onOpenMine: () => void;
-  renderItemAction?: (item: MarketplaceItem) => ReactNode;
+  onOpenItem: (id: string) => void;
 };
 
 type SearchResults = ReturnType<typeof useSearchMarketplaceItems>;
@@ -67,7 +62,7 @@ function EmptyState({ results }: Readonly<{ results: SearchResults }>) {
 export function MarketplaceSearch({
   onCreate,
   onOpenMine,
-  renderItemAction,
+  onOpenItem,
 }: Readonly<MarketplaceSearchProps>) {
   const { t } = useTranslation();
   const [text, setText] = useState("");
@@ -163,7 +158,10 @@ export function MarketplaceSearch({
         ListHeaderComponent={header}
         ListEmptyComponent={<EmptyState results={results} />}
         renderItem={({ item }) => (
-          <MarketplaceItemCard item={item} action={renderItemAction?.(item)} />
+          <MarketplaceItemCard
+            item={item}
+            onPress={() => onOpenItem(item.id)}
+          />
         )}
       />
     </View>

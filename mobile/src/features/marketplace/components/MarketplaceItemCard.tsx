@@ -1,7 +1,6 @@
-import { type ReactNode } from "react";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { colors } from "@/theme/colors";
 
@@ -11,18 +10,19 @@ import { type MarketplaceItem } from "../types";
 
 type MarketplaceItemCardProps = {
   item: MarketplaceItem;
-  action?: ReactNode;
+  onPress: () => void;
 };
 
-// Cover photo, title, price and kind of an item, to show it in a two-column grid
+// Cover photo, title, price and kind of an item, in the two-column grid.
+// Pressing it opens the item
 export function MarketplaceItemCard({
   item,
-  action,
+  onPress,
 }: Readonly<MarketplaceItemCardProps>) {
   // Subscribes to the language: the price and the kind are translated texts
   useTranslation();
   return (
-    <View style={styles.card}>
+    <Pressable onPress={onPress} accessibilityRole="button" style={styles.card}>
       <Image
         source={{ uri: photoUrl(item.photos[0]) }}
         style={styles.photo}
@@ -36,9 +36,8 @@ export function MarketplaceItemCard({
         <Text style={styles.meta} numberOfLines={1}>
           {formatItemKind(item)}
         </Text>
-        {action}
       </View>
-    </View>
+    </Pressable>
   );
 }
 
