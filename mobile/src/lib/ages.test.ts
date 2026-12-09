@@ -1,6 +1,6 @@
 import {
   AGE_RANGE_BOUNDS,
-  AGE_RANGE_LABELS,
+  formatAgeRangeLabel,
   AGE_RANGES,
   ADULT_MIN_AGE,
   ageOn,
@@ -9,7 +9,7 @@ import {
 describe("age ranges", () => {
   it("has a non-empty label for every range", () => {
     AGE_RANGES.forEach((range) => {
-      expect(AGE_RANGE_LABELS[range].trim()).not.toBe("");
+      expect(formatAgeRangeLabel(range).trim()).not.toBe("");
     });
   });
 

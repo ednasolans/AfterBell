@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -13,10 +14,11 @@ type SearchSummaryProps = {
 };
 
 function AiLabel() {
+  const { t } = useTranslation();
   return (
     <View style={styles.label}>
       <Ionicons name="sparkles-outline" size={14} color={colors.primaryDark} />
-      <Text style={styles.labelText}>AI summary</Text>
+      <Text style={styles.labelText}>{t("aiSummary")}</Text>
     </View>
   );
 }
@@ -25,6 +27,7 @@ function AiLabel() {
 // while it loads there is a placeholder, and if there is no summary the block
 // disappears without an error.
 export function SearchSummary({ filters, enabled }: SearchSummaryProps) {
+  const { t } = useTranslation();
   const summary = useSearchSummary(filters, enabled);
 
   if (!enabled) {
@@ -36,7 +39,7 @@ export function SearchSummary({ filters, enabled }: SearchSummaryProps) {
       <View
         style={styles.card}
         accessible
-        accessibilityLabel="Writing an AI summary of the results"
+        accessibilityLabel={t("writingAnAiSummaryOfTheResults")}
       >
         <AiLabel />
         <View style={styles.line} />
@@ -53,9 +56,7 @@ export function SearchSummary({ filters, enabled }: SearchSummaryProps) {
     <View style={styles.card}>
       <AiLabel />
       <Text style={styles.text}>{summary.data.summary}</Text>
-      <Text style={styles.note}>
-        Written by AI from these results. Check the details of each activity.
-      </Text>
+      <Text style={styles.note}>{t("writtenByAiFromTheseResultsCheck")}</Text>
     </View>
   );
 }

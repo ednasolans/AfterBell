@@ -1,8 +1,11 @@
+import { useProviderTranslation } from "../hooks/useProviderTranslation";
+import { useCategoryLabels } from "@/lib/useCategoryLabels";
+import { formatTimeSlot } from "@/lib/schedule";
+import { useTranslation } from "react-i18next";
 import { type ReactNode } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { ErrorView } from "@/components/ErrorView";
-import { categoryLabel } from "@/lib/activityCategories";
 import { LoadingView } from "@/components/LoadingView";
 import { isFinished } from "@/lib/activity";
 import { colors } from "@/theme/colors";
@@ -37,6 +40,7 @@ export function CatalogActivityDetail({
   id,
   renderFooter,
 }: Readonly<CatalogActivityDetailProps>) {
+  const { t } = useTranslation();
   const query = useCatalogActivity(id);
 
   if (query.isPending) {
@@ -46,7 +50,7 @@ export function CatalogActivityDetail({
   if (query.isError) {
     return (
       <ErrorView
-        message="The activity could not be loaded."
+        message={t("theActivityCouldNotBeLoaded")}
         onRetry={() => query.refetch()}
       />
     );
@@ -54,7 +58,9 @@ export function CatalogActivityDetail({
 
   if (!query.data) {
     return (
-      <Text style={styles.notFound}>This activity is no longer available.</Text>
+      <Text style={styles.notFound}>
+        {t("thisActivityIsNoLongerAvailable")}
+      </Text>
     );
   }
 
@@ -83,47 +89,52 @@ export function CatalogActivityDetail({
 
 // Type, dates, ages, schedule, price, category, address and places
 function ActivityFacts({ detail }: Readonly<{ detail: Detail }>) {
+  const { t } = useTranslation();
+  const { label: categoryLabel } = useCategoryLabels();
   const { activity, address, enrolledCount } = detail;
   const dates = formatDateRange(activity.startDate, activity.endDate);
   return (
     <>
       {activity.type === "temporary" ? (
-        <Text style={styles.typeLabel}>Temporary activity</Text>
+        <Text style={styles.typeLabel}>{t("temporaryActivity")}</Text>
       ) : null}
       {activity.isTutor ? (
-        <Text style={styles.typeLabel}>Private tutoring</Text>
+        <Text style={styles.typeLabel}>{t("privateTutoring")}</Text>
       ) : null}
       {isFinished(activity) ? (
-        <Text style={styles.finished}>This activity has finished</Text>
+        <Text style={styles.finished}>{t("thisActivityHasFinished")}</Text>
       ) : null}
-      {dates ? <DetailRow label="Dates" value={dates} /> : null}
+      {dates ? <DetailRow label={t("dates")} value={dates} /> : null}
 
       <DetailRow
-        label="Ages"
+        label={t("ages")}
         value={formatAgeRanges(activity.targetAgeRanges)}
       />
       {activity.schedule.length > 0 ? (
         <DetailRow
-          label="Schedule"
+          label={t("schedule")}
           value={activity.schedule
-            .map((slot) => `${slot.day} ${slot.startTime}–${slot.endTime}`)
+            .map((slot) => formatTimeSlot(slot))
             .join(", ")}
         />
       ) : null}
       <DetailRow
-        label="Price"
+        label={t("price")}
         value={formatActivityPrice(activity.price, activity.pricePeriod)}
       />
-      <DetailRow label="Category" value={categoryLabel(activity.category)} />
+      <DetailRow
+        label={t("category")}
+        value={categoryLabel(activity.category)}
+      />
       {activity.category === "language" && activity.languages.length > 0 ? (
         <DetailRow
-          label="Languages"
+          label={t("languages")}
           value={activity.languages
             .map(({ language, level }) => `${language} (${level})`)
             .join(", ")}
         />
       ) : null}
-      {address ? <DetailRow label="Address" value={address} /> : null}
+      {address ? <DetailRow label={t("address")} value={address} /> : null}
       {enrolledCount === null ? null : (
         <EnrolmentRows
           enrolledCount={enrolledCount}
@@ -144,17 +155,26 @@ function EnrolmentRows({
   enrolledCount,
   maxParticipants,
 }: Readonly<EnrolmentRowsProps>) {
+  const { t } = useTranslation();
   if (maxParticipants === null) {
-    return <DetailRow label="Enrolled" value={`${enrolledCount} (no limit)`} />;
+    return (
+      <DetailRow
+        label={t("enrolled")}
+        value={t("countNoLimit", { count: enrolledCount })}
+      />
+    );
   }
   return (
     <>
       <DetailRow
-        label="Enrolled"
-        value={`${enrolledCount} of ${maxParticipants}`}
+        label={t("enrolled")}
+        value={t("countOfTotal", {
+          count: enrolledCount,
+          total: maxParticipants,
+        })}
       />
       <DetailRow
-        label="Places left"
+        label={t("placesLeft")}
         value={String(Math.max(0, maxParticipants - enrolledCount))}
       />
     </>
@@ -165,21 +185,25 @@ function EnrolmentRows({
 function ProviderSection({
   provider,
 }: Readonly<{ provider: Detail["provider"] }>) {
+  const { t } = useTranslation();
   const { contact } = provider;
+  const translation = useProviderTranslation(provider);
   return (
     <>
-      <Text style={styles.sectionTitle}>Provider</Text>
+      <Text style={styles.sectionTitle}>{t("provider")}</Text>
       {contact ? <Text style={styles.providerName}>{contact.name}</Text> : null}
       <Text style={styles.headline}>{provider.headline}</Text>
-      <Text style={styles.description}>{provider.description}</Text>
+      <Text style={styles.description}>
+        {translation.data ?? provider.description}
+      </Text>
       {contact?.email ? (
-        <DetailRow label="Email" value={contact.email} />
+        <DetailRow label={t("email")} value={contact.email} />
       ) : null}
       {contact?.phoneNumber ? (
-        <DetailRow label="Phone" value={contact.phoneNumber} />
+        <DetailRow label={t("phone")} value={contact.phoneNumber} />
       ) : null}
       {contact?.website ? (
-        <DetailRow label="Website" value={contact.website} />
+        <DetailRow label={t("website")} value={contact.website} />
       ) : null}
     </>
   );

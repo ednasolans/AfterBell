@@ -1,4 +1,5 @@
 import { type EventType } from "@/lib/eventTypes";
+import { type TranslationKey } from "@/lib/i18n/i18n";
 import { type Activity, type LanguagePair } from "@/lib/activity";
 import { type AgeRange } from "@/lib/ages";
 import { type PricePeriod } from "@/lib/price";
@@ -8,7 +9,7 @@ import { ACTIVITY_TYPES, type ActivityType } from "@/lib/activityTypes";
 
 export {
   ACTIVITY_TYPES,
-  ACTIVITY_TYPE_LABELS,
+  ACTIVITY_TYPE_LABEL_KEYS,
   type ActivityType,
 } from "@/lib/activityTypes";
 
@@ -72,11 +73,12 @@ export const PUBLICATION_ISSUES = [
 export type PublicationIssue = (typeof PUBLICATION_ISSUES)[number];
 
 // What the provider must do to fix each issue
-export const PUBLICATION_ISSUE_LABELS: Record<PublicationIssue, string> = {
-  technical_sheet:
-    "Complete your technical sheet with a name and an email or phone number.",
-  address:
-    "Use an address with street, number, postal code, city, province and country.",
-  dates: "Add a start date and an end date, and the end must not be earlier.",
-  language: "Add at least one language and level.",
+export const PUBLICATION_ISSUE_LABEL_KEYS: Record<
+  PublicationIssue,
+  TranslationKey
+> = {
+  technical_sheet: "completeYourTechnicalSheetWithAName",
+  address: "useAnAddressWithStreetNumberPostal",
+  dates: "addAStartDateAndAnEnd",
+  language: "languageAndLevelRequired",
 };

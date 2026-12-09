@@ -1,4 +1,4 @@
-import { type EventFilters } from "../eventFilters";
+import { useTranslation } from "react-i18next";
 import { type ReactElement } from "react";
 import { FlatList, StyleSheet, Text } from "react-native";
 
@@ -7,6 +7,7 @@ import { LoadingView } from "@/components/LoadingView";
 import { colors } from "@/theme/colors";
 
 import { matchesCatalogMode, type CatalogMode } from "../catalogMode";
+import { type EventFilters } from "../eventFilters";
 import { useCatalogActivities } from "../hooks/useCatalogActivities";
 import { CatalogActivityCard } from "./CatalogActivityCard";
 import { ListStateView } from "./ListStateView";
@@ -25,6 +26,7 @@ export function CatalogList({
   mode,
   eventFilters,
 }: Readonly<CatalogListProps>) {
+  const { t } = useTranslation();
   const activities = useCatalogActivities();
 
   if (activities.isPending) {
@@ -40,7 +42,7 @@ export function CatalogList({
     return (
       <ListStateView header={header}>
         <ErrorView
-          message="Activities could not be loaded."
+          message={t("activitiesCouldNotBeLoaded")}
           onRetry={() => activities.refetch()}
         />
       </ListStateView>
@@ -67,7 +69,7 @@ export function CatalogList({
         <Text style={styles.empty}>
           {mode === "events"
             ? "There are no events available yet."
-            : "There are no activities available yet."}
+            : t("thereAreNoActivitiesAvailableYet")}
         </Text>
       }
       renderItem={({ item }) => (

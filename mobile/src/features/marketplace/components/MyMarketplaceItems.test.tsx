@@ -12,17 +12,25 @@ import { MyMarketplaceItems } from "./MyMarketplaceItems";
 jest.mock("../api/fetchMyMarketplaceItems", () => ({
   fetchMyMarketplaceItems: jest.fn(),
 }));
+jest.mock("../api/changeMarketplaceItemStatus", () => ({
+  changeMarketplaceItemStatus: jest.fn(),
+}));
+jest.mock("../api/deleteMarketplaceItem", () => ({
+  deleteMarketplaceItem: jest.fn(),
+}));
 jest.mock("../api/photoStorage", () => ({
   photoUrl: (path: string) => `https://cdn.test/${path}`,
 }));
 
 async function renderList() {
   const onCreate = jest.fn();
+  const onOpen = jest.fn();
   const onEdit = jest.fn();
-  await render(<MyMarketplaceItems onCreate={onCreate} onEdit={onEdit} />, {
-    wrapper: createQueryClientWrapper(createTestQueryClient()),
-  });
-  return { onCreate, onEdit };
+  await render(
+    <MyMarketplaceItems onCreate={onCreate} onOpen={onOpen} onEdit={onEdit} />,
+    { wrapper: createQueryClientWrapper(createTestQueryClient()) },
+  );
+  return { onCreate, onOpen, onEdit };
 }
 
 beforeEach(() => {
@@ -88,7 +96,18 @@ describe("MyMarketplaceItems", () => {
     expect(onCreate).toHaveBeenCalledTimes(1);
   });
 
-  it("opens the item to edit it", async () => {
+  it("opens the item", async () => {
+    jest.mocked(fetchMyMarketplaceItems).mockResolvedValue([MARKETPLACE_ITEM]);
+    const { onOpen } = await renderList();
+
+    await fireEvent.press(
+      await screen.findByRole("button", { name: /^Football shirt/ }),
+    );
+
+    expect(onOpen).toHaveBeenCalledWith("item-1");
+  });
+
+  it("edits a published item from its row", async () => {
     jest.mocked(fetchMyMarketplaceItems).mockResolvedValue([MARKETPLACE_ITEM]);
     const { onEdit } = await renderList();
 
@@ -97,5 +116,48 @@ describe("MyMarketplaceItems", () => {
     );
 
     expect(onEdit).toHaveBeenCalledWith("item-1");
+  });
+
+  it("offers publishing a sold item again instead of editing it", async () => {
+    jest.mocked(fetchMyMarketplaceItems).mockResolvedValue([
+      {
+        ...MARKETPLACE_ITEM,
+        id: "item-2",
+        title: "Old boots",
+        status: "sold",
+      },
+    ]);
+    await renderList();
+
+    expect(
+      await screen.findByRole("button", { name: "Publish Old boots again" }),
+    ).toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: "Edit Old boots" }),
+    ).not.toBeOnTheScreen();
+  });
+
+  it("offers Mark as sold once per published item, and not for a sold one", async () => {
+    jest
+      .mocked(fetchMyMarketplaceItems)
+      .mockResolvedValue([
+        MARKETPLACE_ITEM,
+        {
+          ...MARKETPLACE_ITEM,
+          id: "item-2",
+          title: "Old boots",
+          status: "sold",
+        },
+      ]);
+    await renderList();
+
+    expect(
+      await screen.findAllByRole("button", {
+        name: "Mark Football shirt as sold",
+      }),
+    ).toHaveLength(1);
+    expect(
+      screen.queryByRole("button", { name: "Mark Old boots as sold" }),
+    ).not.toBeOnTheScreen();
   });
 });

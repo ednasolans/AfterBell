@@ -1,4 +1,5 @@
-import { type EventFilters } from "../eventFilters";
+import { tr } from "@/lib/i18n/i18n";
+import { useTranslation } from "react-i18next";
 import { type ReactElement } from "react";
 import {
   ActivityIndicator,
@@ -16,6 +17,7 @@ import { colors } from "@/theme/colors";
 import { SearchSummary } from "@/features/search-summary/components/SearchSummary";
 
 import { matchesCatalogMode, type CatalogMode } from "../catalogMode";
+import { type EventFilters } from "../eventFilters";
 import { useSearchActivities } from "../hooks/useSearchActivities";
 import { useSearchCount } from "../hooks/useSearchCount";
 import { CatalogActivityCard } from "./CatalogActivityCard";
@@ -34,7 +36,32 @@ type SearchResultsProps = {
 };
 
 function countLabel(total: number): string {
-  return total === 1 ? "1 activity found" : `${total} activities found`;
+  return total === 1
+    ? tr("1ActivityFound")
+    : tr("countActivitiesFound", { count: total });
+}
+
+// Texts shown when nothing matches. The event texts are not translated yet.
+function emptyTitle(mode: CatalogMode, query: string): string {
+  if (mode === "events") {
+    return query === ""
+      ? "No events match these filters."
+      : `No events match "${query}".`;
+  }
+  return query === ""
+    ? tr("noActivitiesMatchTheseFilters")
+    : tr("noActivitiesMatchSearch", { query });
+}
+
+function emptyHint(mode: CatalogMode, query: string): string {
+  if (mode === "events") {
+    return query === ""
+      ? "Remove some filters to see more events."
+      : "Try other words, check the spelling or clear the search to see more results.";
+  }
+  return query === ""
+    ? tr("removeSomeFiltersToSeeMoreActivities")
+    : tr("tryOtherWordsCheckTheSpellingOr");
 }
 
 // The activities that match a search, with how many there are. More pages are
@@ -47,6 +74,7 @@ export function SearchResults({
   onOpen,
   header,
 }: Readonly<SearchResultsProps>) {
+  const { t } = useTranslation();
   const results = useSearchActivities(query, filters);
   const count = useSearchCount(query, filters);
 
@@ -63,7 +91,7 @@ export function SearchResults({
     return (
       <ListStateView header={header}>
         <ErrorView
-          message="The search could not be completed."
+          message={t("theSearchCouldNotBeCompleted")}
           onRetry={() => {
             void results.refetch();
             void count.refetch();
@@ -81,7 +109,6 @@ export function SearchResults({
     results.hasNextPage &&
     !results.isFetchingNextPage &&
     !results.isFetchNextPageError;
-  const resultKind = mode === "events" ? "events" : "activities";
 
   return (
     <FlatList
@@ -121,16 +148,8 @@ export function SearchResults({
       ListEmptyComponent={
         results.hasNextPage ? undefined : (
           <View style={styles.empty}>
-            <Text style={styles.emptyTitle}>
-              {query === ""
-                ? `No ${resultKind} match these filters.`
-                : `No ${resultKind} match "${query}".`}
-            </Text>
-            <Text style={styles.emptyHint}>
-              {query === ""
-                ? `Remove some filters to see more ${resultKind}.`
-                : "Try other words, check the spelling or clear the search to see more results."}
-            </Text>
+            <Text style={styles.emptyTitle}>{emptyTitle(mode, query)}</Text>
+            <Text style={styles.emptyHint}>{emptyHint(mode, query)}</Text>
           </View>
         )
       }
@@ -173,20 +192,21 @@ type SearchFooterProps = {
 
 // Below the results: a spinner while the next page loads, or a retry if it failed
 function SearchFooter({ loading, failed, onRetry }: SearchFooterProps) {
+  const { t } = useTranslation();
   if (loading) {
     return (
       <ActivityIndicator
         style={styles.footer}
-        accessibilityLabel="Loading more results"
+        accessibilityLabel={t("loadingMoreResults")}
       />
     );
   }
   if (failed) {
     return (
       <View style={styles.footer}>
-        <Text style={styles.emptyHint}>More results could not be loaded.</Text>
+        <Text style={styles.emptyHint}>{t("moreResultsCouldNotBeLoaded")}</Text>
         <Pressable accessibilityRole="button" onPress={onRetry}>
-          <Text style={styles.retry}>Try again</Text>
+          <Text style={styles.retry}>{t("tryAgain")}</Text>
         </Pressable>
       </View>
     );

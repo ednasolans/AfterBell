@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { ErrorView } from "@/components/ErrorView";
 import { LoadingView } from "@/components/LoadingView";
 
@@ -13,6 +14,7 @@ type EditActivityProps = {
 };
 
 export function EditActivity({ id, onSaved }: EditActivityProps) {
+  const { t } = useTranslation();
   const activity = useActivity(id);
   const updateActivity = useUpdateActivity();
 
@@ -23,7 +25,7 @@ export function EditActivity({ id, onSaved }: EditActivityProps) {
   if (activity.isError) {
     return (
       <ErrorView
-        message="The activity could not be loaded."
+        message={t("theActivityCouldNotBeLoaded")}
         onRetry={() => activity.refetch()}
       />
     );
@@ -33,7 +35,7 @@ export function EditActivity({ id, onSaved }: EditActivityProps) {
     <ActivityForm
       initialForm={toActivityForm(activity.data)}
       isPublished={activity.data.status === "published"}
-      submitLabel="Save changes"
+      submitLabel={t("saveChanges")}
       onSubmit={(form) => updateActivity.mutateAsync({ id, form })}
       isSaving={updateActivity.isPending}
       saveError={updateActivity.error}

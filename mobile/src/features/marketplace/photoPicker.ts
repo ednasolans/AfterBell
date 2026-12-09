@@ -1,5 +1,7 @@
 import * as ImagePicker from "expo-image-picker";
 
+import { tr } from "@/lib/i18n/i18n";
+
 import { PHOTO_MIME_TYPES, type NewPhoto, type PhotoMimeType } from "./types";
 
 // Same limit as the bucket marketplace-photos
@@ -7,10 +9,13 @@ export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 // Smaller files upload faster and stay under the limit
 const PHOTO_QUALITY = 0.7;
 
-export const REJECTED_PHOTOS_MESSAGE =
-  "Some photos were not added: use JPEG, PNG or WebP photos of up to 5 MB.";
-export const CAMERA_DENIED_MESSAGE =
-  "Allow access to the camera to take a photo.";
+// Functions, not constants: the text follows the language of the interface
+export function rejectedPhotosMessage(): string {
+  return tr("somePhotosNotAdded");
+}
+export function cameraDeniedMessage(): string {
+  return tr("allowCameraAccessToTakePhoto");
+}
 
 export type PickResult = {
   photos: NewPhoto[];
@@ -51,7 +56,7 @@ export function toNewPhotos(
     }
   }
   const message =
-    photos.length < assets.length ? REJECTED_PHOTOS_MESSAGE : null;
+    photos.length < assets.length ? rejectedPhotosMessage() : null;
   return { photos, message };
 }
 
@@ -76,7 +81,7 @@ export async function pickFromLibrary(limit: number): Promise<PickResult> {
 export async function takePhoto(): Promise<PickResult> {
   const permission = await ImagePicker.requestCameraPermissionsAsync();
   if (!permission.granted) {
-    return { photos: [], message: CAMERA_DENIED_MESSAGE };
+    return { photos: [], message: cameraDeniedMessage() };
   }
   const result = await ImagePicker.launchCameraAsync({
     mediaTypes: ["images"],

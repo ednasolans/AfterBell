@@ -4,6 +4,7 @@ import { createRef } from "react";
 import { Text, TextInput } from "react-native";
 
 import { NO_SEARCH_FILTERS } from "@/lib/searchFilters";
+import { SEARCH_DEBOUNCE_MS } from "@/lib/searchText";
 import {
   createQueryClientWrapper,
   createTestQueryClient,
@@ -16,11 +17,7 @@ import {
   renderWithQuery,
   TEST_PROFILE_ID,
 } from "../testFixtures";
-import {
-  CatalogSearch,
-  type CatalogSearchHandle,
-  SEARCH_DEBOUNCE_MS,
-} from "./CatalogSearch";
+import { CatalogSearch, type CatalogSearchHandle } from "./CatalogSearch";
 
 // The tests never reach the database: every request is mocked below
 jest.mock("@/lib/supabase", () => ({ supabase: {} }));
@@ -29,6 +26,11 @@ const mockList = jest.fn();
 const mockSearch = jest.fn();
 const mockCount = jest.fn();
 const mockSummary = jest.fn();
+
+const mockSaveInterest = jest.fn();
+jest.mock("@/features/notifications/api/saveSearchInterest", () => ({
+  saveSearchInterest: (...args: unknown[]) => mockSaveInterest(...args),
+}));
 
 jest.mock("../api/fetchCatalogActivities", () => ({
   fetchCatalogActivities: () => mockList(),
@@ -46,7 +48,7 @@ jest.mock("../api/searchCatalogActivities", () => ({
     return mockSearch(query, filters, page);
   },
 }));
-jest.mock("../api/fetchAvailableFilters", () => ({
+jest.mock("@/lib/availableFilters", () => ({
   fetchAvailableFilters: () =>
     Promise.resolve({
       categories: ["music", "swimming"],
@@ -94,6 +96,7 @@ beforeEach(() => {
   mockList.mockResolvedValue([FULL_LIST]);
   mockCount.mockResolvedValue(2);
   mockSummary.mockResolvedValue({ status: "UNAVAILABLE" });
+  mockSaveInterest.mockResolvedValue(undefined);
 });
 
 afterEach(() => {
@@ -319,6 +322,7 @@ describe("CatalogSearch", () => {
     expect(screen.getByText("Piano lessons")).toBeTruthy();
     expect(mockSummary).toHaveBeenCalledWith(
       { ...NO_SEARCH_FILTERS, query: "piano" },
+      "en",
       expect.anything(),
     );
   });
@@ -501,6 +505,7 @@ describe("CatalogSearch", () => {
       await waitFor(() =>
         expect(mockSummary).toHaveBeenCalledWith(
           { ...LLEIDA_MUSIC, query: null },
+          "en",
           expect.anything(),
         ),
       );
@@ -625,6 +630,18 @@ describe("CatalogSearch", () => {
   });
 
   describe("profile and categories", () => {
+    it("saves a searched category as an interest of the customer", async () => {
+      mockSearch.mockResolvedValue([]);
+      const screen = await renderSearch();
+      expect(mockSaveInterest).not.toHaveBeenCalled();
+
+      await fireEvent.press(screen.getByRole("checkbox", { name: "Music" }));
+
+      await waitFor(() =>
+        expect(mockSaveInterest).toHaveBeenCalledWith("music"),
+      );
+    });
+
     it("shows the section title", async () => {
       const screen = await renderSearch();
 

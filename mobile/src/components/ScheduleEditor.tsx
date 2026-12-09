@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -6,7 +7,7 @@ import { Select, type SelectOption } from "@/components/Select";
 import { TextField } from "@/components/TextField";
 import {
   WEEK_DAYS,
-  WEEK_DAY_LABELS,
+  WEEK_DAY_LABEL_KEYS,
   addTimeSlot,
   buildTimeSlot,
   formatTimeSlot,
@@ -15,12 +16,6 @@ import {
   type WeekDay,
 } from "@/lib/schedule";
 import { colors } from "@/theme/colors";
-
-// NEW: built once, outside the component, like the other option lists
-const DAY_OPTIONS: SelectOption<WeekDay>[] = WEEK_DAYS.map((day) => ({
-  value: day,
-  label: WEEK_DAY_LABELS[day],
-}));
 
 type ScheduleEditorProps = {
   schedule: TimeSlot[];
@@ -33,6 +28,11 @@ export function ScheduleEditor({
   onChange,
   error,
 }: ScheduleEditorProps) {
+  const { t } = useTranslation();
+  const dayOptions: SelectOption<WeekDay>[] = WEEK_DAYS.map((day) => ({
+    value: day,
+    label: t(WEEK_DAY_LABEL_KEYS[day]),
+  }));
   // NEW: draft of the slot being added; it is not part of the form until "Add" is pressed
   const [day, setDay] = useState<WeekDay | null>(null);
   const [startTime, setStartTime] = useState("");
@@ -56,7 +56,7 @@ export function ScheduleEditor({
       {schedule.length === 0 ? (
         <View style={styles.emptyBox}>
           <Ionicons name="time-outline" size={20} color={colors.textMuted} />
-          <Text style={styles.empty}>No time slots yet</Text>
+          <Text style={styles.empty}>{t("noTimeSlotsYet")}</Text>
         </View>
       ) : (
         schedule.map((slot, index) => (
@@ -68,7 +68,9 @@ export function ScheduleEditor({
             <Pressable
               onPress={() => onChange(removeTimeSlot(schedule, index))}
               accessibilityRole="button"
-              accessibilityLabel={`Remove ${formatTimeSlot(slot)}`}
+              accessibilityLabel={t("removeSlot", {
+                slot: formatTimeSlot(slot),
+              })}
               hitSlop={8}
             >
               <Ionicons
@@ -86,17 +88,17 @@ export function ScheduleEditor({
       {/* NEW: editor for a new slot */}
       <View style={styles.editor}>
         <Select
-          label="Day"
+          label={t("day")}
           value={day}
-          options={DAY_OPTIONS}
+          options={dayOptions}
           onChange={setDay}
-          placeholder="Choose a day"
+          placeholder={t("chooseADay")}
         />
 
         <View style={styles.timeRow}>
           <View style={styles.timeField}>
             <TextField
-              label="Start"
+              label={t("start")}
               value={startTime}
               onChangeText={setStartTime}
               placeholder="HH:MM"
@@ -105,7 +107,7 @@ export function ScheduleEditor({
           </View>
           <View style={styles.timeField}>
             <TextField
-              label="End"
+              label={t("end")}
               value={endTime}
               onChangeText={setEndTime}
               placeholder="HH:MM"
@@ -121,7 +123,7 @@ export function ScheduleEditor({
           accessibilityState={{ disabled: !canAdd }}
           style={[styles.addButton, !canAdd && styles.addButtonDisabled]}
         >
-          <Text style={styles.addButtonText}>Add time slot</Text>
+          <Text style={styles.addButtonText}>{t("addTimeSlot")}</Text>
         </Pressable>
       </View>
     </View>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Stack } from "expo-router";
 import { type ReactNode } from "react";
 
@@ -10,9 +11,16 @@ import {
   useActiveProfile,
 } from "../../features/family-profiles/context/ActiveProfileProvider";
 import { ActiveProfileSelector } from "../../features/family-profiles/components/ActiveProfileSelector";
+import { useOpenNotifiedActivity } from "@/features/notifications/hooks/useOpenNotifiedActivity";
 
 function CustomerHeaderRight() {
   return <ActiveProfileSelector />;
+}
+
+// Opens the activity of a tapped notification (#161), once the stack exists
+function NotifiedActivityOpener() {
+  useOpenNotifiedActivity();
+  return null;
 }
 
 // Favourites belong to the active family profile: the catalog gets it here,
@@ -27,6 +35,7 @@ function ActiveProfileFavourites({ children }: { children: ReactNode }) {
 }
 
 export default function GroupLayout() {
+  const { t } = useTranslation();
   return (
     <AreaGuard area="customer">
       <ActiveProfileProvider>
@@ -45,39 +54,54 @@ export default function GroupLayout() {
             />
             <Stack.Screen
               name="activities/[id]"
-              options={{ title: "Activity" }}
+              options={{ title: t("activity") }}
             />
             <Stack.Screen
               name="marketplace-items/new"
-              options={{ title: "Sell an item" }}
+              options={{ title: t("sellAnItem") }}
+            />
+            <Stack.Screen
+              name="marketplace-items/[id]/index"
+              // The screen puts the title of the item once it is loaded
+              options={{ title: "" }}
             />
             <Stack.Screen
               name="marketplace-items/[id]/edit"
-              options={{ title: "Edit item" }}
+              options={{ title: t("editItem") }}
+            />
+            <Stack.Screen
+              name="marketplace-items/mine"
+              options={{ title: t("myItems") }}
             />
             <Stack.Screen
               name="my-requests"
-              options={{ title: "My requests" }}
+              options={{ title: t("myRequests") }}
             />
-            <Stack.Screen name="favourites" options={{ title: "Favourites" }} />
+            <Stack.Screen
+              name="favourites"
+              options={{ title: t("favourites") }}
+            />
             <Stack.Screen
               name="recommendations"
-              options={{ title: "Recommended for you" }}
+              options={{ title: t("recommendedForYou") }}
             />
             <Stack.Screen
               name="family-location"
-              options={{ title: "Your town" }}
+              options={{ title: t("yourTown") }}
             />
             <Stack.Screen
               name="family-profiles"
-              options={{ title: "Family profiles" }}
+              options={{ title: t("familyProfiles") }}
             />
             <Stack.Screen
               name="family-profile-form"
-              options={{ title: "Family profile" }}
+              options={{ title: t("familyProfile") }}
             />
           </Stack>
+          <NotifiedActivityOpener />
+
         </ActiveProfileFavourites>
+
       </ActiveProfileProvider>
     </AreaGuard>
   );

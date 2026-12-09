@@ -40,9 +40,9 @@ Text is at most 100 characters (the search text also has at least 2, like `searc
 
 - **Timeout:** 8 s and one attempt. The customer is already looking at the
   results.
-- **Cache:** identical searches with the same results reuse the summary for
+- **Cache:** identical searches with the same results and locale reuse the summary for
   30 min (`search_summary_cache`). The key is a SHA-256 hash of the prompt
-  version, the normalised filters and the result ids. The search text is never
+  version, the locale, the normalised filters and the result ids. The search text is never
   stored.
 - **Rate limit:** `register_search_summary_request()` counts only real calls to
   the LLM. Cached summaries are free.
@@ -100,7 +100,11 @@ cd mobile && npx expo start
 1. Log in as a customer, search and check that the results appear first and
    the summary after them.
 2. Repeat the same search: the answer is a `cache_hit` in the function logs.
-3. Add `SEARCH_SUMMARY_ENABLED=false` to `.env`, restart `functions serve`:
+3. Change the app language between Catalan, Spanish and English, then repeat
+   the same search. Each language should show its own summary and reuse it on
+   subsequent searches. The app sends its active locale. Requests that omit
+   it default to English.
+4. Add `SEARCH_SUMMARY_ENABLED=false` to `.env`, restart `functions serve`:
    the block disappears and the results still work.
 
 Automated tests: `deno test --allow-env` in `supabase/functions` and

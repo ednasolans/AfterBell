@@ -1,17 +1,14 @@
 import { router } from "expo-router";
 
-import { MyMarketplaceItems } from "@/features/marketplace/components/MyMarketplaceItems";
+import { MarketplaceSearch } from "@/features/marketplace/components/MarketplaceSearch";
 
-// Until the search (#184) exists, the tab shows the family's own items
 export default function MarketplaceScreen() {
   return (
-    <MyMarketplaceItems
+    <MarketplaceSearch
       onCreate={() => router.push("/marketplace-items/new")}
-      onEdit={(id) =>
-        router.push({
-          pathname: "/marketplace-items/[id]/edit",
-          params: { id },
-        })
+      onOpenMine={() => router.push("/marketplace-items/mine")}
+      onOpenItem={(id) =>
+        router.push({ pathname: "/marketplace-items/[id]", params: { id } })
       }
     />
   );

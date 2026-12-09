@@ -1,65 +1,68 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Image } from "expo-image";
+import { useTranslation } from "react-i18next";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { ErrorView } from "@/components/ErrorView";
 import { LoadingView } from "@/components/LoadingView";
 import { colors } from "@/theme/colors";
 
-import { photoUrl } from "../api/photoStorage";
-import { formatItemPrice } from "../format";
 import { useMyMarketplaceItems } from "../hooks/useMyMarketplaceItems";
-import {
-  MARKETPLACE_ITEM_STATUS_LABELS,
-  MARKETPLACE_ITEM_TYPE_LABELS,
-  type MarketplaceItem,
-} from "../types";
+import { type MarketplaceItem } from "../types";
+import { MarkAsSoldButton } from "./MarkAsSoldButton";
+import { MarketplaceItemSummary } from "./MarketplaceItemSummary";
+import { SellerItemActions } from "./SellerItemActions";
 
 type MyMarketplaceItemsProps = {
   onCreate: () => void;
+  onOpen: (id: string) => void;
   onEdit: (id: string) => void;
 };
 
 function ItemRow({
   item,
+  onOpen,
   onEdit,
 }: {
   item: MarketplaceItem;
+  onOpen: (id: string) => void;
   onEdit: (id: string) => void;
 }) {
+  // The buttons are outside the pressable row: a button inside another one
+  // is not reachable with a screen reader. "Mark as sold" goes at the right
+  // of the row, where a sold item shows its "Sold" label.
   return (
-    <Pressable
-      onPress={() => onEdit(item.id)}
-      accessibilityRole="button"
-      accessibilityLabel={`Edit ${item.title}`}
-      style={styles.row}
-    >
-      <Image
-        source={{ uri: photoUrl(item.photos[0]) }}
-        style={styles.photo}
-        contentFit="cover"
-      />
-      <View style={styles.rowText}>
-        <Text style={styles.rowTitle} numberOfLines={1}>
-          {item.title}
-        </Text>
-        <Text style={styles.rowPrice}>{formatItemPrice(item.price)}</Text>
-        <Text style={styles.rowMeta}>
-          {MARKETPLACE_ITEM_TYPE_LABELS[item.type]}
-        </Text>
+    <View style={styles.row}>
+      <View style={styles.top}>
+        <Pressable
+          onPress={() => onOpen(item.id)}
+          accessibilityRole="button"
+          style={styles.summary}
+        >
+          <MarketplaceItemSummary item={item} />
+        </Pressable>
+        {item.status === "published" ? (
+          <MarkAsSoldButton item={item} style={styles.markAsSold} />
+        ) : null}
       </View>
-      {item.status === "sold" ? (
-        <Text style={styles.sold}>{MARKETPLACE_ITEM_STATUS_LABELS.sold}</Text>
-      ) : null}
-    </Pressable>
+      <View style={styles.actions}>
+        <SellerItemActions
+          item={item}
+          onEdit={() => onEdit(item.id)}
+          showMarkAsSold={false}
+        />
+      </View>
+    </View>
   );
 }
 
-// Provisional content of the Marketplace tab until the search exists (#184)
+// The family's own items, sold ones included, with what the seller can do
+// with each one
 export function MyMarketplaceItems({
   onCreate,
+  onOpen,
   onEdit,
 }: MyMarketplaceItemsProps) {
+  const { t } = useTranslation();
   const items = useMyMarketplaceItems();
 
   if (items.isPending) {
@@ -69,7 +72,7 @@ export function MyMarketplaceItems({
   if (items.isError) {
     return (
       <ErrorView
-        message="Your items could not be loaded."
+        message={t("yourItemsCouldNotBeLoaded")}
         onRetry={() => items.refetch()}
       />
     );
@@ -82,14 +85,14 @@ export function MyMarketplaceItems({
       keyExtractor={(item) => item.id}
       ListHeaderComponent={
         <View>
-          <Text style={styles.eyebrow}>MARKETPLACE</Text>
+          <Text style={styles.eyebrow}>{t("marketplace").toUpperCase()}</Text>
           <Text style={styles.title} accessibilityRole="header">
-            My items
+            {t("myItems")}
           </Text>
           <Pressable
             onPress={onCreate}
             accessibilityRole="button"
-            accessibilityLabel="Sell an item"
+            accessibilityLabel={t("sellAnItem")}
             style={styles.createButton}
           >
             <Ionicons
@@ -97,21 +100,23 @@ export function MyMarketplaceItems({
               size={20}
               color={colors.white}
             />
-            <Text style={styles.createButtonText}>Sell an item</Text>
+            <Text style={styles.createButtonText}>{t("sellAnItem")}</Text>
           </Pressable>
         </View>
       }
       ListEmptyComponent={
         <View style={styles.empty}>
           <Text style={styles.emptyTitle}>
-            You are not selling anything yet.
+            {t("youAreNotSellingAnythingYet")}
           </Text>
           <Text style={styles.emptyText}>
-            Sell what your children no longer use.
+            {t("sellWhatYourChildrenNoLongerUse")}
           </Text>
         </View>
       }
-      renderItem={({ item }) => <ItemRow item={item} onEdit={onEdit} />}
+      renderItem={({ item }) => (
+        <ItemRow item={item} onOpen={onOpen} onEdit={onEdit} />
+      )}
     />
   );
 }
@@ -142,28 +147,6 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   createButtonText: { color: colors.white, fontSize: 16, fontWeight: "700" },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    padding: 10,
-    marginBottom: 10,
-    borderRadius: 14,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  photo: {
-    width: 64,
-    height: 64,
-    borderRadius: 10,
-    backgroundColor: colors.surfaceMuted,
-  },
-  rowText: { flex: 1, gap: 2 },
-  rowTitle: { color: colors.text, fontSize: 16, fontWeight: "700" },
-  rowPrice: { color: colors.primaryDark, fontWeight: "700" },
-  rowMeta: { color: colors.textMuted, fontSize: 12 },
-  sold: { color: colors.textMuted, fontWeight: "700" },
   empty: { alignItems: "center", paddingVertical: 42, paddingHorizontal: 24 },
   emptyTitle: {
     color: colors.text,
@@ -172,4 +155,23 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   emptyText: { color: colors.textMuted, textAlign: "center" },
+  // One card per item, with its buttons inside, so that the buttons of an item
+  // are not mistaken for the ones of the next item
+  row: {
+    marginBottom: 14,
+    borderRadius: 14,
+    overflow: "hidden",
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  top: { flexDirection: "row", alignItems: "center" },
+  summary: { flex: 1 },
+  markAsSold: { width: 112, marginRight: 10 },
+  actions: {
+    padding: 10,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
 });

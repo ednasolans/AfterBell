@@ -1,3 +1,5 @@
+import { tr, type TranslationKey } from "@/lib/i18n/i18n";
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -19,9 +21,9 @@ import { colors } from "@/theme/colors";
 // in raw_user_meta_data->>'account_type' (and the DB enum/check constraint).
 type AccountType = "customer" | "company";
 
-const ACCOUNT_TYPES: { value: AccountType; label: string }[] = [
-  { value: "customer", label: "Customer" },
-  { value: "company", label: "Company" },
+const ACCOUNT_TYPES: { value: AccountType; label: TranslationKey }[] = [
+  { value: "customer", label: "customer" },
+  { value: "company", label: "company" },
 ];
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -41,19 +43,22 @@ function validate(
   const errors: FieldErrors = {};
 
   if (!EMAIL_REGEX.test(email.trim())) {
-    errors.email = "Enter a valid email address.";
+    errors.email = tr("enterAValidEmailAddress");
   }
   if (password.length < MIN_PASSWORD_LENGTH) {
-    errors.password = `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`;
+    errors.password = tr("passwordMustBeAtLeastMinCharacters", {
+      min: MIN_PASSWORD_LENGTH,
+    });
   }
   if (confirmPassword !== password) {
-    errors.confirmPassword = "Passwords do not match.";
+    errors.confirmPassword = tr("passwordsDoNotMatch");
   }
 
   return errors;
 }
 
 export default function SignUpScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
 
   const [email, setEmail] = useState("");
@@ -61,15 +66,19 @@ export default function SignUpScreen() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [accountType, setAccountType] = useState<AccountType>("customer");
 
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState<TranslationKey | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const fieldErrors = submitted
+    ? validate(email, password, confirmPassword)
+    : {};
 
   const handleSignUp = async () => {
     setSubmitError(null);
 
     const errors = validate(email, password, confirmPassword);
-    setFieldErrors(errors);
+    setSubmitted(true);
     if (Object.keys(errors).length > 0) return;
 
     setLoading(true);
@@ -84,8 +93,19 @@ export default function SignUpScreen() {
       });
 
       if (error) {
-        // e.g. "User already registered"
-        setSubmitError(error.message);
+        if (
+          error.code === "user_already_exists" ||
+          error.code === "email_exists"
+        ) {
+          setSubmitError("accountAlreadyRegistered");
+        } else if (
+          error.code === "over_request_rate_limit" ||
+          error.code === "over_email_send_rate_limit"
+        ) {
+          setSubmitError("authTooManyAttempts");
+        } else {
+          setSubmitError("unexpectedError");
+        }
         return;
       }
 
@@ -96,12 +116,8 @@ export default function SignUpScreen() {
         // Email confirmation enabled: no session until the user confirms.
         router.replace("/(auth)/login");
       }
-    } catch (e) {
-      setSubmitError(
-        e instanceof Error
-          ? e.message
-          : "Something went wrong. Please try again.",
-      );
+    } catch {
+      setSubmitError("unexpectedError");
     } finally {
       setLoading(false);
     }
@@ -112,7 +128,7 @@ export default function SignUpScreen() {
       style={styles.container}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <Text style={styles.title}>Create account</Text>
+      <Text style={styles.title}>{t("createAccount")}</Text>
 
       <View style={styles.selector} accessibilityRole="radiogroup">
         {ACCOUNT_TYPES.map(({ value, label }) => {
@@ -131,7 +147,7 @@ export default function SignUpScreen() {
                   selected && styles.optionTextSelected,
                 ]}
               >
-                {label}
+                {t(label)}
               </Text>
             </Pressable>
           );
@@ -140,7 +156,7 @@ export default function SignUpScreen() {
 
       <TextInput
         style={[styles.input, fieldErrors.email && styles.inputError]}
-        placeholder="Email"
+        placeholder={t("email")}
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
@@ -154,7 +170,7 @@ export default function SignUpScreen() {
 
       <TextInput
         style={[styles.input, fieldErrors.password && styles.inputError]}
-        placeholder="Password"
+        placeholder={t("password")}
         value={password}
         onChangeText={setPassword}
         secureTextEntry
@@ -167,7 +183,7 @@ export default function SignUpScreen() {
 
       <TextInput
         style={[styles.input, fieldErrors.confirmPassword && styles.inputError]}
-        placeholder="Confirm password"
+        placeholder={t("confirmPassword")}
         value={confirmPassword}
         onChangeText={setConfirmPassword}
         secureTextEntry
@@ -178,7 +194,7 @@ export default function SignUpScreen() {
         <Text style={styles.error}>{fieldErrors.confirmPassword}</Text>
       )}
 
-      {submitError && <Text style={styles.error}>{submitError}</Text>}
+      {submitError && <Text style={styles.error}>{t(submitError)}</Text>}
 
       <Pressable
         style={[styles.button, loading && styles.buttonDisabled]}
@@ -189,12 +205,12 @@ export default function SignUpScreen() {
         {loading ? (
           <ActivityIndicator color="#fff" />
         ) : (
-          <Text style={styles.buttonText}>Sign up</Text>
+          <Text style={styles.buttonText}>{t("signUp")}</Text>
         )}
       </Pressable>
 
       <Link href="/(auth)/login" style={styles.link}>
-        Already have an account? Sign in
+        {t("signInLink")}
       </Link>
     </KeyboardAvoidingView>
   );

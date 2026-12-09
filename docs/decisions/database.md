@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted. Every table in this document is implemented: `accounts`, `technical_sheets`, `addresses`, `activities`, `categories`, `languages`, `favourites`, `enrolment_requests`, `family_groups`, `family_group_members`, `family_profiles`, `provider_profiles`, `search_summary_cache`, `search_summary_requests` and `marketplace_items`.
+Accepted. Every table in this document is implemented: `accounts`, `technical_sheets`, `addresses`, `activities`, `categories`, `languages`, `favourites`, `enrolment_requests`, `family_groups`, `family_group_members`, `family_profiles`, `provider_profiles`, `search_summary_cache`, `search_summary_requests`, `marketplace_items`, `push_tokens`, `search_interests` and `notification_log`.
 
 New tables (events, enrollments, favourites…) are added to this document, its diagrams and `database.dbml` in the same pull request as their migration.
 
@@ -38,6 +38,11 @@ erDiagram
     ACCOUNTS ||--o{ ENROLMENT_REQUESTS : "customer_id"
     ACCOUNTS ||--o{ MARKETPLACE_ITEMS : "seller_id"
     CATEGORIES ||--o{ MARKETPLACE_ITEMS : "category (name)"
+    ACCOUNTS ||--o{ PUSH_TOKENS : "account_id"
+    ACCOUNTS ||--o{ SEARCH_INTERESTS : "account_id"
+    CATEGORIES ||--o{ SEARCH_INTERESTS : "category (name)"
+    ACCOUNTS ||--o{ NOTIFICATION_LOG : "account_id"
+    ACTIVITIES ||--o{ NOTIFICATION_LOG : "activity_id"
 
     ACCOUNTS {
         uuid id PK "same id as auth.users"
@@ -102,6 +107,9 @@ erDiagram
         uuid id PK
         text name "unique, immutable"
         text category_type "individual | collective"
+        text label_ca
+        text label_es
+        text label_en
     }
     LANGUAGES {
         uuid id PK
@@ -137,6 +145,30 @@ erDiagram
         text_array photos "1 to 5 paths in the bucket marketplace-photos"
         text status "published | sold"
         timestamptz created_at
+    }
+    PUSH_TOKENS {
+        uuid id PK
+        uuid account_id FK "DEFAULT auth.uid(), customer accounts only"
+        text token "UNIQUE, Expo push token"
+        text platform "ios | android"
+        timestamptz created_at
+        timestamptz last_seen_at
+    }
+    SEARCH_INTERESTS {
+        uuid account_id PK "FK accounts, DEFAULT auth.uid()"
+        text category PK "FK categories (name)"
+        timestamptz created_at
+        timestamptz last_searched_at
+    }
+    NOTIFICATION_LOG {
+        uuid id PK
+        uuid account_id FK
+        uuid activity_id FK
+        text title "max 100"
+        text body "max 300"
+        text source "ai | template"
+        date sent_on "UNIQUE with account_id: 1 per day"
+        timestamptz sent_at
     }
 ```
 
@@ -260,6 +292,18 @@ The source of truth is always the migrations in `supabase/migrations/`. To see t
 | **Deleting an item does not delete its files** | A trigger on `storage.objects` | Supabase blocks direct deletes in its tables ("Use the Storage API instead"). The app removes the photos with the Storage API. |
 | **No `updated_at`** | Adding it | No feature needs it yet. |
 
+### Notifications (C1)
+
+| Decision | Alternatives considered | Why |
+|---|---|---|
+| **Notifications belong to the account**, not to a family profile | Interests per child | A push reaches a phone, which belongs to a parent. Storing what each child is interested in would add data about minors that the feature does not need. |
+| **Only customer accounts** register tokens and interests (`NOT is_company()` in the functions) | Any account | C1 notifies families about new activities. Notifying providers (e.g. chat, #222) needs its own decision and migration. |
+| **Tokens and interests are written only through functions** (`register_push_token`, `save_search_interest`); the app reads and deletes its own rows | Direct `INSERT`/`UPDATE` with RLS | A token belongs to a phone: when another user signs in on it, the row has to move to the new account, which an owner-only `UPDATE` policy cannot do. The functions also set the dates with the server clock and keep the lists short (5 tokens, 20 interests), which bounds the work of the Edge Function and the size of the LLM prompt. |
+| **`search_interests` stores only the category** | The search text, the city or the profile searched for | It is all C1.4 and C6.1 need. The city comes from `family_groups` and the age band from the family profiles when the backend needs them; the LLM only receives category, city and age band. |
+| **Opt-in = having a push token** | A `notifications_enabled` column | The consent screen (C1.6) registers the token only after the user accepts; turning notifications off deletes the tokens. One fact lives in one place. |
+| **The limit of 1 notification per day is a `UNIQUE (account_id, sent_on)` constraint** | Counting rows in the Edge Function | notify-new-activity inserts the log row before sending; when two activities are published at the same time, only one insert wins, without locks. `sent_on` is the day in `Europe/Madrid`, so the limit resets at local midnight. |
+| **`notification_log` has no client access** | Readable by its owner | Like `search_summary_requests`: no screen needs it. Start closed. |
+
 ### Families
 
 | Decision | Alternatives considered | Why |
@@ -273,6 +317,15 @@ The source of truth is always the migrations in `supabase/migrations/`. To see t
 | **Membership checks use a `SECURITY DEFINER` helper** (`is_family_member(group_id)`) | A subquery on `family_group_members` inside its own policy | A policy on `family_group_members` that reads `family_group_members` calls itself and fails with *infinite recursion*. The helper reads the table without RLS and returns only `true` or `false`. |
 | **The family location is a town and a point blurred to about 1-2 km, stored in `family_groups` and written only through `set_family_location`** (#139) | The exact position / a location per profile | Recommendations by distance need it, but a family's home must never be stored. See [`location.md`](../features/location.md). |
 | **Protect the first family profile from deletion** | Adding an `is_main` column or allowing every profile to be deleted | The first profile in a family group is considered the main profile, determined by `created_at ASC, id ASC`. The database does not store an `is_main` column. A `BEFORE DELETE` trigger prevents deleting this profile, ensuring that a family with at least one profile cannot become empty through profile deletion. |
+
+### Map (C3)
+
+| Decision | Alternatives considered | Why |
+|---|---|---|
+| **The map is a function (`activities_in_bbox`) that reuses the search filters** (`search_activity_matches`) | Its own query with its own filters | The map and the search always show the same activities: published, from approved providers and matching the same filters. |
+| **Only the visible area is loaded** | Loading every activity once | The app only receives what is on the screen. The search filters run first and the area is checked on their result, so the spatial index of `addresses.location` is not used; if the number of activities grows a lot, filter by area inside `search_activity_matches`. |
+| **Finished activities and events are not shown** | The same as the search | Team decision (#170): a past event is useless on a map. |
+| **At most 1000 items, the closest to the centre first, with the total** | No limit | Keeps the answer small when zoomed out; `total_count` lets the app ask the user to zoom in. |
 
 ### AI profiles
 

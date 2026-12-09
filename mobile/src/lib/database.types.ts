@@ -212,20 +212,59 @@ export type Database = {
         Row: {
           category_type: string;
           id: string;
+          label_ca: string;
+          label_en: string;
+          label_es: string;
           name: string;
         };
         ComputedFields: never;
         Insert: {
           category_type: string;
           id?: string;
+          label_ca: string;
+          label_en: string;
+          label_es: string;
           name: string;
         };
         Update: {
           category_type?: string;
           id?: string;
+          label_ca?: string;
+          label_en?: string;
+          label_es?: string;
           name?: string;
         };
         Relationships: [];
+      };
+      content_translations: {
+        Row: {
+          description: string;
+          locale: string;
+          provider_id: string;
+          source_hash: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          description: string;
+          locale: string;
+          provider_id: string;
+          source_hash: string;
+        };
+        Update: {
+          description?: string;
+          locale?: string;
+          provider_id?: string;
+          source_hash?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "content_translations_provider_id_fkey";
+            columns: ["provider_id"];
+            isOneToOne: false;
+            referencedRelation: "provider_profiles";
+            referencedColumns: ["provider_id"];
+          },
+        ];
       };
       enrolment_requests: {
         Row: {
@@ -500,6 +539,55 @@ export type Database = {
           },
         ];
       };
+      notification_log: {
+        Row: {
+          account_id: string;
+          activity_id: string;
+          body: string;
+          id: string;
+          sent_at: string;
+          sent_on: string;
+          source: string;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_id: string;
+          activity_id: string;
+          body: string;
+          id?: string;
+          sent_at?: string;
+          sent_on?: string;
+          source: string;
+          title: string;
+        };
+        Update: {
+          account_id?: string;
+          activity_id?: string;
+          body?: string;
+          id?: string;
+          sent_at?: string;
+          sent_on?: string;
+          source?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "notification_log_account_id_fkey";
+            columns: ["account_id"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "notification_log_activity_id_fkey";
+            columns: ["activity_id"];
+            isOneToOne: false;
+            referencedRelation: "activities";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       provider_profiles: {
         Row: {
           approved_at: string | null;
@@ -548,6 +636,79 @@ export type Database = {
             isOneToOne: true;
             referencedRelation: "accounts";
             referencedColumns: ["id"];
+          },
+        ];
+      };
+      push_tokens: {
+        Row: {
+          account_id: string;
+          created_at: string;
+          id: string;
+          last_seen_at: string;
+          platform: string;
+          token: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_id?: string;
+          created_at?: string;
+          id?: string;
+          last_seen_at?: string;
+          platform: string;
+          token: string;
+        };
+        Update: {
+          account_id?: string;
+          created_at?: string;
+          id?: string;
+          last_seen_at?: string;
+          platform?: string;
+          token?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "push_tokens_account_id_fkey";
+            columns: ["account_id"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      search_interests: {
+        Row: {
+          account_id: string;
+          category: string;
+          created_at: string;
+          last_searched_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_id?: string;
+          category: string;
+          created_at?: string;
+          last_searched_at?: string;
+        };
+        Update: {
+          account_id?: string;
+          category?: string;
+          created_at?: string;
+          last_searched_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "search_interests_account_id_fkey";
+            columns: ["account_id"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "search_interests_category_fkey";
+            columns: ["category"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["name"];
           },
         ];
       };
@@ -673,6 +834,38 @@ export type Database = {
         Args: { p_request_id: string };
         Returns: undefined;
       };
+      activities_in_bbox: {
+        Args: {
+          p_age_max?: number;
+          p_age_min?: number;
+          p_categories?: string[];
+          p_city?: string;
+          p_limit?: number;
+          p_max_lat: number;
+          p_max_lng: number;
+          p_min_lat: number;
+          p_min_lng: number;
+          p_postal_code?: string;
+          p_price_max?: number;
+          p_price_min?: number;
+          p_price_period?: string;
+          p_query?: string;
+          p_types?: string[];
+        };
+        Returns: {
+          category: string;
+          end_date: string;
+          id: string;
+          latitude: number;
+          longitude: number;
+          price: number;
+          price_period: string;
+          start_date: string;
+          title: string;
+          total_count: number;
+          type: string;
+        }[];
+      };
       activity_capacity: {
         Args: { p_activity_id: string };
         Returns: {
@@ -697,6 +890,16 @@ export type Database = {
       cancel_enrolment_request: {
         Args: { p_request_id: string };
         Returns: undefined;
+      };
+      claim_notifications: {
+        Args: {
+          p_account_ids: string[];
+          p_activity_id: string;
+          p_body: string;
+          p_source: string;
+          p_title: string;
+        };
+        Returns: string[];
       };
       count_search_activities: {
         Args: {
@@ -731,6 +934,10 @@ export type Database = {
         Returns: boolean;
       };
       is_valid_schedule: { Args: { schedule: Json }; Returns: boolean };
+      marketplace_max_price: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
       my_enrolment_requests: {
         Args: { p_limit?: number; p_offset?: number };
         Returns: {
@@ -770,6 +977,14 @@ export type Database = {
       my_profile_is_outdated: {
         Args: Record<PropertyKey, never>;
         Returns: boolean;
+      };
+      notification_recipients: {
+        Args: { p_activity_id: string };
+        Returns: {
+          account_id: string;
+          language: string;
+          token: string;
+        }[];
       };
       provider_activity_capacities: {
         Args: Record<PropertyKey, never>;
@@ -848,6 +1063,10 @@ export type Database = {
           matched_profiles: Json;
         }[];
       };
+      register_push_token: {
+        Args: { p_platform: string; p_token: string };
+        Returns: undefined;
+      };
       register_search_summary_request: {
         Args: {
           p_max_requests: number;
@@ -863,6 +1082,10 @@ export type Database = {
       save_activity_with_languages: {
         Args: { p_activity: Json; p_activity_id?: string; p_languages: Json };
         Returns: string;
+      };
+      save_search_interest: {
+        Args: { p_category: string };
+        Returns: undefined;
       };
       search_activities: {
         Args: {
@@ -924,6 +1147,38 @@ export type Database = {
           activity_id: string;
           relevance: number;
         }[];
+      };
+      search_marketplace_items: {
+        Args: {
+          p_categories?: string[];
+          p_clothing_size?: string;
+          p_limit?: number;
+          p_price_max?: number;
+          p_price_min?: number;
+          p_query?: string;
+          p_shoe_size?: number;
+          p_type?: string;
+        };
+        Returns: {
+          category: string;
+          clothing_size: string | null;
+          created_at: string;
+          description: string | null;
+          id: string;
+          photos: string[];
+          price: number;
+          seller_id: string;
+          shoe_size: number | null;
+          status: string;
+          title: string;
+          type: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "marketplace_items";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
       };
       send_enrolment_request: {
         Args: {

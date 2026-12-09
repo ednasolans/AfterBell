@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { Select, type SelectOption } from "@/components/Select";
@@ -5,7 +6,7 @@ import { formatAddress } from "@/lib/addresses";
 
 import { useMyAddresses } from "../hooks/useMyAddresses";
 
-const LABEL = "Place";
+const LABEL = "place";
 
 type AddressSelectProps = {
   value: string | null;
@@ -16,20 +17,21 @@ type AddressSelectProps = {
 // Chooses one of the addresses of the provider. Handles its own loading,
 // error and empty states so that the rest of the form can still be filled in.
 export function AddressSelect({ value, onChange, error }: AddressSelectProps) {
+  const { t } = useTranslation();
   const addresses = useMyAddresses();
 
   if (addresses.isPending) {
-    return <Message text="Loading your addresses…" />;
+    return <Message text={t("loadingYourAddresses")} />;
   }
 
   if (addresses.isError) {
     return (
-      <Message text="Your addresses could not be loaded." error={error}>
+      <Message text={t("yourAddressesCouldNotBeLoaded")} error={error}>
         <Pressable
           onPress={() => addresses.refetch()}
           accessibilityRole="button"
         >
-          <Text style={styles.link}>Try again</Text>
+          <Text style={styles.link}>{t("tryAgain")}</Text>
         </Pressable>
       </Message>
     );
@@ -37,10 +39,7 @@ export function AddressSelect({ value, onChange, error }: AddressSelectProps) {
 
   if (addresses.data.length === 0) {
     return (
-      <Message
-        text="Add your addresses in your technical sheet before creating an activity."
-        error={error}
-      />
+      <Message text={t("addYourAddressesInYourTechnicalSheet")} error={error} />
     );
   }
 
@@ -51,8 +50,8 @@ export function AddressSelect({ value, onChange, error }: AddressSelectProps) {
 
   return (
     <Select
-      label={LABEL}
-      placeholder="Choose where it takes place"
+      label={t(LABEL)}
+      placeholder={t("chooseWhereItTakesPlace")}
       options={options}
       value={value}
       onChange={onChange}

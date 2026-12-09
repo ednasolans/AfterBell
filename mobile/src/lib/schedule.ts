@@ -1,11 +1,12 @@
-export const WEEK_DAY_LABELS: Record<WeekDay, string> = {
-  monday: "Monday",
-  tuesday: "Tuesday",
-  wednesday: "Wednesday",
-  thursday: "Thursday",
-  friday: "Friday",
-  saturday: "Saturday",
-  sunday: "Sunday",
+import { tr, type TranslationKey } from "@/lib/i18n/i18n";
+export const WEEK_DAY_LABEL_KEYS: Record<WeekDay, TranslationKey> = {
+  monday: "monday",
+  tuesday: "tuesday",
+  wednesday: "wednesday",
+  thursday: "thursday",
+  friday: "friday",
+  saturday: "saturday",
+  sunday: "sunday",
 };
 
 export interface TimeSlot {
@@ -64,7 +65,7 @@ export function removeTimeSlot(
 }
 
 export function formatTimeSlot(slot: TimeSlot): string {
-  return `${WEEK_DAY_LABELS[slot.day]} ${slot.startTime}–${slot.endTime}`;
+  return `${tr(WEEK_DAY_LABEL_KEYS[slot.day])} ${slot.startTime}–${slot.endTime}`;
 }
 
 // Builds a slot from the editor inputs, or returns null if they are not a valid slot yet

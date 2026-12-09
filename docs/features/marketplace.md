@@ -40,7 +40,7 @@ Bucket `marketplace-photos`: public, 5 MB per file, only `image/jpeg`, `image/pn
 
 ## 3. App
 
-The publish and edit form, the photo upload and a provisional list of the family's own items are in `mobile/src/features/marketplace/` (#183, see section 6). The value lists (`as const` arrays of types and sizes with their labels) are in `types.ts`; their values match the `CHECK` constraints above exactly. The search and filters (#184), the detail and chat (#185) and marking as sold (#186) come later.
+The publish and edit form, the photo upload and a provisional list of the family's own items are in `mobile/src/features/marketplace/` (#183, see section 6). The value lists (`as const` arrays of types and sizes with their labels) are in `types.ts`; their values match the `CHECK` constraints above exactly. The search and filters (#184) are described in section 7, the item detail (#185) in section 8 and the seller actions (#186) in section 9.
 
 ## 4. Tests
 
@@ -56,18 +56,21 @@ The publish and edit form, the photo upload and a provisional list of the family
 
 ## 5. Pending
 
-- Text search and filters by sport, type and size (#184). Add the indexes that those queries need then.
-- Seller side of the screens: my items, mark as sold and delete with its photos (#186).
+- Pagination of the search (#184): the app asks only for the 50 newest items. Add `p_offset` to `search_marketplace_items` and `useInfiniteQuery` when it is needed.
+- The text has no index: it is normalised with `unaccent` when searching. If the number of items grows, add a normalised column kept by a trigger with a trigram index, as `activities` has.
+- The filter panel and the price slider have not been tried on a physical device yet (dragging inside the scrolling list, iOS and Android).
+- Editing a sold item is blocked only in the app (#186 hides the button): the database still allows it.
+- When the chat (#223) reaches main, deleting an item also deletes its conversations (ON DELETE CASCADE in link_chat_to_marketplace_items). The delete dialog does not say so yet.
 - Chat (#223): `conversations.marketplace_item_id` has no foreign key yet. It goes in a later migration, and it must choose `ON DELETE CASCADE` or `NO ACTION`, because sellers can delete items. `my_conversations` must read the title of the item itself (it is `SECURITY DEFINER`), because a buyer cannot read a sold item through the table.
 - If the app fails between deleting an item and deleting its photos, the files stay in the bucket. The files are not checked against the row either (a path can point to a file that does not exist).
-- AI ad from a photo (#187): it can reuse `MarketplaceItemForm` by passing the suggested values in `initialForm`. `pickFromLibrary()` and `takePhoto()` in `photoPicker.ts` already exist.
 - If the app is closed in the middle of an upload, the files already uploaded stay in the bucket without an item.
+- "Contact the seller" (#185) only opens the Chat tab. #227 replaces it with the button of the chat feature, which opens the conversation with the seller, through the `renderFooter` of `MarketplaceItemDetail`.
 
 ## 6. Publish and edit form (#183)
 
 ### What was built
 
-- The **Marketplace tab** shows "My items" (photo, title, price, "Sold" label) and a "Sell an item" button. It is provisional: #184 adds the search and #186 the seller actions.
+- The **Marketplace tab** shows "My items" (photo, title, price, "Sold" label) and a "Sell an item" button. #184 replaced it with the search (section 7): "My items" has its own screen now, and #186 adds the seller actions.
 - A **form to publish** an item (`/marketplace-items/new`) and to **edit** it (`/marketplace-items/[id]/edit`), with photos from the library ("Choose photos") or the camera ("Take photo").
 - The clothing size is asked only for clothing and the shoe size only for footwear.
 
@@ -99,3 +102,211 @@ The publish and edit form, the photo upload and a provisional list of the family
 4. Edit it: change the type to footwear (the clothing size is replaced by the shoe size), enter 38, remove one photo and add another. The row has `clothing_size = NULL` and `shoe_size = 38`, and the removed file is gone from the bucket.
 5. Saving without photos or title shows the errors under each field; price `0` is accepted and shown as "Free"; with the camera permission denied, "Take photo" shows a message.
 6. A provider account cannot open `/marketplace-items/new`.
+
+## 7. Search and filters (#184)
+
+### What was built
+
+- The **Marketplace tab** is now the search: a search bar with a **Filters** button on its right, and the buttons "Sell an item" and "My items". The button expands a **panel** with every filter in view: **Sport** (checkboxes, the same categories as activities), **Type** (radio buttons: clothing, footwear, instrument, books, accessories and equipment), a **size grid** (only for clothing or footwear) and a **Price** slider with two thumbs. "Apply filters" applies them and folds the panel; "Reset" empties the panel without applying.
+- The Filters button says how many filters are applied, and a line under the bar describes them (for example `Football · Clothing · 8 years · 5–40 €`). The items found are listed below in **two columns**, newest first.
+- **"My items"** has its own screen (`/marketplace-items/mine`).
+- The text and every filter are combined (AND). A text of 1 character is not searched (the message is shown under the bar) but the filters still are.
+
+### API: `search_marketplace_items`
+
+Every argument is optional: `NULL` (or an empty list) means "not applied". Only logged-in users can call it (`authenticated`). Call it with named arguments.
+
+| Argument          | Type      | Meaning                                                               |
+| ----------------- | --------- | --------------------------------------------------------------------- |
+| `p_query`         | `text`    | Text searched in the title and the description. Blank: no text filter |
+| `p_categories`    | `text[]`  | One or several names of the category catalogue (`categories.name`)    |
+| `p_type`          | `text`    | One of the six types                                                  |
+| `p_clothing_size` | `text`    | One of the clothing sizes                                             |
+| `p_shoe_size`     | `integer` | EU shoe size, 16 to 48                                                |
+| `p_price_min`     | `numeric` | Lowest price, included                                                |
+| `p_price_max`     | `numeric` | Highest price, included                                               |
+| `p_limit`         | `integer` | 1 to 100, default 50                                                  |
+
+Invalid values raise an error with SQLSTATE `22023` and a code as the message. The app checks the text before the request and shows the message of each code (`MARKETPLACE_SEARCH_ERROR_MESSAGES`).
+
+| Error                          | When                                 | App message                                                  |
+| ------------------------------ | ------------------------------------ | ------------------------------------------------------------ |
+| `search_query_too_short`       | 1 character after trimming           | "Type at least 2 characters to search."                      |
+| `search_query_too_long`        | more than 100 characters             | "The search can have at most 100 characters."                |
+| `search_unknown_category`      | a category is not in the catalogue   | "One of the selected sports does not exist."                 |
+| `search_unknown_item_type`     | the type is not in the list          | "The item type is not valid."                                |
+| `search_unknown_clothing_size` | the clothing size is not in the list | "The clothing size is not valid."                            |
+| `search_invalid_shoe_size`     | outside 16 to 48                     | "The shoe size must be from 16 to 48."                       |
+| `search_negative_price`        | a price below 0                      | "Prices cannot be negative."                                 |
+| `search_invalid_price_range`   | minimum above maximum                | "The minimum price cannot be higher than the maximum price." |
+
+The price of the items that can be searched: `marketplace_max_price()` has no arguments and returns the highest price of the published items rounded up to whole euros, or `NULL` when nothing is published. It is the top of the price slider. Only logged-in users can call it.
+
+### Decisions
+
+- **A database function, as in activities.** It ignores case and accents ("natacion" finds "Natación"), every word must appear in the title or the description, in any order (at most 5 words), and `%`, `_` and `\` typed by the user are plain text. It is `SECURITY INVOKER` and returns only `published` items, so a sold item is hidden even from its seller.
+- **Unknown values give an error** instead of an empty list, so a mistake in the app is visible.
+- **Filters in an expandable panel.** The issue asks for chips and dropdowns, but the panel keeps the screen clean and shows every option at once. It is the first thing of the list header, so it scrolls with the page, and it is mounted only while it is open: its draft starts from the applied filters. As in the activity filter panel, nothing is searched until "Apply filters" is pressed; folding the panel with the Filters button discards the draft.
+- **Options in view, not selectors.** Sports are checkboxes and the type is a set of radio buttons (only one; pressing it again clears it), in two columns. The sizes are a grid of boxes. They are components of the marketplace (`OptionList`, `SizeGrid`).
+- **Price slider with two thumbs** (`@miblanchard/react-native-slider`, step of 1 €): activities use number fields, but here the user asked for a slider. It goes from 0 € to `marketplace_max_price()`, so it follows the data. A thumb at its end means no limit and is not sent, so a more expensive item published later is not left out. Screen readers move each thumb one euro with the increment and decrement actions. The price is hidden when nothing is published (or only gifts); while it loads or if it fails, the rest of the panel can still be used.
+- **Two columns of vertical cards** (`MarketplaceItemCard`: square photo, title, price and kind). "My items" keeps the horizontal card (`MarketplaceItemSummary`).
+- **Sizes depend on the type**: the clothing size is offered only with clothing and the shoe size only with footwear, and changing the type clears the sizes (`changeTypeFilter`), as the database constraint requires.
+- **One list for every state.** Loading, error and "no items" are shown inside the same `FlatList`, so the header (and the open filter panel with its draft) is not rebuilt each time a search starts.
+- **One page of 50 items**, newest first. No counter.
+- **Shared code.** `SearchBar` moved to `src/components/` (it receives the placeholder and the label as props) and the text limits and messages to `src/lib/searchText.ts`, so the marketplace does not import from the catalog.
+- **Indexes:** `marketplace_items_published_created_idx` (the order of the results, published rows only) and `marketplace_items_category_idx` (the sport filter).
+
+### Files
+
+| File                                                                        | What it does                                                                |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `supabase/migrations/20261203175830_search_marketplace_items.sql`           | The function and its indexes                                                |
+| `supabase/tests/marketplace_search.sql`                                     | SQL tests (rolled back)                                                     |
+| `src/lib/searchText.ts`                                                     | Limits, messages and validation of the search text, shared with the catalog |
+| `src/components/SearchBar.tsx`                                              | Moved from `features/catalog/components/`                                   |
+| `features/marketplace/api/searchMarketplaceItems.ts`                        | Validate, call the function, map errors and rows                            |
+| `features/marketplace/api/fetchMarketplaceMaxPrice.ts`                      | Calls `marketplace_max_price`, the top of the slider                        |
+| `features/marketplace/hooks/useSearchMarketplaceItems.ts`                   | Query of the above (`marketplaceKeys.search`)                               |
+| `features/marketplace/hooks/useMarketplaceMaxPrice.ts`                      | Query of the top of the slider (`marketplaceKeys.maxPrice`)                 |
+| `features/marketplace/filters.ts`, `options.ts`                             | Filter logic (type, count, description, price range) and the options        |
+| `features/marketplace/components/MarketplaceSearch.tsx`                     | The search screen                                                           |
+| `features/marketplace/components/MarketplaceFilterPanel.tsx`                | The expandable panel with every filter and its draft                        |
+| `features/marketplace/components/FiltersButton.tsx`                         | The button that expands the panel, with the count                           |
+| `features/marketplace/components/OptionList.tsx`, `SizeGrid.tsx`            | Checkboxes or radio buttons in two columns, and the size grid               |
+| `features/marketplace/components/PriceRangeField.tsx`                       | The two-thumb price slider                                                  |
+| `features/marketplace/components/MarketplaceItemCard.tsx`                   | The card of an item in the two-column search results                        |
+| `features/marketplace/components/MarketplaceItemSummary.tsx`                | The horizontal row of an item in "My items"                                 |
+| `src/app/(customer)/marketplace-items/mine.tsx`                             | "My items" screen                                                           |
+
+### New dependencies
+
+`@miblanchard/react-native-slider` (2.6.0): the two-thumb price slider. It is plain JavaScript, with no native code, so it works in Expo Go. It needs the team's agreement and must be mentioned in the pull request. In the tests it is replaced by a plain view in `jest.setup.ts`, because Jest does not transform its ES modules.
+
+### How to test
+
+1. `npx supabase db reset`, then run the SQL tests; every line must start with `ok`:
+
+   ```bash
+   docker exec -i supabase_db_AfterBell psql -U postgres -d postgres < supabase/tests/marketplace_search.sql
+   docker exec -i supabase_db_AfterBell psql -U postgres -d postgres < supabase/tests/marketplace_items.sql
+   ```
+
+2. In `mobile/`: `npx tsc --noEmit`, `npm run lint` and `npm test`.
+3. In the app, with two customer accounts, publish a football shirt (clothing, 8 years, 12 €), football boots (footwear, 38, 20 €) and swimming goggles (accessories, 5 €). Open the Marketplace tab:
+   - Press **Filters**, check **Football** and press **Apply filters**: the panel folds and only the shirt and the boots are listed. The button says "Filters, 1 active" and a line under the bar says "Football".
+   - Open the panel again, choose **Clothing** and the size **8 years**, and apply: only the shirt.
+   - Change the type to **Footwear**: the clothing sizes are replaced by the shoe sizes (EU). Choose 38 and apply: the boots.
+   - Move the slider, for example to 10 € – 15 €, and apply: only the items in that range. Move the right thumb to the end: there is no maximum.
+   - Press **Reset** and then **Apply filters**: everything is back. Change something and fold the panel with **Filters** without applying: nothing changes.
+   - Type "natacion" (no accent) and press search: the goggles.
+   - Press **My items**: your own list opens, with the sold ones.
+
+## 8. Item detail (#185)
+
+### What was built
+
+- Pressing an item of the search, or a row of **"My items"**, opens its **detail** (`/marketplace-items/[id]`): the photos in a carousel with a `2 / 4` counter, the price, the type and size, the description, and the date it was published. The title of the item is the title of the screen.
+- A buyer sees **"Contact the seller"**. For now it only opens the Chat tab: the chat (C13) is not in `main` yet, and #227 replaces the button with the one that opens the conversation.
+- The seller sees its actions instead (section 9).
+- An item that was deleted, or sold to someone else, shows "This item is no longer available.".
+
+### Decisions
+
+- **Whether the item is mine is decided in `api/`** (`fetchMarketplaceItemDetail` compares `seller_id` with the logged-in user), so the feature does not import from `auth`.
+- **`maybeSingle()` instead of `single()`:** RLS hides sold items from everyone but their seller, so an item can disappear between the search and the tap. That is an empty result, not an error. The edit form keeps `fetchMarketplaceItem`.
+- **Its own query key** (`marketplaceKeys.view(id)`): the edit form reads the same row with another shape. Both start with `marketplaceKeys.all`, so saving an edit refreshes the detail.
+- **The footer comes from the screen** (`renderFooter`), as in the activity detail, so #227 can plug in the button of the chat feature without the marketplace importing from it.
+- **Photo carousel without new dependencies:** a horizontal `ScrollView` with `pagingEnabled`. The counter changes when a swipe stops (`onMomentumScrollEnd`).
+- **The date is the local day** of `created_at` (`toIsoDate`), never `toISOString()`.
+- No data about the seller is shown: accounts have no name.
+
+### Files
+
+| File | What it does |
+| --- | --- |
+| `features/marketplace/api/fetchMarketplaceItemDetail.ts` | Reads the item with `maybeSingle()` and decides `isMine` |
+| `features/marketplace/hooks/useMarketplaceItemDetail.ts` | Query of the above (`marketplaceKeys.view`) |
+| `features/marketplace/components/MarketplaceItemDetail.tsx` | The detail, with its four states and `renderFooter` |
+| `features/marketplace/components/PhotoCarousel.tsx` | Photos one per page with the counter |
+| `features/marketplace/components/ContactSellerButton.tsx` | Provisional button, replaced in #227 |
+| `features/marketplace/format.ts` | `formatItemPublishedDate` |
+| `src/app/(customer)/marketplace-items/[id]/index.tsx` | Detail screen: title in the header, edit and contact |
+
+### How to test
+
+1. In `mobile/`: `npx tsc --noEmit`, `npm run lint` and `npm test`.
+2. With two customer accounts (A sells, B buys), A publishes an item with three photos and a description.
+3. B opens the Marketplace tab and presses the item: the title is in the header, the photos change with a swipe and the counter follows (`1 / 3`, `2 / 3`…), and price, type and size, description and date are shown. "Contact the seller" opens the Chat tab.
+4. A opens the same item from the search and from "My items": "Edit item" instead of "Contact the seller"; editing and going back shows the new values.
+
+## 9. My items and mark as sold (#186)
+
+### What was built
+
+- Every row of **"My items"** and the detail of an item of one's own show the seller actions: **Edit**, **Mark as sold** and **Delete** for a published item; **Publish again** and **Delete** for a sold one.
+- In **"My items"** each item is one card: the photo and data with **Mark as sold** at the right (where a sold item shows its "Sold" label), and below the other buttons in one row. In the detail the buttons are all in one row.
+- "Mark as sold" asks for confirmation: the item leaves the search for every other family. "Publish again" does not ask. "Delete" asks, and then removes the row and its photos.
+- "My items" lists the published items first and the sold ones at the end, newest first in each group.
+- The detail of a sold item of one's own shows a "Sold" label next to the price. Deleting the item from its detail goes back to the previous screen.
+
+### Decisions
+
+- **One component for both places** (`SellerItemActions`), with its own mutations, so each row shows its own spinner and error.
+- **A sold item cannot be edited from the app:** the button is hidden. Publish it again to edit it.
+- **The photos to delete come from the deleted row** (`delete().select("photos")`), not from the screen, so they are the paths saved at that moment. They are removed after the row, as when editing.
+- **The delete mutation does not wait for the refetch.** TanStack Query only calls the `onSuccess` of `mutate` while the component is mounted; waiting would first show the detail as "no longer available", unmount the button and never go back.
+- **Order of "My items":** `order("status")` then `order("created_at", desc)`: "published" sorts before "sold".
+- No database changes: the status, the delete and RLS come from #182, and `search_marketplace_items` already returns only published items.
+
+### Files
+
+| File | What it does |
+| --- | --- |
+| `features/marketplace/api/changeMarketplaceItemStatus.ts` | `published` ↔ `sold`, fails if no row changed |
+| `features/marketplace/api/deleteMarketplaceItem.ts` | Deletes the row, then its photos |
+| `features/marketplace/api/fetchMyMarketplaceItems.ts` | Published first, then sold |
+| `features/marketplace/hooks/useChangeMarketplaceItemStatus.ts`, `useDeleteMarketplaceItem.ts` | Mutations; both refresh `marketplaceKeys.all` (lists, detail and search) |
+| `features/marketplace/components/SellerItemActions.tsx` | The row of buttons, with the confirmation of deleting and its errors |
+| `features/marketplace/components/MarkAsSoldButton.tsx`, `ActionButton.tsx` | The button that marks as sold (with its confirmation), and the small button both use |
+| `features/marketplace/components/MyMarketplaceItems.tsx`, `MarketplaceItemDetail.tsx` | Use `SellerItemActions`; the detail shows "Sold" |
+| `src/app/(customer)/marketplace-items/mine.tsx`, `[id]/index.tsx` | Open the edit form; go back after deleting |
+
+### How to test
+
+1. In `mobile/`: `npx tsc --noEmit`, `npm run lint` and `npm test`.
+2. With two customer accounts (A sells, B buys), A publishes two items.
+3. A opens **My items**: each row has Edit, Mark as sold and Delete. A presses **Mark as sold** on one and confirms: the row shows "Sold", moves to the end, and offers Publish again and Delete (no Edit).
+4. B searches in the Marketplace tab: the sold item is not listed. A does not find it in the search either.
+5. A presses **Publish again**: B finds it again (pull the search again or reopen the tab).
+6. A opens an item from My items, presses **Delete** and confirms: the app goes back, the item is gone from the list, and its files are gone from `marketplace-photos/<A's user id>/` in Studio.
+7. A opens a sold item: "Sold" next to the price, no Edit.
+
+## 10. AI listing from a photo (#187)
+
+### What was built
+
+- In the form to sell an item, once a photo is picked, the button **Fill in with AI from the photo** sends the first new photo to the `generate-listing-from-photo` Edge Function.
+- A vision LLM proposes the title, type, sport (category) and a short description, in the language of the app. Only empty fields are filled: what the seller wrote always wins. The price is never suggested.
+- Nothing is saved or published: the seller reviews the form and presses Publish. If the item is not recognised, the AI fails or the limit is reached, a message says so and the form stays as it was.
+
+### Decisions
+
+- The photo goes in base64 in the body (no upload first, no new native library: no new development build). The function accepts the same formats and size as the bucket (JPEG, PNG, WebP, 5 MB).
+- Cache by SHA-256 of the photo, language, categories and prompt version, for 7 days (`listing_ai_cache`). No photo is stored, only the hash and the answer. "Not recognised" is cached too.
+- Rate limit per user (`listing_ai_requests`, `register_listing_ai_request()`); cached answers do not count. Both tables are only for the service role.
+- `MARKETPLACE_AI_ENABLED=false` turns it off without a deploy. Other secrets: `MARKETPLACE_AI_MAX_REQUESTS` (10) and `MARKETPLACE_AI_WINDOW_MINUTES` (60). The LLM is the same as the other functions (`LLM_*`); the model must accept images.
+- The answer is validated: unknown types or categories become empty, and texts with links, contact data or markup are rejected.
+
+### Files
+
+- `supabase/migrations/20261207220000_create_listing_ai_tables.sql`, `supabase/tests/listing_ai.sql`
+- `supabase/functions/_shared/listingFromPhoto.ts` (prompt and validation), `_shared/llm.ts` (messages with an image)
+- `supabase/functions/generate-listing-from-photo/` (`handler.ts`, `repository.ts`, `index.ts`) and its tests
+- `mobile/src/features/marketplace/api/generateListingFromPhoto.ts`, `components/AiListingButton.tsx`, `fillEmptyFields` in `hooks/useMarketplaceItemForm.ts`
+
+### How to test
+
+1. `npx supabase migration up`, then `Get-Content supabase/tests/listing_ai.sql | docker exec -i supabase_db_AfterBell psql -U postgres -d postgres`: every line starts with `ok`.
+2. `npx supabase functions serve --env-file supabase/functions/.env` with the `LLM_*` secrets.
+3. In the app: Marketplace → Sell an item → add a photo of an item → Fill in with AI. Try also a photo without a clear item, and the same photo twice (`cache_hit` in the log).
+4. `deno test --allow-env` in `supabase/functions`; `npx tsc --noEmit`, `npm run lint` and `npm test` in `mobile/`.

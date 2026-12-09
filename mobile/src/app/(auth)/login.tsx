@@ -1,68 +1,86 @@
-import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Text, TextInput } from 'react-native';
-import { Link, useRouter } from 'expo-router';
+import { type TranslationKey } from "@/lib/i18n/i18n";
+import { useTranslation } from "react-i18next";
+import { useState } from "react";
+import { KeyboardAvoidingView, Platform, Text, TextInput } from "react-native";
+import { Link, useRouter } from "expo-router";
 
-import LoadingButton from '@/components/LoadingButton';
-import { authStyles as styles } from '@/features/auth/authStyles';
+import LoadingButton from "@/components/LoadingButton";
+import { authStyles as styles } from "@/features/auth/authStyles";
 // Adjust the path to wherever your Supabase client lives.
-import { supabase } from '@/lib/supabase';
+import { supabase } from "@/lib/supabase";
 
-function getFriendlyError(error: { message: string; code?: string }): string {
-  if (error.code === 'invalid_credentials' || /invalid login credentials/i.test(error.message)) {
-    return 'Incorrect email or password.';
+function getLoginErrorKey(error: {
+  message: string;
+  code?: string;
+}): TranslationKey {
+  if (
+    error.code === "invalid_credentials" ||
+    /invalid login credentials/i.test(error.message)
+  ) {
+    return "incorrectEmailOrPassword";
   }
-  if (error.code === 'email_not_confirmed' || /email not confirmed/i.test(error.message)) {
-    return 'Please confirm your email before logging in.';
+  if (
+    error.code === "email_not_confirmed" ||
+    /email not confirmed/i.test(error.message)
+  ) {
+    return "pleaseConfirmYourEmailBeforeLoggingIn";
   }
-  return error.message;
+  if (error.code === "over_request_rate_limit") return "authTooManyAttempts";
+  return "unexpectedError";
 }
 
 export default function LoginScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
 
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<TranslationKey | null>(null);
   const [loading, setLoading] = useState(false);
 
   const handleLogin = async () => {
     setError(null);
 
     if (!email.trim() || !password) {
-      setError('Enter your email and password.');
+      setError("enterYourEmailAndPassword");
       return;
     }
 
     setLoading(true);
     try {
-      const { data, error: signInError } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
-      });
+      const { data, error: signInError } =
+        await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        });
 
       if (signInError) {
-        setError(getFriendlyError(signInError));
+        setError(getLoginErrorKey(signInError));
         return;
       }
 
       // Decide the destination area from the account type.
       const { data: account, error: accountError } = await supabase
-        .from('accounts')
-        .select('account_type')
-        .eq('id', data.user.id)
+        .from("accounts")
+        .select("account_type")
+        .eq("id", data.user.id)
         .single();
 
       if (accountError || !account) {
         // Session exists but the account type is unknown: avoid a half-logged-in user.
         await supabase.auth.signOut();
-        setError('Could not load your account. Please try again.');
+        setError("accountLoadFailed");
         return;
       }
 
       // 'company' is assumed to be the provider account type.
-      router.replace(account.account_type === 'company' ? '/provider-home' : '/customer-home');
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Something went wrong. Please try again.');
+      router.replace(
+        account.account_type === "company"
+          ? "/provider-home"
+          : "/customer-home",
+      );
+    } catch {
+      setError("unexpectedError");
     } finally {
       setLoading(false);
     }
@@ -71,13 +89,13 @@ export default function LoginScreen() {
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <Text style={styles.title}>Log in</Text>
+      <Text style={styles.title}>{t("logIn")}</Text>
 
       <TextInput
         style={[styles.input, error && styles.inputError]}
-        placeholder="Email"
+        placeholder={t("email")}
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
@@ -88,7 +106,7 @@ export default function LoginScreen() {
 
       <TextInput
         style={[styles.input, error && styles.inputError]}
-        placeholder="Password"
+        placeholder={t("password")}
         value={password}
         onChangeText={setPassword}
         secureTextEntry
@@ -97,17 +115,17 @@ export default function LoginScreen() {
         onSubmitEditing={handleLogin}
       />
 
-      {error && <Text style={styles.error}>{error}</Text>}
+      {error && <Text style={styles.error}>{t(error)}</Text>}
 
       <LoadingButton
-        label="Log in"
+        label={t("logIn")}
         onPress={handleLogin}
         loading={loading}
         style={styles.submit}
       />
 
       <Link href="/sign-up" style={styles.link}>
-        Don&apos;t have an account? Sign up
+        {t("signUpLink")}
       </Link>
     </KeyboardAvoidingView>
   );

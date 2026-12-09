@@ -11,8 +11,6 @@ export const catalogKeys = {
     [...catalogKeys.all, "detail", id, profileId] as const,
   favourites: (profileId: string | null) =>
     [...catalogKeys.all, "favourites", profileId] as const,
-  // The values to build the filter panel
-  availableFilters: () => [...catalogKeys.all, "available-filters"] as const,
   // Every search of a profile, to update them all at once
   searches: (profileId: string | null) =>
     [...catalogKeys.all, "search", profileId] as const,

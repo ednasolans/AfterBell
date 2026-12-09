@@ -64,11 +64,11 @@ SELECT pg_temp.expect('existing activities all have a catalogue category',
     END $b$$q$);
 
 SELECT pg_temp.expect('a category needs a valid type',
-    $q$INSERT INTO public.categories (name, category_type) VALUES ('chess', 'online')$q$,
+    $q$INSERT INTO public.categories (name, category_type, label_ca, label_es, label_en) VALUES ('chess', 'online', 'Escacs', 'Ajedrez', 'Chess')$q$,
     'new row for relation "categories" violates check constraint "categories_category_type_check"');
 
 -- A new category, added as a migration would do it
-INSERT INTO public.categories (name, category_type) VALUES ('chess', 'individual');
+INSERT INTO public.categories (name, category_type, label_ca, label_es, label_en) VALUES ('chess', 'individual', 'Escacs', 'Ajedrez', 'Chess');
 
 SELECT pg_temp.expect('a category in use cannot be renamed',
     $q$UPDATE public.categories SET name = 'board_games' WHERE name = 'football'$q$,

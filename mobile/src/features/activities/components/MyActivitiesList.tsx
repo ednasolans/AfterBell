@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 import { type ReactNode } from "react";
 import {
@@ -32,6 +33,7 @@ export function MyActivitiesList({
   onEdit,
   renderCardFooter,
 }: MyActivitiesListProps) {
+  const { t } = useTranslation();
   const activities = useMyActivities();
   const deleteActivity = useDeleteActivity();
   // Only used to show where each activity takes place: while they load,
@@ -47,12 +49,12 @@ export function MyActivitiesList({
   // Deleting cannot be undone, so the provider has to confirm it
   function confirmDelete(activity: Activity) {
     Alert.alert(
-      "Delete activity",
-      `Do you want to delete "${activity.title}"? This cannot be undone.`,
+      t("deleteActivity"),
+      t("confirmDeleteActivity", { title: activity.title }),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: t("cancel"), style: "cancel" },
         {
-          text: "Delete",
+          text: t("delete"),
           style: "destructive",
           onPress: () => deleteActivity.mutate(activity.id),
         },
@@ -67,7 +69,7 @@ export function MyActivitiesList({
   if (activities.isError) {
     return (
       <ErrorView
-        message="Your activities could not be loaded."
+        message={t("yourActivitiesCouldNotBeLoaded")}
         onRetry={() => activities.refetch()}
       />
     );
@@ -80,10 +82,10 @@ export function MyActivitiesList({
       keyExtractor={(activity) => activity.id}
       ListHeaderComponent={
         <View>
-          <Text style={styles.eyebrow}>YOUR SPACE</Text>
-          <Text style={styles.title}>My activities</Text>
+          <Text style={styles.eyebrow}>{t("yourSpace")}</Text>
+          <Text style={styles.title}>{t("myActivities")}</Text>
           <Text style={styles.subtitle}>
-            Keep your offer fresh and easy to discover.
+            {t("keepYourOfferFreshAndEasyTo")}
           </Text>
           <Pressable
             onPress={onCreate}
@@ -95,12 +97,10 @@ export function MyActivitiesList({
               size={20}
               color={colors.white}
             />
-            <Text style={styles.createButtonText}>New activity</Text>
+            <Text style={styles.createButtonText}>{t("newActivity")}</Text>
           </Pressable>
           {deleteActivity.isError ? (
-            <Text style={styles.error}>
-              The activity could not be deleted. Please try again.
-            </Text>
+            <Text style={styles.error}>{t("activityDeleteFailed")}</Text>
           ) : null}
         </View>
       }
@@ -113,9 +113,9 @@ export function MyActivitiesList({
               color={colors.primaryDark}
             />
           </View>
-          <Text style={styles.emptyTitle}>Your offer starts here</Text>
+          <Text style={styles.emptyTitle}>{t("yourOfferStartsHere")}</Text>
           <Text style={styles.emptyText}>
-            You have no activities yet. Create your first one!
+            {t("youHaveNoActivitiesYetCreateYour")}
           </Text>
         </View>
       }
