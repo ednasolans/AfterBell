@@ -57,8 +57,16 @@ export default function GroupLayout() {
               options={{ title: t("chat"), headerRight: undefined }}
             />
             <Stack.Screen
-              name="activities/[id]"
+              name="activities/[id]/index"
               options={{ title: t("activity") }}
+            />
+            <Stack.Screen
+              name="activities/[id]/review"
+              options={{ title: t("yourReview") }}
+            />
+            <Stack.Screen
+              name="activities/[id]/reviews"
+              options={{ title: t("reviews") }}
             />
             <Stack.Screen
               name="marketplace-items/new"

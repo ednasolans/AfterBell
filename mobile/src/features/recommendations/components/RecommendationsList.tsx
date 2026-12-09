@@ -3,6 +3,7 @@ import { FlatList, StyleSheet, Text, View } from "react-native";
 
 import { ErrorView } from "@/components/ErrorView";
 import { LoadingView } from "@/components/LoadingView";
+import { ratingOf, useActivityRatings } from "@/lib/useActivityRatings";
 import { colors } from "@/theme/colors";
 
 import { loadNextPage, useRecommendations } from "../hooks/useRecommendations";
@@ -32,6 +33,11 @@ export function RecommendationsList({
 }: Readonly<RecommendationsListProps>) {
   const { t } = useTranslation();
   const recommendations = useRecommendations(profileId, profileReady);
+  const ratings = useActivityRatings(
+    recommendations.data?.pages.flatMap((page) =>
+      page.recommendations.map((item) => item.activity.id),
+    ) ?? [],
+  );
 
   if (recommendations.isPending) {
     return <LoadingView />;
@@ -79,7 +85,11 @@ export function RecommendationsList({
         />
       }
       renderItem={({ item }) => (
-        <RecommendationCard recommendation={item} onOpen={onOpen} />
+        <RecommendationCard
+          recommendation={item}
+          onOpen={onOpen}
+          rating={ratingOf(ratings, item.activity.id)}
+        />
       )}
     />
   );

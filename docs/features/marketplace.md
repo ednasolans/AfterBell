@@ -83,7 +83,7 @@ The publish and edit form, the photo upload and a provisional list of the family
 
 ### Files
 
-- `src/features/marketplace/`: `types.ts`, `validation.ts`, `format.ts`, `photoPicker.ts`, `saveErrors.ts`, `api/` (photo storage, mappers, create, update, fetch), `hooks/`, `components/` (`PhotosEditor`, `MarketplaceItemForm`, `EditMarketplaceItem`, `MyMarketplaceItems`).
+- `src/features/marketplace/`: `types.ts`, `validation.ts`, `format.ts`, `saveErrors.ts`, `api/` (`photoStorage.ts` with the marketplace bucket, mappers, create, update, fetch), `hooks/`, `components/` (`MarketplaceItemForm`, `EditMarketplaceItem`, `MyMarketplaceItems`).
 - `src/app/(customer)/marketplace-items/new.tsx` and `[id]/edit.tsx`, `src/app/(customer)/(tabs)/marketplace.tsx` and the two new screens in `src/app/(customer)/_layout.tsx`.
 - `src/lib/currentUserId.ts` (moved from `features/ai-profile/api/`).
 - `src/test-utils/marketplaceItemFixtures.ts`.
@@ -225,7 +225,7 @@ The price of the items that can be searched: `marketplace_max_price()` has no ar
 | `features/marketplace/api/fetchMarketplaceItemDetail.ts` | Reads the item with `maybeSingle()` and decides `isMine` |
 | `features/marketplace/hooks/useMarketplaceItemDetail.ts` | Query of the above (`marketplaceKeys.view`) |
 | `features/marketplace/components/MarketplaceItemDetail.tsx` | The detail, with its four states and `renderFooter` |
-| `features/marketplace/components/PhotoCarousel.tsx` | Photos one per page with the counter |
+| `components/PhotoCarousel.tsx` | Photos one per page with the counter (shared with the reviews) |
 | `features/marketplace/format.ts` | `formatItemPublishedDate` |
 | `src/app/(customer)/marketplace-items/[id]/index.tsx` | Detail screen: title in the header, edit and contact |
 

@@ -16,6 +16,9 @@ import {
   formatScheduleSummary,
 } from "@/lib/activityFormat";
 import { activityImage } from "@/lib/activityVisuals";
+import { type ActivityRating } from "@/lib/ratings";
+
+import { RatingSummary } from "./RatingSummary";
 
 // What the card shows. The favourites list only has these fields, because
 // customers cannot read activities that are no longer published.
@@ -43,6 +46,8 @@ type CustomerActivityCardProps = {
   suitableFor?: readonly string[];
   // A button drawn over the image, e.g. the favourite heart (another feature)
   accessory?: ReactNode;
+  // undefined: not known yet (nothing is shown); null: no reviews
+  rating?: ActivityRating | null;
   onPress: () => void;
 };
 
@@ -54,6 +59,7 @@ export function CustomerActivityCard({
   schedule = [],
   suitableFor = [],
   accessory,
+  rating,
   onPress,
 }: Readonly<CustomerActivityCardProps>) {
   const { t } = useTranslation();
@@ -104,6 +110,7 @@ export function CustomerActivityCard({
         </View>
         <View style={styles.body}>
           <Text style={styles.title}>{activity.title}</Text>
+          <RatingSummary rating={rating} />
           {activity.type === "event" ? (
             <Text style={styles.typeLabel}>
               {t(ACTIVITY_TYPE_LABEL_KEYS[activity.type])}

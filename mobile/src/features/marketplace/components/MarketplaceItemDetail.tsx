@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { ErrorView } from "@/components/ErrorView";
 import { LoadingView } from "@/components/LoadingView";
+import { PhotoCarousel } from "@/components/PhotoCarousel";
 import { colors } from "@/theme/colors";
 
 import {
@@ -13,8 +14,7 @@ import {
 } from "../format";
 import { useMarketplaceItemDetail } from "../hooks/useMarketplaceItemDetail";
 import { itemStatusLabel } from "../labels";
-import { type MarketplaceItem } from "../types";
-import { PhotoCarousel } from "./PhotoCarousel";
+import { MARKETPLACE_PHOTOS_BUCKET, type MarketplaceItem } from "../types";
 import { SellerItemActions } from "./SellerItemActions";
 
 type MarketplaceItemDetailProps = {
@@ -60,7 +60,7 @@ export function MarketplaceItemDetail({
   const { item, isMine } = query.data;
   return (
     <ScrollView style={styles.screen}>
-      <PhotoCarousel photos={item.photos} />
+      <PhotoCarousel photos={item.photos} bucket={MARKETPLACE_PHOTOS_BUCKET} />
       <View style={styles.body}>
         <View style={styles.priceRow}>
           <Text style={styles.price}>{formatItemPrice(item.price)}</Text>

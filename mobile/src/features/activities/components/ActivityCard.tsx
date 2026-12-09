@@ -5,7 +5,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { RatingSummary } from "@/components/RatingSummary";
 import { formatAgeRanges, formatActivityPrice } from "@/lib/activityFormat";
+import { type ActivityRating } from "@/lib/ratings";
 
 import { type Activity } from "@/lib/activity";
 import { colors } from "@/theme/colors";
@@ -25,6 +27,8 @@ type ActivityCardProps = {
   isDeleting: boolean;
   // Extra content under the details, e.g. the places taken (another feature)
   footer?: ReactNode;
+  // undefined: not known yet (nothing is shown); null: no reviews
+  rating?: ActivityRating | null;
 };
 
 export function ActivityCard({
@@ -34,6 +38,7 @@ export function ActivityCard({
   onDelete,
   isDeleting,
   footer,
+  rating,
 }: ActivityCardProps) {
   const { t } = useTranslation();
   const { label: categoryLabel } = useCategoryLabels();
@@ -80,6 +85,7 @@ export function ActivityCard({
             color={colors.textMuted}
           />
         </View>
+        <RatingSummary rating={rating} />
         <View style={styles.metaRow}>
           <Ionicons
             name="calendar-outline"

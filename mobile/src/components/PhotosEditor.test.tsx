@@ -1,15 +1,17 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 
-import { pickFromLibrary, takePhoto } from "../photoPicker";
-import { type ItemPhoto, type NewPhoto } from "../types";
+import { pickFromLibrary, takePhoto } from "@/lib/photoPicker";
+import { type ItemPhoto, type NewPhoto } from "@/lib/photos";
+
 import { PhotosEditor } from "./PhotosEditor";
 
-jest.mock("../photoPicker", () => ({
+jest.mock("@/lib/photoPicker", () => ({
   pickFromLibrary: jest.fn(),
   takePhoto: jest.fn(),
 }));
-jest.mock("../api/photoStorage", () => ({
-  photoUrl: (path: string) => `https://cdn.test/${path}`,
+jest.mock("@/lib/photoStorage", () => ({
+  photoUrl: (bucket: string, path: string) =>
+    `https://cdn.test/${bucket}/${path}`,
 }));
 
 const NEW_PHOTO: NewPhoto = {
@@ -25,10 +27,18 @@ function savedPhotos(count: number): ItemPhoto[] {
   }));
 }
 
-async function renderEditor(photos: ItemPhoto[], error?: string) {
+async function renderEditor(photos: ItemPhoto[], error?: string, max = 5) {
   const onChange = jest.fn();
   await render(
-    <PhotosEditor photos={photos} onChange={onChange} error={error} />,
+    <PhotosEditor
+      photos={photos}
+      onChange={onChange}
+      title="Photos"
+      help={`Up to ${max} photos`}
+      max={max}
+      bucket="test-bucket"
+      error={error}
+    />,
   );
   return onChange;
 }
@@ -108,6 +118,28 @@ describe("PhotosEditor", () => {
       screen.getByRole("button", { name: "Choose photos" }),
     ).toBeDisabled();
     expect(screen.getByRole("button", { name: "Take photo" })).toBeDisabled();
+  });
+
+  it("shows the title and the help", async () => {
+    await renderEditor([]);
+
+    expect(screen.getByRole("header", { name: "Photos" })).toBeOnTheScreen();
+    expect(screen.getByText("Up to 5 photos")).toBeOnTheScreen();
+  });
+
+  it("disables both buttons with the given maximum", async () => {
+    await renderEditor(savedPhotos(3), undefined, 3);
+
+    expect(
+      screen.getByRole("button", { name: "Choose photos" }),
+    ).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Take photo" })).toBeDisabled();
+  });
+
+  it("shows the saved photos", async () => {
+    await renderEditor(savedPhotos(1));
+
+    expect(screen.getByLabelText("Photo 1")).toBeOnTheScreen();
   });
 
   it("shows the validation error", async () => {

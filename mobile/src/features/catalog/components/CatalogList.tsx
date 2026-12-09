@@ -4,6 +4,7 @@ import { FlatList, StyleSheet, Text } from "react-native";
 
 import { ErrorView } from "@/components/ErrorView";
 import { LoadingView } from "@/components/LoadingView";
+import { useActivityRatings, ratingOf } from "@/lib/useActivityRatings";
 import { colors } from "@/theme/colors";
 
 import { useCatalogActivities } from "../hooks/useCatalogActivities";
@@ -19,6 +20,9 @@ type CatalogListProps = {
 export function CatalogList({ onOpen, header }: Readonly<CatalogListProps>) {
   const { t } = useTranslation();
   const activities = useCatalogActivities();
+  const ratings = useActivityRatings(
+    activities.data?.map((item) => item.activity.id) ?? [],
+  );
 
   if (activities.isPending) {
     return (
@@ -61,6 +65,7 @@ export function CatalogList({ onOpen, header }: Readonly<CatalogListProps>) {
           providerName={item.provider.contact?.name ?? null}
           isFavourite={item.isFavourite}
           schedule={item.activity.schedule}
+          rating={ratingOf(ratings, item.activity.id)}
           onPress={() => onOpen(item.activity.id)}
         />
       )}

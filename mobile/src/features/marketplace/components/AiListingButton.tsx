@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from "react-native";
 import LoadingButton from "@/components/LoadingButton";
 import { type TranslationKey } from "@/lib/i18n/i18n";
 import { resolveLanguage } from "@/lib/i18n/language";
+import { type NewPhoto } from "@/lib/photos";
 import { colors } from "@/theme/colors";
 
 import {
@@ -12,7 +13,6 @@ import {
   type ListingResult,
   type ListingSuggestion,
 } from "../api/generateListingFromPhoto";
-import { type NewPhoto } from "../types";
 
 const STATUS_KEYS: Record<ListingResult["status"], TranslationKey> = {
   READY: "aiListingReview",

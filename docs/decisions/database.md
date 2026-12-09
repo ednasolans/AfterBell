@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted. Every table in this document is implemented: `accounts`, `technical_sheets`, `addresses`, `activities`, `categories`, `languages`, `favourites`, `enrolment_requests`, `family_groups`, `family_group_members`, `family_profiles`, `provider_profiles`, `search_summary_cache`, `search_summary_requests`, `conversations`, `messages`, `marketplace_items`, `push_tokens`, `search_interests` and `notification_log`.
+Accepted. Every table in this document is implemented: `accounts`, `technical_sheets`, `addresses`, `activities`, `categories`, `languages`, `favourites`, `enrolment_requests`, `family_groups`, `family_group_members`, `family_profiles`, `provider_profiles`, `search_summary_cache`, `search_summary_requests`, `conversations`, `messages`, `activity_reviews`, `activity_review_photos`, `marketplace_items`, `push_tokens`, `search_interests` and `notification_log`.
 
 New tables (events, enrollments, favourites…) are added to this document, its diagrams and `database.dbml` in the same pull request as their migration.
 
@@ -214,6 +214,34 @@ erDiagram
     }
 ```
 
+### Reviews (C10)
+
+```mermaid
+erDiagram
+    ACTIVITIES ||--o{ ACTIVITY_REVIEWS : "activity_id"
+    ACCOUNTS ||--o{ ACTIVITY_REVIEWS : "author_id"
+    FAMILY_GROUPS ||--o{ ACTIVITY_REVIEWS : "family_group_id (one review per family)"
+    ACTIVITY_REVIEWS ||--o{ ACTIVITY_REVIEW_PHOTOS : "review_id (up to 3)"
+
+    ACTIVITY_REVIEWS {
+        uuid id PK
+        uuid activity_id FK
+        uuid author_id FK "DEFAULT auth.uid()"
+        uuid family_group_id FK "set by a trigger"
+        smallint rating "1-5"
+        text body "optional, max 1000"
+        timestamptz created_at
+        timestamptz updated_at "set by a trigger"
+    }
+    ACTIVITY_REVIEW_PHOTOS {
+        uuid id PK
+        uuid review_id FK
+        text storage_path "review-photos bucket, <review_id>/..."
+        smallint position "1-3"
+        timestamptz created_at
+    }
+```
+
 ### Chat (C13)
 
 ```mermaid
@@ -347,6 +375,17 @@ The source of truth is always the migrations in `supabase/migrations/`. To see t
 | **The family location is a town and a point blurred to about 1-2 km, stored in `family_groups` and written only through `set_family_location`** (#139) | The exact position / a location per profile | Recommendations by distance need it, but a family's home must never be stored. See [`location.md`](../features/location.md). |
 | **Protect the first family profile from deletion** | Adding an `is_main` column or allowing every profile to be deleted | The first profile in a family group is considered the main profile, determined by `created_at ASC, id ASC`. The database does not store an `is_main` column. A `BEFORE DELETE` trigger prevents deleting this profile, ensuring that a family with at least one profile cannot become empty through profile deletion. |
 
+### Reviews (C10)
+
+| Decision | Alternatives considered | Why |
+|---|---|---|
+| **One review per family and activity** (`UNIQUE (activity_id, family_group_id)`), with the family set by a trigger | One per account | Team decision (#206): two parents of the same family would otherwise review the same activity twice. |
+| **Only families with a request accepted now can review** (`has_accepted_enrolment`) | Any family that was ever accepted | Team decision: the requests do not keep whether a cancelled request had been accepted. |
+| **Only the author edits or deletes the review**; the provider cannot | The whole family / the provider moderates | Team decision. The provider must not be able to hide bad reviews. |
+| **Reviews are shown without the author's name** | The first name of the main family profile / a name on the account | The main profile is usually a child, and accounts have no name. Adding one is pending a team decision. |
+| **The checks are in a trigger with clear messages, and in RLS** | Only RLS | RLS only says "violates row-level security policy"; the trigger tells the family why it cannot review. RLS still protects the table if the trigger changes. |
+| **Photos in a public bucket (`review-photos`)**, in the folder of their review, with a table that keeps their order | A private bucket with signed URLs / an array column | Team decision: the app shows them with `getPublicUrl`. The table limits them to three and lets the policies check the author. |
+| **The author always reads their own review** | Only through the activity | Without it, the author could not delete the review after the activity is unpublished. |
 ### Chat (C13)
 
 | Decision | Alternatives considered | Why |

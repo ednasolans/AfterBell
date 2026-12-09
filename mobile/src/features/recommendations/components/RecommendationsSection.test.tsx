@@ -15,6 +15,10 @@ import { ACTIVITY } from "@/test-utils/activityFixtures";
 import { fetchRecommendations } from "../api/fetchRecommendations";
 import { RecommendationsSection } from "./RecommendationsSection";
 
+jest.mock("@/lib/activityRatings", () => ({
+  fetchActivityRatings: jest.fn().mockResolvedValue(new Map()),
+}));
+
 jest.mock("../api/fetchRecommendations", () => ({
   fetchRecommendations: jest.fn(),
 }));

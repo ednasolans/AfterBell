@@ -2,16 +2,19 @@ import { fireEvent, render, screen } from "@testing-library/react-native";
 
 import { VALID_MARKETPLACE_ITEM_FORM } from "@/test-utils/marketplaceItemFixtures";
 
-import { pickFromLibrary } from "../photoPicker";
+import { pickFromLibrary } from "@/lib/photoPicker";
 import { MarketplaceItemForm } from "./MarketplaceItemForm";
 
 jest.mock("../api/generateListingFromPhoto", () => ({
   generateListingFromPhoto: jest.fn(),
 }));
 
-jest.mock("../photoPicker", () => ({
+jest.mock("@/lib/photoPicker", () => ({
   pickFromLibrary: jest.fn(),
   takePhoto: jest.fn(),
+}));
+jest.mock("@/lib/photoStorage", () => ({
+  photoUrl: (_bucket: string, path: string) => `https://cdn.test/${path}`,
 }));
 jest.mock("../api/photoStorage", () => ({
   photoUrl: (path: string) => `https://cdn.test/${path}`,

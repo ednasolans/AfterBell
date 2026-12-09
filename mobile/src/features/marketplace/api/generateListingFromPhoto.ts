@@ -1,10 +1,10 @@
 import { type Language } from "@/lib/i18n/language";
+import { type NewPhoto } from "@/lib/photos";
 import { supabase } from "@/lib/supabase";
 
 import {
   MARKETPLACE_ITEM_TYPES,
   type MarketplaceItemType,
-  type NewPhoto,
 } from "../types";
 
 // What the AI proposes for the sale form (#187). It never saves anything.

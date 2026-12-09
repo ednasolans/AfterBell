@@ -2,9 +2,13 @@ import * as ImagePicker from "expo-image-picker";
 
 import { tr } from "@/lib/i18n/i18n";
 
-import { PHOTO_MIME_TYPES, type NewPhoto, type PhotoMimeType } from "./types";
+import {
+  PHOTO_MIME_TYPES,
+  type NewPhoto,
+  type PhotoMimeType,
+} from "@/lib/photos";
 
-// Same limit as the bucket marketplace-photos
+// Same limit as the buckets marketplace-photos and review-photos
 export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 // Smaller files upload faster and stay under the limit
 const PHOTO_QUALITY = 0.7;
