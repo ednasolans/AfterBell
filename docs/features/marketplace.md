@@ -59,12 +59,10 @@ The publish and edit form, the photo upload and a provisional list of the family
 - Pagination of the search (#184): the app asks only for the 50 newest items. Add `p_offset` to `search_marketplace_items` and `useInfiniteQuery` when it is needed.
 - The text has no index: it is normalised with `unaccent` when searching. If the number of items grows, add a normalised column kept by a trigger with a trigram index, as `activities` has.
 - The filter panel and the price slider have not been tried on a physical device yet (dragging inside the scrolling list, iOS and Android).
-- Editing a sold item is blocked only in the app (#186 hides the button): the database still allows it.
-- When the chat (#223) reaches main, deleting an item also deletes its conversations (ON DELETE CASCADE in link_chat_to_marketplace_items). The delete dialog does not say so yet.
-- Chat (#223): `conversations.marketplace_item_id` has no foreign key yet. It goes in a later migration, and it must choose `ON DELETE CASCADE` or `NO ACTION`, because sellers can delete items. `my_conversations` must read the title of the item itself (it is `SECURITY DEFINER`), because a buyer cannot read a sold item through the table.
+- Editing a sold item is blocked in the app. The database still allows it.
+- Deleting an item also deletes its conversations (#223). The delete dialog does not mention this yet.
 - If the app fails between deleting an item and deleting its photos, the files stay in the bucket. The files are not checked against the row either (a path can point to a file that does not exist).
 - If the app is closed in the middle of an upload, the files already uploaded stay in the bucket without an item.
-- "Contact the seller" (#185) only opens the Chat tab. #227 replaces it with the button of the chat feature, which opens the conversation with the seller, through the `renderFooter` of `MarketplaceItemDetail`.
 
 ## 6. Publish and edit form (#183)
 
@@ -206,7 +204,7 @@ The price of the items that can be searched: `marketplace_max_price()` has no ar
 ### What was built
 
 - Pressing an item of the search, or a row of **"My items"**, opens its **detail** (`/marketplace-items/[id]`): the photos in a carousel with a `2 / 4` counter, the price, the type and size, the description, and the date it was published. The title of the item is the title of the screen.
-- A buyer sees **"Contact the seller"**. For now it only opens the Chat tab: the chat (C13) is not in `main` yet, and #227 replaces the button with the one that opens the conversation.
+- On a published item, **Contact seller** opens or starts a conversation with the seller (#227).
 - The seller sees its actions instead (section 9).
 - An item that was deleted, or sold to someone else, shows "This item is no longer available.".
 
@@ -215,7 +213,7 @@ The price of the items that can be searched: `marketplace_max_price()` has no ar
 - **Whether the item is mine is decided in `api/`** (`fetchMarketplaceItemDetail` compares `seller_id` with the logged-in user), so the feature does not import from `auth`.
 - **`maybeSingle()` instead of `single()`:** RLS hides sold items from everyone but their seller, so an item can disappear between the search and the tap. That is an empty result, not an error. The edit form keeps `fetchMarketplaceItem`.
 - **Its own query key** (`marketplaceKeys.view(id)`): the edit form reads the same row with another shape. Both start with `marketplaceKeys.all`, so saving an edit refreshes the detail.
-- **The footer comes from the screen** (`renderFooter`), as in the activity detail, so #227 can plug in the button of the chat feature without the marketplace importing from it.
+- **The footer comes from the screen** (`renderFooter`), as in the activity detail, so the screen can use the chat feature for the button.
 - **Photo carousel without new dependencies:** a horizontal `ScrollView` with `pagingEnabled`. The counter changes when a swipe stops (`onMomentumScrollEnd`).
 - **The date is the local day** of `created_at` (`toIsoDate`), never `toISOString()`.
 - No data about the seller is shown: accounts have no name.
@@ -228,7 +226,6 @@ The price of the items that can be searched: `marketplace_max_price()` has no ar
 | `features/marketplace/hooks/useMarketplaceItemDetail.ts` | Query of the above (`marketplaceKeys.view`) |
 | `features/marketplace/components/MarketplaceItemDetail.tsx` | The detail, with its four states and `renderFooter` |
 | `components/PhotoCarousel.tsx` | Photos one per page with the counter (shared with the reviews) |
-| `features/marketplace/components/ContactSellerButton.tsx` | Provisional button, replaced in #227 |
 | `features/marketplace/format.ts` | `formatItemPublishedDate` |
 | `src/app/(customer)/marketplace-items/[id]/index.tsx` | Detail screen: title in the header, edit and contact |
 
@@ -236,8 +233,8 @@ The price of the items that can be searched: `marketplace_max_price()` has no ar
 
 1. In `mobile/`: `npx tsc --noEmit`, `npm run lint` and `npm test`.
 2. With two customer accounts (A sells, B buys), A publishes an item with three photos and a description.
-3. B opens the Marketplace tab and presses the item: the title is in the header, the photos change with a swipe and the counter follows (`1 / 3`, `2 / 3`…), and price, type and size, description and date are shown. "Contact the seller" opens the Chat tab.
-4. A opens the same item from the search and from "My items": "Edit item" instead of "Contact the seller"; editing and going back shows the new values.
+3. B opens the Marketplace tab and presses the item: the title is in the header, the photos change with a swipe and the counter follows (`1 / 3`, `2 / 3`…), and price, type and size, description and date are shown. "Contact seller" opens the conversation for that item.
+4. A opens the same item from the search and from "My items": "Edit item" instead of "Contact seller"; editing and going back shows the new values.
 
 ## 9. My items and mark as sold (#186)
 

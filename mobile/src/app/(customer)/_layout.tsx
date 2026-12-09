@@ -53,6 +53,10 @@ export default function GroupLayout() {
               options={{ headerShown: false }}
             />
             <Stack.Screen
+              name="conversations/[id]"
+              options={{ title: t("chat"), headerRight: undefined }}
+            />
+            <Stack.Screen
               name="activities/[id]/index"
               options={{ title: t("activity") }}
             />

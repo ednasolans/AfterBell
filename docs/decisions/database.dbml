@@ -372,6 +372,41 @@ Table activity_review_photos {
   Note: 'Only the author of the review adds and deletes photos.'
 }
 
+Table conversations {
+  id uuid [pk, default: `gen_random_uuid()`]
+  context text [not null, note: 'enrolment | marketplace']
+  enrolment_request_id uuid [unique, note: 'FK enrolment_requests, ON DELETE CASCADE. Only for enrolment']
+  marketplace_item_id uuid [note: 'FK marketplace_items, ON DELETE CASCADE. Only for marketplace']
+  customer_id uuid [not null, note: 'the account that made the request, or the buyer']
+  owner_id uuid [not null, note: 'the provider, or the seller']
+  created_at timestamptz [not null, default: `now()`]
+  last_message_at timestamptz [note: 'set by a trigger']
+
+  Indexes {
+    (marketplace_item_id, customer_id) [unique, note: 'where marketplace_item_id is not null']
+    customer_id
+    owner_id
+  }
+  Note: '''
+  RLS: only customer_id and owner_id read. Opened with start_enrolment_conversation or start_marketplace_conversation; listed with my_conversations.
+  '''
+}
+
+Table messages {
+  id uuid [pk, default: `gen_random_uuid()`]
+  conversation_id uuid [not null, note: 'FK conversations, ON DELETE CASCADE']
+  sender_id uuid [not null, default: `auth.uid()`]
+  body text [not null, note: '1-2000, no spaces around']
+  created_at timestamptz [not null, default: `now()`]
+
+  Indexes {
+    (conversation_id, created_at)
+  }
+  Note: '''
+  RLS: the two participants read. They insert (only conversation_id and body) while the conversation is open. No update or delete. Sent with Supabase Realtime.
+  '''
+}
+
 // ============================================================
 // Relationships
 // ============================================================
@@ -406,6 +441,13 @@ Ref: activity_reviews.activity_id > activities.id [delete: cascade]
 Ref: activity_reviews.author_id > accounts.id [delete: cascade]
 Ref: activity_reviews.family_group_id > family_groups.id [delete: cascade]
 Ref: activity_review_photos.review_id > activity_reviews.id [delete: cascade]
+// Chat
+Ref: conversations.enrolment_request_id - enrolment_requests.id [delete: cascade]
+Ref: conversations.customer_id > accounts.id [delete: cascade]
+Ref: conversations.owner_id > accounts.id [delete: cascade]
+Ref: conversations.marketplace_item_id > marketplace_items.id [delete: cascade]
+Ref: messages.conversation_id > conversations.id [delete: cascade]
+Ref: messages.sender_id > accounts.id [delete: cascade]
 
 // Families and AI profiles
 Ref: family_group_members.account_id - accounts.id [delete: cascade]
@@ -453,4 +495,9 @@ TableGroup ai_profiles [color: #7c3aed] {
 TableGroup reviews [color: #ec4899] {
   activity_reviews
   activity_review_photos
+}
+
+TableGroup chat [color: #f59e0b] {
+  conversations
+  messages
 }
