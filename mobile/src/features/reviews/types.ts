@@ -33,3 +33,19 @@ export interface MyActivityReview {
   // The family can write a review now (accepted and not reviewed yet)
   canReview: boolean;
 }
+
+// A review as the list of an activity shows it, without its author (team decision)
+export interface ActivityReview {
+  id: string;
+  rating: number;
+  body: string | null;
+  // Paths in the bucket review-photos, in order
+  photoPaths: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+// The newest reviews shown in the activity detail
+export const LATEST_REVIEWS_COUNT = 3;
+// Reviews per page in the screen with all of them
+export const REVIEWS_PAGE_SIZE = 20;

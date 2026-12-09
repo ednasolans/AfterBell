@@ -4,4 +4,8 @@ export const reviewKeys = {
   all: ["reviews"] as const,
   mine: (activityId: string) =>
     [...reviewKeys.all, "mine", activityId] as const,
+  latest: (activityId: string) =>
+    [...reviewKeys.all, "latest", activityId] as const,
+  list: (activityId: string) =>
+    [...reviewKeys.all, "list", activityId] as const,
 };

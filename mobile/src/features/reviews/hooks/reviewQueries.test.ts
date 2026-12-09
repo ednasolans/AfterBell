@@ -8,17 +8,28 @@ import {
 
 import { createActivityReview } from "../api/createActivityReview";
 import { deleteActivityReview } from "../api/deleteActivityReview";
+import { fetchActivityReviews } from "../api/fetchActivityReviews";
 import { fetchMyActivityReview } from "../api/fetchMyActivityReview";
 import { updateActivityReview } from "../api/updateActivityReview";
-import { type ActivityReviewForm } from "../types";
+import {
+  LATEST_REVIEWS_COUNT,
+  REVIEWS_PAGE_SIZE,
+  type ActivityReview,
+  type ActivityReviewForm,
+} from "../types";
 import { reviewKeys } from "./reviewKeys";
 import { useCreateActivityReview } from "./useCreateActivityReview";
 import { useDeleteActivityReview } from "./useDeleteActivityReview";
+import { useActivityReviews } from "./useActivityReviews";
+import { useLatestActivityReviews } from "./useLatestActivityReviews";
 import { useMyActivityReview } from "./useMyActivityReview";
 import { useUpdateActivityReview } from "./useUpdateActivityReview";
 
 jest.mock("../api/fetchMyActivityReview", () => ({
   fetchMyActivityReview: jest.fn(),
+}));
+jest.mock("../api/fetchActivityReviews", () => ({
+  fetchActivityReviews: jest.fn(),
 }));
 jest.mock("../api/createActivityReview", () => ({
   createActivityReview: jest.fn(),
@@ -90,5 +101,80 @@ describe.each([
 
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(invalidate).not.toHaveBeenCalled();
+  });
+});
+
+function makeReviews(count: number): ActivityReview[] {
+  return Array.from({ length: count }, (_, index) => ({
+    id: `review-${index}`,
+    rating: 4,
+    body: null,
+    photoPaths: [],
+    createdAt: "2026-12-01T10:00:00Z",
+    updatedAt: "2026-12-01T10:00:00Z",
+  }));
+}
+
+describe("useLatestActivityReviews", () => {
+  it("loads the newest reviews of the activity", async () => {
+    const reviews = makeReviews(2);
+    jest.mocked(fetchActivityReviews).mockResolvedValue(reviews);
+    const { wrapper } = setup();
+
+    const { result } = await renderHook(
+      () => useLatestActivityReviews("activity-1"),
+      { wrapper },
+    );
+
+    await waitFor(() => expect(result.current.data).toEqual(reviews));
+    expect(fetchActivityReviews).toHaveBeenCalledWith({
+      activityId: "activity-1",
+      limit: LATEST_REVIEWS_COUNT,
+      offset: 0,
+    });
+  });
+});
+
+describe("useActivityReviews", () => {
+  it("has a next page when the first one is full, and asks for its offset", async () => {
+    jest
+      .mocked(fetchActivityReviews)
+      .mockResolvedValueOnce(makeReviews(REVIEWS_PAGE_SIZE))
+      .mockResolvedValueOnce(makeReviews(1));
+    const { wrapper } = setup();
+    const { result } = await renderHook(
+      () => useActivityReviews("activity-1"),
+      { wrapper },
+    );
+
+    await waitFor(() => expect(result.current.hasNextPage).toBe(true));
+    expect(fetchActivityReviews).toHaveBeenCalledWith({
+      activityId: "activity-1",
+      limit: REVIEWS_PAGE_SIZE,
+      offset: 0,
+    });
+
+    await act(async () => {
+      await result.current.fetchNextPage();
+    });
+
+    expect(fetchActivityReviews).toHaveBeenLastCalledWith({
+      activityId: "activity-1",
+      limit: REVIEWS_PAGE_SIZE,
+      offset: REVIEWS_PAGE_SIZE,
+    });
+    await waitFor(() => expect(result.current.hasNextPage).toBe(false));
+  });
+
+  it("has no next page when the first one is not full", async () => {
+    jest.mocked(fetchActivityReviews).mockResolvedValue(makeReviews(2));
+    const { wrapper } = setup();
+    const { result } = await renderHook(
+      () => useActivityReviews("activity-1"),
+      { wrapper },
+    );
+
+    await waitFor(() => expect(result.current.data).toBeDefined());
+    expect(result.current.hasNextPage).toBe(false);
   });
 });

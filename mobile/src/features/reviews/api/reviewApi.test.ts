@@ -11,6 +11,7 @@ import { REVIEW_NOT_EDITABLE_ERROR } from "../reviewErrors";
 import { type ActivityReviewForm } from "../types";
 import { createActivityReview } from "./createActivityReview";
 import { deleteActivityReview } from "./deleteActivityReview";
+import { fetchActivityReviews } from "./fetchActivityReviews";
 import { fetchMyActivityReview } from "./fetchMyActivityReview";
 import { updateActivityReview } from "./updateActivityReview";
 
@@ -394,5 +395,52 @@ describe("deleteActivityReview", () => {
     await expect(deleteActivityReview("review-1")).rejects.toThrow(
       REVIEW_NOT_EDITABLE_ERROR,
     );
+  });
+});
+
+describe("fetchActivityReviews", () => {
+  const LIST_ROW = {
+    id: "review-1",
+    rating: 4,
+    body: "Great",
+    photo_paths: ["review-1/a.jpg"],
+    created_at: "2026-12-01T10:00:00Z",
+    updated_at: "2026-12-01T10:00:00Z",
+    is_mine: false,
+    is_my_family: false,
+  };
+
+  it("asks for one page of the activity and maps the reviews", async () => {
+    mockRpc({ data: [LIST_ROW], error: null });
+
+    const result = await fetchActivityReviews({
+      activityId: "activity-1",
+      limit: 20,
+      offset: 40,
+    });
+
+    expect(supabase.rpc).toHaveBeenCalledWith("list_activity_reviews", {
+      p_activity_id: "activity-1",
+      p_limit: 20,
+      p_offset: 40,
+    });
+    expect(result).toEqual([
+      {
+        id: "review-1",
+        rating: 4,
+        body: "Great",
+        photoPaths: ["review-1/a.jpg"],
+        createdAt: "2026-12-01T10:00:00Z",
+        updatedAt: "2026-12-01T10:00:00Z",
+      },
+    ]);
+  });
+
+  it("throws the error of the database", async () => {
+    mockRpc({ data: null, error: DATABASE_ERROR });
+
+    await expect(
+      fetchActivityReviews({ activityId: "activity-1", limit: 3, offset: 0 }),
+    ).rejects.toThrow("database error");
   });
 });
