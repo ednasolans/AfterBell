@@ -66,6 +66,13 @@ async function pressAlertButton(text: string) {
   });
 }
 
+// A new draft is shown as a preview first: open its editor
+async function openDraftEditor() {
+  await fireEvent.press(
+    await screen.findByRole("button", { name: "Edit text" }),
+  );
+}
+
 beforeEach(() => {
   jest.clearAllMocks();
   jest.spyOn(Alert, "alert");
@@ -123,6 +130,7 @@ describe("AiProfile", () => {
     await renderAiProfile();
 
     expect(await screen.findByText("Draft")).toBeTruthy();
+    await openDraftEditor();
     await fireEvent.changeText(
       screen.getByLabelText("Headline"),
       "New headline",
@@ -139,19 +147,50 @@ describe("AiProfile", () => {
     jest.mocked(fetchMyProfile).mockResolvedValue(DRAFT);
     await renderAiProfile();
 
-    await fireEvent.changeText(await screen.findByLabelText("Headline"), "  ");
+    await openDraftEditor();
+    await fireEvent.changeText(screen.getByLabelText("Headline"), "  ");
     await fireEvent.press(screen.getByRole("button", { name: "Save changes" }));
 
     expect(await screen.findByText("Headline is required.")).toBeTruthy();
     expect(saveProfile).not.toHaveBeenCalled();
   });
 
-  it("asks for confirmation, saves and publishes the draft", async () => {
+  it("shows a new draft as families will see it", async () => {
+    jest.mocked(fetchMyProfile).mockResolvedValue(DRAFT);
+    await renderAiProfile();
+
+    expect(await screen.findByText(DRAFT.headline)).toBeTruthy();
+    expect(screen.getByText(DRAFT.description)).toBeTruthy();
+    expect(
+      screen.getByText(
+        "Review the text written by the AI. You can change it before publishing.",
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByLabelText("Headline")).toBeNull();
+  });
+
+  it("publishes a new draft with one tap and the confirmation", async () => {
+    jest.mocked(fetchMyProfile).mockResolvedValue(DRAFT);
+    jest.mocked(approveProfile).mockResolvedValue(undefined);
+    await renderAiProfile();
+
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Approve and publish" }),
+    );
+    expect(approveProfile).not.toHaveBeenCalled();
+    await pressAlertButton("Publish");
+
+    expect(saveProfile).not.toHaveBeenCalled();
+    expect(approveProfile).toHaveBeenCalled();
+  });
+
+  it("asks for confirmation, saves and publishes an edited draft", async () => {
     jest.mocked(fetchMyProfile).mockResolvedValue(DRAFT);
     jest.mocked(saveProfile).mockResolvedValue(undefined);
     jest.mocked(approveProfile).mockResolvedValue(undefined);
     const alert = jest.spyOn(Alert, "alert");
     await renderAiProfile();
+    await openDraftEditor();
 
     await fireEvent.press(
       await screen.findByRole("button", { name: "Approve and publish" }),
@@ -290,6 +329,7 @@ describe("AiProfile", () => {
   it("counts the characters of each text", async () => {
     jest.mocked(fetchMyProfile).mockResolvedValue(DRAFT);
     await renderAiProfile();
+    await openDraftEditor();
 
     expect(await screen.findByText("23 / 120")).toBeTruthy();
     expect(screen.getByText("49 / 2000")).toBeTruthy();
@@ -298,9 +338,10 @@ describe("AiProfile", () => {
   it("marks a text that is too long", async () => {
     jest.mocked(fetchMyProfile).mockResolvedValue(DRAFT);
     await renderAiProfile();
+    await openDraftEditor();
 
     await fireEvent.changeText(
-      await screen.findByLabelText("Headline"),
+      screen.getByLabelText("Headline"),
       "a".repeat(121),
     );
 
@@ -447,9 +488,10 @@ describe("AiProfile", () => {
   it("asks before leaving the screen with unsaved changes", async () => {
     jest.mocked(fetchMyProfile).mockResolvedValue(DRAFT);
     await renderAiProfile();
+    await openDraftEditor();
 
     await fireEvent.changeText(
-      await screen.findByLabelText("Headline"),
+      screen.getByLabelText("Headline"),
       "New headline",
     );
     const calls = jest.mocked(usePreventRemove).mock.calls;

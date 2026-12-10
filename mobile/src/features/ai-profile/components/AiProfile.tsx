@@ -16,6 +16,7 @@ import { useHasTechnicalSheet } from "../hooks/useHasTechnicalSheet";
 import { useMyProfile } from "../hooks/useMyProfile";
 import { useProfileIsOutdated } from "../hooks/useProfileIsOutdated";
 import { useSaveProfile } from "../hooks/useSaveProfile";
+import { DraftPreview } from "./DraftPreview";
 import { OutdatedWarning } from "./OutdatedWarning";
 import { ProfileDraftEditor } from "./ProfileDraftEditor";
 import { type ProfileForm, type ProviderProfile } from "../types";
@@ -108,7 +109,7 @@ type ProfileReviewProps = {
   save: ReturnType<typeof useSaveProfile>;
   approve: ReturnType<typeof useApproveProfile>;
   discard: ReturnType<typeof useDiscardProfileChanges>;
-  // Closes the editor of the published profile
+  // Closes the editor (of the published profile or of a draft)
   onClose: () => void;
 };
 
@@ -165,6 +166,9 @@ export function AiProfile() {
   const discard = useDiscardProfileChanges();
   // The provider opened the editor of the published profile
   const [isEditingPublished, setIsEditingPublished] = useState(false);
+  // A new draft is shown first as a preview; this is the draft (by its
+  // generation time) whose editor the provider opened
+  const [editedDraft, setEditedDraft] = useState<string | null>(null);
 
   if (profile.isPending || sheet.isPending) {
     return <LoadingView />;
@@ -218,6 +222,10 @@ export function AiProfile() {
     );
   }
 
+  // A new AI draft is shown first as families will see it (#246)
+  const isPreview =
+    current?.status === "draft" && editedDraft !== current.generatedAt;
+
   return (
     <View style={styles.container}>
       <Text style={styles.eyebrow}>{t("aiProfileEyebrow")}</Text>
@@ -227,7 +235,16 @@ export function AiProfile() {
       <Text style={styles.subtitle}>{t("letAiHelpYouTellFamiliesWhat")}</Text>
       {outdatedWarning}
 
-      {current ? (
+      {current && isPreview ? (
+        <DraftPreview
+          profile={current}
+          onApprove={() => approve.mutate()}
+          isApproving={approve.isPending}
+          approveFailed={approve.isError}
+          onEdit={() => setEditedDraft(current.generatedAt)}
+        />
+      ) : null}
+      {current && !isPreview ? (
         <ProfileReview
           // A new draft (generated again) starts a fresh form
           key={current.generatedAt}
@@ -235,9 +252,13 @@ export function AiProfile() {
           save={save}
           approve={approve}
           discard={discard}
-          onClose={() => setIsEditingPublished(false)}
+          onClose={() => {
+            setIsEditingPublished(false);
+            setEditedDraft(null);
+          }}
         />
-      ) : (
+      ) : null}
+      {current ? null : (
         <View style={styles.infoCard}>
           <Ionicons
             name="sparkles-outline"
