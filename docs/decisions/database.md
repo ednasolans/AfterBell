@@ -330,6 +330,8 @@ The source of truth is always the migrations in `supabase/migrations/`. To see t
 | **Free activities are not paid** | A payment of 0 | Stripe does not accept less than 0.50 €, so `amount_cents >= 50`. |
 | **An activity costs 0 (free) or at least 0.50 €** (`activity_price_is_valid`, #177) | Allowing any price and paying small ones outside the app | Team decision: every price can be charged in the app, so there is no case of "it cannot be paid". The form checks the same rule. |
 | **The rules to pay are in `prepare_enrolment_payment`**, called with the family's session | Checking them in the Edge Function with the service role | The function checks `auth.uid()` like the enrolment functions do, and the rules are tested in SQL. The Edge Function only talks to Stripe and writes the payment. |
+| **The webhook marks a payment with `mark_payment_succeeded`**, only for the service role, and it is idempotent (#178) | Updating the row directly from the Edge Function | Stripe can send an event more than once: the function locks the payment, does nothing if it is already paid, and reports unknown and duplicate payments instead of failing, so Stripe does not retry them forever. |
+| **The paid amount is the one Stripe charged** (`amount_received`) | Rejecting a payment whose amount differs | The provider can change the price while the family pays; the table must match what was really charged. |
 
 ### Families
 

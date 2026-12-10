@@ -1,6 +1,6 @@
 # Feature guide: in-app payment of accepted enrolments (C4)
 
-A family pays an accepted enrolment inside the app with Stripe, in test mode. This guide explains the payments table (#176) and the `create-payment-intent` Edge Function (#177). The webhook (#178) and the screens (#179, #180) are added as they are done.
+A family pays an accepted enrolment inside the app with Stripe, in test mode. This guide explains the payments table (#176), the `create-payment-intent` Edge Function (#177) and the `stripe-webhook` Edge Function (#178). The screens (#179, #180) are added as they are done.
 
 ## 1. Rules
 
@@ -86,7 +86,60 @@ It answers `{ clientSecret, amountCents, currency, pricePeriod }`: what the app 
 
 **Remote:** `npx supabase secrets set STRIPE_SECRET_KEY=sk_test_...` and `npx supabase functions deploy create-payment-intent`.
 
-## 4. Files
+## 4. Edge Function `stripe-webhook` (#178)
+
+Stripe calls `POST /functions/v1/stripe-webhook` when a PaymentIntent changes. Stripe has no Supabase session, so the function has `verify_jwt = false` in `supabase/config.toml`: what proves that the event is real is the **Stripe signature** (`Stripe-Signature` header), checked with `STRIPE_WEBHOOK_SECRET` (`whsec_…`). A signature that is missing, wrong, for another body or older than 5 minutes is rejected with `400`, before anything is read.
+
+| Event | What it does |
+|---|---|
+| `payment_intent.succeeded` | `mark_payment_succeeded` marks the payment as `succeeded`: the enrolment is paid. `paid_at` is the time of the event and `amount_cents` the amount Stripe charged. |
+| `payment_intent.canceled` | Deletes the pending payment, so a new one can be started. |
+| Any other | Ignored. |
+
+`mark_payment_succeeded(p_payment_intent_id, p_amount_cents, p_paid_at)` can only be called with the service role. It locks the payment and returns:
+
+| Result | Meaning |
+|---|---|
+| `marked` | The payment is now succeeded. |
+| `already_paid` | Stripe sent the event again: nothing changes (**idempotent**). |
+| `unknown` | No payment has this PaymentIntent, for example one of another environment that shares the Stripe test account. It is logged and ignored. |
+| `duplicate` | The enrolment was already paid with another PaymentIntent. It is logged as an error, the payment stays pending, and the refund is done by hand in Stripe (refunds are future work). |
+
+Stripe retries an event until it gets a `2xx`, so every handled or ignored event gets `200`, and only an error of ours (the database fails, the secret is missing) gets `500` and is sent again.
+
+| Answer | When |
+|---|---|
+| `200 { received: true }` | The event was handled or ignored |
+| `400 missing_signature` | No `Stripe-Signature` header |
+| `400 invalid_signature` | The signature is not valid |
+| `405 method_not_allowed` | Not a `POST` |
+| `500 webhook_not_configured` | `STRIPE_WEBHOOK_SECRET` is not set |
+| `500 internal_error` | Something else failed; Stripe retries |
+
+**Known limitation:** if the family cancels the enrolment while the PaymentSheet is open and then pays, the payment is recorded on a cancelled enrolment. The provider sees it as paid and refunds it by hand.
+
+### Running it locally
+
+1. Install the [Stripe CLI](https://docs.stripe.com/stripe-cli) (`yay -S stripe-cli` on Arch) and run `stripe login`.
+2. Forward the events to the local function. The first line prints the signing secret:
+   ```bash
+   stripe listen --events payment_intent.succeeded,payment_intent.canceled \
+     --forward-to localhost:54321/functions/v1/stripe-webhook
+   ```
+3. Add it to `supabase/functions/.env`:
+   ```
+   STRIPE_WEBHOOK_SECRET=whsec_...
+   ```
+4. Serve the functions: `npx supabase functions serve --env-file supabase/functions/.env`.
+5. Pay a PaymentIntent created by `create-payment-intent` with a test card, for example:
+   ```bash
+   stripe payment_intents confirm pi_... --payment-method pm_card_visa --return-url https://example.com
+   ```
+   The `stripe listen` terminal shows the event and `[200]`, and the enrolment has `paid_at`.
+
+**Remote:** in the Stripe dashboard (test mode), *Developers → Webhooks → Add endpoint* with `https://<project>.supabase.co/functions/v1/stripe-webhook` and the events `payment_intent.succeeded` and `payment_intent.canceled`. Its signing secret is different from the local one: `npx supabase secrets set STRIPE_WEBHOOK_SECRET=whsec_...` and `npx supabase functions deploy stripe-webhook` (it reads `verify_jwt = false` from `config.toml`).
+
+## 5. Files
 
 | File | Content |
 |---|---|
@@ -97,14 +150,21 @@ It answers `{ clientSecret, amountCents, currency, pricePeriod }`: what the app 
 | `supabase/functions/create-payment-intent/handler.ts` | The logic, with its dependencies passed in. |
 | `supabase/functions/create-payment-intent/index.ts` | Stripe (`npm:stripe`) and the Supabase clients. |
 | `supabase/functions/tests/create_payment_intent.test.ts` | Deno tests with Stripe and the table in memory. |
+| `supabase/migrations/…_mark_payment_succeeded.sql` | `mark_payment_succeeded`, only for the service role (#178). |
+| `supabase/tests/payment_webhook.sql` | Who can mark a payment, idempotency, unknown and duplicate payments (10 checks, rolled back). |
+| `supabase/functions/stripe-webhook/handler.ts` | The logic of the webhook, with its dependencies passed in. |
+| `supabase/functions/stripe-webhook/verify.ts` | The Stripe signature check. |
+| `supabase/functions/stripe-webhook/index.ts` | The service role client. |
+| `supabase/functions/tests/stripe_webhook.test.ts` | Deno tests of the events, and of real signatures made with a test secret. |
 
-## 5. Tests
+## 6. Tests
 
 ```bash
 docker exec -i supabase_db_AfterBell psql -U postgres -d postgres < supabase/tests/payments.sql
 docker exec -i supabase_db_AfterBell psql -U postgres -d postgres < supabase/tests/payment_preparation.sql
+docker exec -i supabase_db_AfterBell psql -U postgres -d postgres < supabase/tests/payment_webhook.sql
 ```
 
 Every line must start with `ok`. They also run with `npx supabase test db`.
 
-The Edge Function: `deno test --allow-env` in `supabase/functions`. No test calls Stripe.
+The Edge Functions: `deno test --allow-env` in `supabase/functions`. No test calls Stripe.
