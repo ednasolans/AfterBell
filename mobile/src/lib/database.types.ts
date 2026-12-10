@@ -980,6 +980,14 @@ export type Database = {
         Returns: boolean;
       };
       is_valid_schedule: { Args: { schedule: Json }; Returns: boolean };
+      mark_payment_succeeded: {
+        Args: {
+          p_amount_cents: number;
+          p_paid_at: string;
+          p_payment_intent_id: string;
+        };
+        Returns: string;
+      };
       marketplace_max_price: {
         Args: Record<PropertyKey, never>;
         Returns: number;
