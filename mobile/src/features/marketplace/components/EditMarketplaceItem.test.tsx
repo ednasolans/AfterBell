@@ -14,6 +14,9 @@ import { EditMarketplaceItem } from "./EditMarketplaceItem";
 jest.mock("../api/generateListingFromPhoto", () => ({
   generateListingFromPhoto: jest.fn(),
 }));
+jest.mock("../api/removePhotoBackground", () => ({
+  photoWithoutBackground: jest.fn(),
+}));
 
 jest.mock("../api/fetchMarketplaceItem", () => ({
   fetchMarketplaceItem: jest.fn(),

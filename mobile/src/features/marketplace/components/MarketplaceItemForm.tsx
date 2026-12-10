@@ -14,6 +14,7 @@ import { type NewPhoto } from "@/lib/photos";
 import { hasErrors } from "@/lib/validation";
 import { colors } from "@/theme/colors";
 
+import { photoWithoutBackground } from "../api/removePhotoBackground";
 import { useMarketplaceItemForm } from "../hooks/useMarketplaceItemForm";
 import { clothingSizeOptions, itemTypeOptions } from "../options";
 import { toSaveErrorMessage } from "../saveErrors";
@@ -77,6 +78,7 @@ export function MarketplaceItemForm({
         max={MAX_PHOTOS}
         bucket={MARKETPLACE_PHOTOS_BUCKET}
         error={errors.photos}
+        removeBackground={photoWithoutBackground}
       />
       {newPhoto ? (
         <AiListingButton photo={newPhoto} onSuggestion={fillEmptyFields} />

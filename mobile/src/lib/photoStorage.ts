@@ -1,5 +1,6 @@
 import { randomUUID } from "expo-crypto";
 
+import { readPhotoBytes } from "@/lib/photoData";
 import { supabase } from "@/lib/supabase";
 
 import {
@@ -33,9 +34,7 @@ async function uploadPhoto(
 ): Promise<string> {
   const path = newPhotoPath(folder, photo.mimeType);
   // React Native cannot upload a Blob to Supabase: send the bytes
-  const body = await fetch(photo.uri).then((response) =>
-    response.arrayBuffer(),
-  );
+  const body = await readPhotoBytes(photo.uri);
   // No upsert: there is no update policy, every photo gets a new name
   const { error } = await supabase.storage
     .from(bucket)

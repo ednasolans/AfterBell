@@ -1,4 +1,5 @@
 import { type Language } from "@/lib/i18n/language";
+import { base64FromDataUri } from "@/lib/photoData";
 import { type NewPhoto } from "@/lib/photos";
 import { supabase } from "@/lib/supabase";
 
@@ -59,8 +60,13 @@ export function toListingResult(data: unknown): ListingResult {
 const CHUNK_BYTES = 0x8000;
 
 // React Native cannot read a local file as base64 without a native library:
-// read its bytes and encode them in chunks
+// read its bytes and encode them in chunks. A photo without background (#188)
+// is already base64.
 export async function readAsBase64(uri: string): Promise<string> {
+  const base64 = base64FromDataUri(uri);
+  if (base64 !== null) {
+    return base64;
+  }
   const buffer = await fetch(uri).then((response) => response.arrayBuffer());
   const bytes = new Uint8Array(buffer);
   let binary = "";
