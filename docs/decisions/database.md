@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted. Every table in this document is implemented: `accounts`, `technical_sheets`, `addresses`, `activities`, `categories`, `languages`, `favourites`, `enrolment_requests`, `family_groups`, `family_group_members`, `family_profiles`, `provider_profiles`, `search_summary_cache`, `search_summary_requests`, `conversations`, `messages`, `activity_reviews`, `activity_review_photos`, `marketplace_items`, `push_tokens`, `search_interests` and `notification_log`.
+Accepted. Every table in this document is implemented: `accounts`, `technical_sheets`, `addresses`, `activities`, `categories`, `languages`, `favourites`, `enrolment_requests`, `family_groups`, `family_group_members`, `family_profiles`, `provider_profiles`, `search_summary_cache`, `search_summary_requests`, `ai_recommendation_cache`, `ai_recommendation_requests`, `conversations`, `messages`, `activity_reviews`, `activity_review_photos`, `marketplace_items`, `push_tokens`, `search_interests` and `notification_log`.
 
 New tables (events, enrollments, favourites…) are added to this document, its diagrams and `database.dbml` in the same pull request as their migration.
 
@@ -417,6 +417,15 @@ The source of truth is always the migrations in `supabase/migrations/`. To see t
 | **The Edge Function uses the caller's session**, not the secret key | Writing with the secret key (bypasses RLS) | Every query of the function also goes through RLS, so a provider can only generate its own profile. The LLM key stays in the function's secrets and never reaches the app. |
 | **Only the owner reads the table; customers use `public_approved_provider_profiles()`** | Approved rows readable in the table | The table also holds the candidate text under review. The function returns only the approved copy. |
 | **Contact data is not sent to the LLM** | Sending the whole sheet | The model only needs what describes the provider; personal contact details stay out of the prompt. |
+
+### AI recommendations (C6)
+
+| Decision | Alternatives considered | Why |
+|---|---|---|
+| **The cache is per user** (`ai_recommendation_cache.user_id`, `ON DELETE CASCADE`) | A shared cache like `search_summary_cache` | The list depends on the profiles, favourites and enrolments of one family, so sharing it between accounts would mix family data. Deleting the account deletes its cached lists. |
+| **The cache and the request counter have no client access** | Letting the owner read their own rows | Like `search_summary_cache`: a user who could write the cache could show fake reasons to a family, and no screen needs to read them. Start closed. |
+| **The cache stores only activity ids and reasons** | Storing the prompt or the family signals | The minimum needed to show the list again. The key is a hash, so it holds no readable data about the family. |
+| **The rate limit is a function** (`register_ai_recommendation_request`), same as `register_listing_ai_request` | Counting rows in the Edge Function | It locks the account row, so two calls at once cannot both pass the limit. Only calls to the LLM are counted; a cached list is free. |
 
 ## provider_profiles
 

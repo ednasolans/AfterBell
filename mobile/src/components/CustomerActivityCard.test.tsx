@@ -31,6 +31,19 @@ describe("CustomerActivityCard", () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
+  it("shows the footer under the details", async () => {
+    await render(
+      <CustomerActivityCard
+        activity={ACTIVITY}
+        providerName={null}
+        footer={<Text>Why it is recommended</Text>}
+        onPress={jest.fn()}
+      />,
+    );
+
+    expect(screen.getByText("Why it is recommended")).toBeOnTheScreen();
+  });
+
   it("says which profiles the activity fits", async () => {
     await render(
       <CustomerActivityCard

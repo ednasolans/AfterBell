@@ -294,6 +294,66 @@ export type Database = {
           },
         ];
       };
+      ai_recommendation_cache: {
+        Row: {
+          cache_key: string;
+          created_at: string;
+          expires_at: string;
+          result: NonNullable<Json>;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cache_key: string;
+          created_at?: string;
+          expires_at: string;
+          result: NonNullable<Json>;
+          user_id: string;
+        };
+        Update: {
+          cache_key?: string;
+          created_at?: string;
+          expires_at?: string;
+          result?: NonNullable<Json>;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "ai_recommendation_cache_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      ai_recommendation_requests: {
+        Row: {
+          id: string;
+          requested_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: string;
+          requested_at?: string;
+          user_id: string;
+        };
+        Update: {
+          id?: string;
+          requested_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "ai_recommendation_requests_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       categories: {
         Row: {
           category_type: string;
@@ -1364,6 +1424,14 @@ export type Database = {
           matched_count: number;
           matched_profiles: Json;
         }[];
+      };
+      register_ai_recommendation_request: {
+        Args: {
+          p_max_requests: number;
+          p_user_id: string;
+          p_window_minutes: number;
+        };
+        Returns: boolean;
       };
       register_listing_ai_request: {
         Args: {

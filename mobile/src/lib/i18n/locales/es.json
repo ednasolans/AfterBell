@@ -59,6 +59,7 @@
   "ages": "Edades",
   "agesCannotBeNegative": "Las edades no pueden ser negativas.",
   "agesMinMax": "Edades de {{min}} a {{max}}",
+  "ai": "IA",
   "aiProfile": "Perfil de IA",
   "aiProfileEyebrow": "PERFIL DE IA",
   "aiSummary": "Resumen de IA",

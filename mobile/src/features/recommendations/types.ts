@@ -32,3 +32,20 @@ export interface RecommendationsPage {
   recommendations: Recommendation[];
   hasMore: boolean;
 }
+
+// ai: reordered by the AI, each with a reason. rules: the order of the
+// database (the AI was off, busy or failed), with no reasons.
+export const RECOMMENDATION_SOURCES = ["ai", "rules"] as const;
+export type RecommendationSource = (typeof RECOMMENDATION_SOURCES)[number];
+
+export interface AiRecommendation extends Recommendation {
+  // null when the order comes from the rules
+  reason: string | null;
+}
+
+// The answer of ai-recommendations: one list, with no pages
+export interface AiRecommendationsResult {
+  status: RecommendationStatus;
+  source: RecommendationSource;
+  recommendations: AiRecommendation[];
+}
