@@ -44,6 +44,8 @@ type CustomerActivityCardProps = {
   schedule?: readonly TimeSlot[];
   // Names of the family profiles the activity fits (recommendations)
   suitableFor?: readonly string[];
+  // Extra content under the chips, e.g. why an activity is recommended
+  footer?: ReactNode;
   // A button drawn over the image, e.g. the favourite heart (another feature)
   accessory?: ReactNode;
   // undefined: not known yet (nothing is shown); null: no reviews
@@ -58,6 +60,7 @@ export function CustomerActivityCard({
   unavailable = false,
   schedule = [],
   suitableFor = [],
+  footer,
   accessory,
   rating,
   onPress,
@@ -143,6 +146,7 @@ export function CustomerActivityCard({
             {times ? <IconChip icon="time-outline" text={times} /> : null}
             {dates ? <IconChip icon="calendar-outline" text={dates} /> : null}
           </View>
+          {footer}
         </View>
       </Pressable>
       {accessory ? <View style={styles.accessory}>{accessory}</View> : null}
