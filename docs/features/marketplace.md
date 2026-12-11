@@ -307,3 +307,37 @@ The price of the items that can be searched: `marketplace_max_price()` has no ar
 2. `npx supabase functions serve --env-file supabase/functions/.env` with the `LLM_*` secrets.
 3. In the app: Marketplace → Sell an item → add a photo of an item → Fill in with AI. Try also a photo without a clear item, and the same photo twice (`cache_hit` in the log).
 4. `deno test --allow-env` in `supabase/functions`; `npx tsc --noEmit`, `npm run lint` and `npm test` in `mobile/`.
+
+## 11. Remove the background of a photo (#188)
+
+### What was built
+
+- In the form to sell or edit an item, every photo just picked has a wand button. It sends the photo to the `remove-photo-background` Edge Function and the photo is replaced by the same photo without background (PNG with transparency).
+- The seller chooses: the same button becomes **Restore the original** until the form is saved. Nothing is uploaded until the seller presses Publish or Save.
+- If the server is off, slow or over the limit, a message says so and the original photo stays.
+
+### Decisions
+
+- Open source, no paid API: [rembg](https://github.com/danielgatis/rembg) (MIT) in its own HTTP server (`rembg s`, `POST /api/remove`). In development it runs on the team's computer; for the demo, in a free Hugging Face Space. The Edge Function only needs its URL.
+- Model `u2net` by default (Apache 2.0). `birefnet-general` (MIT) gives better edges but is slower on a CPU. Do not use `bria-rmbg`: its licence is non-commercial.
+- The app never calls rembg directly: the Edge Function checks the session and the rate limit (`photo_background_requests`, `register_photo_background_request()`, only for the service role). Its own table, so removing backgrounds does not use up the AI listing limit.
+- The photo goes in base64, like #187. The result comes back in base64 and stays in memory as a `data:` URI until the upload (`lib/photoData.ts`), so no new native library is needed. A result bigger than the bucket accepts (5 MB) is `UNAVAILABLE`.
+- No cache: the result is an image, too big to keep in the database, and the seller decides if it is kept.
+- Only photos picked now: a saved photo would need to be downloaded first. The option is a prop of `PhotosEditor` (`removeBackground`), so reviews could use it later.
+- Secrets: `REMBG_URL` (required), `REMBG_MODEL` (`u2net`), `REMBG_TOKEN` (optional, e.g. a private Space), `PHOTO_BACKGROUND_ENABLED=false` to turn it off, `PHOTO_BACKGROUND_MAX_REQUESTS` (20) and `PHOTO_BACKGROUND_WINDOW_MINUTES` (60).
+
+### Files
+
+- `supabase/migrations/20261210180000_create_photo_background_requests.sql`, `supabase/tests/photo_background.sql`
+- `supabase/functions/_shared/rembg.ts` (client), `_shared/photoInput.ts` (photo validation, shared with #187)
+- `supabase/functions/remove-photo-background/` (`handler.ts`, `repository.ts`, `index.ts`) and its tests
+- `mobile/src/features/marketplace/api/removePhotoBackground.ts`, `mobile/src/lib/photoData.ts`, the `removeBackground` prop of `mobile/src/components/PhotosEditor.tsx`
+
+### How to test
+
+1. `pip install "rembg[cpu,cli]"` and `rembg s --host 0.0.0.0 --port 7000`. The first call downloads the model (about 170 MB).
+2. In `supabase/functions/.env`: `REMBG_URL=http://host.docker.internal:7000` (the functions run in Docker).
+3. `npx supabase migration up`, then `Get-Content supabase/tests/photo_background.sql | docker exec -i supabase_db_AfterBell psql -U postgres -d postgres`: every line starts with `ok`.
+4. `npx supabase functions serve --env-file supabase/functions/.env`.
+5. In the app: Marketplace → Sell an item → add a photo → wand button → the photo has no background → Restore the original → wand again → Publish. Stop rembg and try again: a message says it is not available and the photo stays.
+6. `deno test --allow-env` in `supabase/functions`; `npx tsc --noEmit`, `npm run lint` and `npm test` in `mobile/`.
