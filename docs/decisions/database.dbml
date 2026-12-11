@@ -219,6 +219,31 @@ Table search_summary_requests {
   Note: 'Rate limit. No client access, and no search text is stored.'
 }
 
+Table ai_recommendation_cache {
+  cache_key text [pk, note: 'SHA-256 of the prompt version, user, language, active profile, candidates and family signals; max 200']
+  user_id uuid [not null, note: 'FK accounts, ON DELETE CASCADE']
+  result jsonb [not null, note: 'an object: only activity ids and reasons']
+  created_at timestamptz [not null, default: `now()`]
+  expires_at timestamptz [not null, note: 'after created_at; 6 hours']
+
+  Indexes {
+    user_id
+    expires_at
+  }
+  Note: 'AI recommendations of one customer (#190). No client access: only the backend uses it. Deleted with the account.'
+}
+
+Table ai_recommendation_requests {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null, note: 'FK accounts, ON DELETE CASCADE']
+  requested_at timestamptz [not null, default: `now()`]
+
+  Indexes {
+    (user_id, requested_at)
+  }
+  Note: 'Rate limit of the LLM calls (#190), counted with register_ai_recommendation_request(). No client access.'
+}
+
 Table push_tokens {
   id uuid [pk, default: `gen_random_uuid()`]
   account_id uuid [not null, default: `auth.uid()`, note: 'FK accounts, ON DELETE CASCADE; customer accounts only']
@@ -428,6 +453,8 @@ Ref: enrolment_requests.activity_id > activities.id [delete: cascade]
 Ref: enrolment_requests.customer_id > accounts.id [delete: cascade]
 Ref: enrolment_requests.family_profile_id > family_profiles.id
 Ref: search_summary_requests.user_id > accounts.id [delete: cascade]
+Ref: ai_recommendation_cache.user_id > accounts.id [delete: cascade]
+Ref: ai_recommendation_requests.user_id > accounts.id [delete: cascade]
 Ref: marketplace_items.seller_id > accounts.id [delete: cascade]
 Ref: marketplace_items.category > categories.name
 Ref: push_tokens.account_id > accounts.id [delete: cascade]
@@ -490,6 +517,8 @@ TableGroup ai_profiles [color: #7c3aed] {
   provider_profiles
   search_summary_cache
   search_summary_requests
+  ai_recommendation_cache
+  ai_recommendation_requests
 }
 
 TableGroup reviews [color: #ec4899] {
