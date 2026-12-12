@@ -1,6 +1,6 @@
 # Feature guide: in-app payment of accepted enrolments (C4)
 
-A family pays an accepted enrolment inside the app with Stripe, in test mode. This guide explains the payments table (#176), the `create-payment-intent` Edge Function (#177) the `stripe-webhook` Edge Function (#178) and the family's Pay button (#179). The provider screen (#180) is added when it is done.
+A family pays an accepted enrolment inside the app with Stripe, in test mode. This guide explains the payments table (#176), the `create-payment-intent` Edge Function (#177), the `stripe-webhook` Edge Function (#178), the family's Pay button (#179) and the payment status for the provider (#180).
 
 ## 1. Rules
 
@@ -172,7 +172,13 @@ The family pays in **My requests** (`/my-requests`). Each request card shows its
 3. Pay with the test card `4242 4242 4242 4242`, any future date, any CVC and any postal code. `4000 0000 0000 0002` is declined and `4000 0025 0000 3155` asks for 3-D Secure.
 4. The card changes to *Paid on …* a few seconds later.
 
-## 6. Files
+## 6. Payment status for the provider (#180)
+
+In **Enrolment requests** (`/requests`), a paid request shows the same *Paid on 12/12/2026* badge (`PaidBadge`) under its status. `provider_enrolment_requests` returns `paid_at` since #176, so no database change was needed.
+
+An accepted request that is not paid shows nothing about payment (team decision): the list does not have the price, so it cannot tell "waiting for payment" from "free". There is no filter by payment; the badge is enough.
+
+## 7. Files
 
 | File | Content |
 |---|---|
@@ -196,9 +202,9 @@ The family pays in **My requests** (`/my-requests`). Each request card shows its
 | `mobile/src/features/payments/paymentErrors.ts` | `PaymentError` and the messages for the family. |
 | `mobile/src/features/enrolments/hooks/usePayEnrolment.ts` | Pays and waits for the webhook. |
 | `mobile/src/features/enrolments/components/EnrolmentPayment.tsx` | The payment part of a request card. |
-| `mobile/src/features/enrolments/components/PaidBadge.tsx` | *Paid on …*. |
+| `mobile/src/features/enrolments/components/PaidBadge.tsx` | *Paid on …*, in the lists of the family and of the provider (#180). |
 
-## 7. Tests
+## 8. Tests
 
 ```bash
 docker exec -i supabase_db_AfterBell psql -U postgres -d postgres < supabase/tests/payments.sql
