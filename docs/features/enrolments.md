@@ -74,6 +74,7 @@ The code lives in `mobile/src/features/enrolments/`. The activity detail (catalo
 
 - **Activity detail:** shows the enrolled people and the places left, the family's requests for this activity with their status, and *Request enrolment*. The button is replaced by a message when the activity has finished or is full, when every profile already has a request, or when the family has no profiles (with a link to add one).
 - **Request form:** opens under the button, without leaving the detail. The family chooses one or more profiles (only those without an active request) and can write a message. One request is sent per profile; if one fails, the ones sent before are kept and the error is shown.
+- **Second confirmation (#217):** *Send request* first checks the form. If it is valid, a dialog asks *Send the request of Anna and Pau for Swimming?* and, when the activity is not free, adds the price and that it is paid in the app once the provider accepts. Nothing is sent until the family taps *Send*; *Cancel* keeps the form as it is. On the phone it is an `Alert`; on the web, where `Alert.alert` ignores its buttons, it is the browser's `confirm` (`lib/confirm.ts`).
 - **My requests** (`/my-requests`, opened from the **Profile** tab): every request with its activity, profile, date and status, *No longer available* for activities that were unpublished or finished, and *Cancel request* with a confirmation for pending and accepted ones. It reloads when the family comes back to the screen and with pull to refresh.
 - **Statuses** have an icon and a text, so they do not rely on colour alone.
 - **Errors:** only the messages written for the family are shown (`enrolmentErrors.ts`); anything else becomes a generic text.
@@ -81,7 +82,7 @@ The code lives in `mobile/src/features/enrolments/`. The activity detail (catalo
 | File | Content |
 |---|---|
 | `types.ts` | Statuses and labels, `EnrolmentRequest`, `EnrolmentProfile`, the form. |
-| `enrolmentRules.ts` | Whether an activity accepts requests (finished, full) and which profiles can still ask. |
+| `enrolmentRules.ts` | Whether an activity accepts requests (finished, full), which profiles can still ask, and `formatNameList` ("Anna, Pau and Marc") for the confirmation. |
 | `validation.ts` | At least one profile, message up to 1000 characters. |
 | `enrolmentErrors.ts` | Which errors are shown to the family. |
 | `api/` | `fetchEnrolmentProfiles`, `fetchMyEnrolmentRequests`, `sendEnrolmentRequests`, `cancelEnrolmentRequest`. |
