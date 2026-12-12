@@ -69,6 +69,15 @@ export function profilesThatCanAsk(
   return profiles.filter((profile) => !taken.has(profile.id));
 }
 
+// "Anna", "Anna and Pau", "Anna, Pau and Marc"
+export function formatNameList(names: string[]): string {
+  if (names.length <= 1) return names[0] ?? "";
+  return tr("namesAndLast", {
+    names: names.slice(0, -1).join(", "),
+    last: names.at(-1),
+  });
+}
+
 // "8 / 12" or "3 (no limit)"
 export function formatPlaces({
   takenPlaces,

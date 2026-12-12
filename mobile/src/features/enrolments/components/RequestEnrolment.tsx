@@ -26,7 +26,10 @@ import { EnrolmentRequestForm } from "./EnrolmentRequestForm";
 import { EnrolmentStatusBadge } from "./EnrolmentStatusBadge";
 
 type RequestEnrolmentProps = {
-  activity: Pick<Activity, "id" | "endDate" | "maxParticipants">;
+  activity: Pick<
+    Activity,
+    "id" | "title" | "price" | "pricePeriod" | "endDate" | "maxParticipants"
+  >;
   // Accepted requests, or null when they could not be read
   enrolledCount: number | null;
   onAddProfile: () => void;
@@ -125,6 +128,9 @@ export function RequestEnrolment({
     return (
       <EnrolmentRequestForm
         profiles={canAsk}
+        activityTitle={activity.title}
+        price={activity.price}
+        pricePeriod={activity.pricePeriod}
         onSubmit={(form) => send.mutateAsync({ activityId: activity.id, form })}
         isSending={send.isPending}
         sendError={send.error}
