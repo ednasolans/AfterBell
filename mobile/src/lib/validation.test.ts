@@ -1,4 +1,39 @@
-import { isValidPassword, hasErrors, isBlank, isValidWebsite, isValidPhoneNumber } from "./validation";
+import {
+  isValidEmail,
+  isValidPassword,
+  hasErrors,
+  isBlank,
+  isValidWebsite,
+  isValidPhoneNumber,
+} from "./validation";
+
+describe("isValidEmail", () => {
+  it.each([
+    "family@example.org",
+    "family+tag@school.example.org",
+    "family@a.b",
+  ])("accepts %j", (email) => {
+    expect(isValidEmail(email)).toBe(true);
+  });
+
+  it.each([
+    "",
+    "@example.org",
+    "family@@example.org",
+    "family@localhost",
+    "family@.org",
+    "family@example.",
+    "family @example.org",
+    "family@exam ple.org",
+    "family@example.org\n",
+  ])("rejects %j", (email) => {
+    expect(isValidEmail(email)).toBe(false);
+  });
+
+  it("rejects a long dotted domain with whitespace at the end", () => {
+    expect(isValidEmail(`family@${"part.".repeat(20_000)} `)).toBe(false);
+  });
+});
 
 describe("isValidPassword", () => {
   it("accepts passwords with at least 8 characters", () => {
