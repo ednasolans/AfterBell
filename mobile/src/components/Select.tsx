@@ -20,7 +20,7 @@ export function Select<T extends string>({
   onChange,
   placeholder,
   error,
-}: SelectProps<T>) {
+}: Readonly<SelectProps<T>>) {
   const [isOpen, setIsOpen] = useState(false);
   const selectedLabel =
     options.find((option) => option.value === value)?.label ?? "";

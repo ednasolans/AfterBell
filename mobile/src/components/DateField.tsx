@@ -32,7 +32,7 @@ export function DateField({
   minimumDate,
   maximumDate,
   error,
-}: DateFieldProps) {
+}: Readonly<DateFieldProps>) {
   const [isOpen, setIsOpen] = useState(false);
   const minimum = minimumDate ? fromIsoDate(minimumDate) : undefined;
   const maximum = maximumDate ? fromIsoDate(maximumDate) : undefined;
@@ -110,7 +110,7 @@ function WebDateField({
   minimumDate,
   maximumDate,
   error,
-}: WebDateFieldProps) {
+}: Readonly<WebDateFieldProps>) {
   return (
     <View style={styles.container}>
       <Text style={styles.label}>{label}</Text>

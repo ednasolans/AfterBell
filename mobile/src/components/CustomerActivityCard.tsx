@@ -157,10 +157,10 @@ export function CustomerActivityCard({
 function IconChip({
   icon,
   text,
-}: {
+}: Readonly<{
   icon: "time-outline" | "calendar-outline";
   text: string;
-}) {
+}>) {
   return (
     <View style={[styles.chip, styles.iconChip]}>
       <Ionicons name={icon} size={13} color={colors.textMuted} />

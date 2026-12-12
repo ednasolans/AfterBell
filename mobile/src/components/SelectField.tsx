@@ -18,7 +18,7 @@ export function SelectField({
   placeholder,
   onPress,
   error,
-}: SelectFieldProps) {
+}: Readonly<SelectFieldProps>) {
   const hasValue = text !== "";
 
   return (

@@ -26,7 +26,7 @@ export function OptionsModal<T extends string>({
   onPressOption,
   onClose,
   multiple = false,
-}: OptionsModalProps<T>) {
+}: Readonly<OptionsModalProps<T>>) {
   const { t } = useTranslation();
   return (
     <Modal

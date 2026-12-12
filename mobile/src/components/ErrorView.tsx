@@ -7,7 +7,7 @@ type ErrorViewProps = {
 };
 
 // Full-screen error with a button to try again
-export function ErrorView({ message, onRetry }: ErrorViewProps) {
+export function ErrorView({ message, onRetry }: Readonly<ErrorViewProps>) {
   const { t } = useTranslation();
   return (
     <View style={styles.container}>

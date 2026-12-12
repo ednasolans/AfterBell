@@ -19,7 +19,7 @@ export function FormSubmit({
   isSaving,
   hasFieldErrors,
   saveError,
-}: FormSubmitProps) {
+}: Readonly<FormSubmitProps>) {
   const { t } = useTranslation();
   return (
     <>

@@ -24,7 +24,7 @@ export function NumberField({
   placeholder,
   keyboardType = "number-pad",
   error,
-}: NumberFieldProps) {
+}: Readonly<NumberFieldProps>) {
   const [text, setText] = useState(value === null ? "" : String(value));
 
   function handleChangeText(newText: string) {

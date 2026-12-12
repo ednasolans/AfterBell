@@ -19,7 +19,7 @@ export function MultiSelect<T extends string>({
   onChange,
   placeholder,
   error,
-}: MultiSelectProps<T>) {
+}: Readonly<MultiSelectProps<T>>) {
   const [isOpen, setIsOpen] = useState(false);
   const selectedLabels = options
     .filter((option) => values.includes(option.value))

@@ -182,7 +182,7 @@ function CityAndPrice({
   form,
   updateField,
   priceError,
-}: CityAndPriceProps) {
+}: Readonly<CityAndPriceProps>) {
   const { t } = useTranslation();
   const range = available.prices.find(
     (price) => price.period === form.pricePeriod,

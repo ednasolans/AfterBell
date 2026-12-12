@@ -38,7 +38,7 @@ export function AddressesEditor({
   addresses,
   onChange,
   errors = [],
-}: AddressesEditorProps) {
+}: Readonly<AddressesEditorProps>) {
   const { t } = useTranslation();
   function updateAddress(index: number, changes: Partial<AddressForm>) {
     onChange(

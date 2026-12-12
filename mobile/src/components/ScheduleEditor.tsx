@@ -27,7 +27,7 @@ export function ScheduleEditor({
   schedule,
   onChange,
   error,
-}: ScheduleEditorProps) {
+}: Readonly<ScheduleEditorProps>) {
   const { t } = useTranslation();
   const dayOptions: SelectOption<WeekDay>[] = WEEK_DAYS.map((day) => ({
     value: day,

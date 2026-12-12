@@ -29,7 +29,7 @@ export function TextField({
   keyboardType,
   autoCapitalize,
   multiline = false,
-}: TextFieldProps) {
+}: Readonly<TextFieldProps>) {
   return (
     <View style={styles.container}>
       <Text style={styles.label}>{label}</Text>
