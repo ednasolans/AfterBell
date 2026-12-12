@@ -6,7 +6,7 @@ export type ReceivedEnrolmentRequestRow =
   Database["public"]["Functions"]["provider_enrolment_requests"]["Returns"][number];
 
 // The generated types say every column of a function is set, but the message
-// can be null
+// and the payment can be null
 export function toReceivedEnrolmentRequest(
   row: ReceivedEnrolmentRequestRow,
 ): ReceivedEnrolmentRequest {
@@ -21,5 +21,6 @@ export function toReceivedEnrolmentRequest(
     // The CHECK constraint guarantees that status is one of ENROLMENT_STATUSES
     status: row.status as EnrolmentStatus,
     createdAt: row.created_at,
+    paidAt: (row.paid_at as string | null) ?? null,
   };
 }

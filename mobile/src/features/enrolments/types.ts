@@ -68,6 +68,8 @@ export interface ReceivedEnrolmentRequest {
   message: string | null;
   status: EnrolmentStatus;
   createdAt: string;
+  // When the Stripe webhook confirmed the payment; null when it is not paid
+  paidAt: string | null;
 }
 
 // The places of one activity of the provider

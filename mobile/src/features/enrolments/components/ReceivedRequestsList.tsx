@@ -35,6 +35,7 @@ import {
   type ReceivedRequestFilters,
 } from "../types";
 import { EnrolmentStatusBadge } from "./EnrolmentStatusBadge";
+import { PaidBadge } from "./PaidBadge";
 
 type ReceivedRequestsListProps = {
   // Opens the screen filtered by one activity, e.g. from its card
@@ -243,6 +244,7 @@ export function ReceivedRequestsList({
               </Text>
               <EnrolmentStatusBadge status={item.status} />
             </View>
+            {item.paidAt ? <PaidBadge paidAt={item.paidAt} /> : null}
             <Text style={styles.activity}>
               {activityPlaces
                 ? `${item.activityTitle} · ${formatPlaces(activityPlaces)}`
