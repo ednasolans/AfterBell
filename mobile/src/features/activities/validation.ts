@@ -1,5 +1,6 @@
 import { tr } from "@/lib/i18n/i18n";
 import { toIsoDate } from "@/lib/dates";
+import { formatAmount } from "@/lib/price";
 import { isBlank } from "@/lib/validation";
 
 import { EMPTY_ACTIVITY_FORM, type ActivityForm } from "./types";
@@ -101,11 +102,17 @@ function validateDates(
   }
 }
 
+// Stripe does not accept less than 0.50 €: an activity is free or costs at
+// least that, so every price can be paid in the app (#177)
+const MIN_PAID_PRICE = 0.5;
+
 function validatePrice(form: ActivityForm, errors: ActivityErrors): void {
   if (form.price === null) {
     errors.price = tr("enterThePrice");
-  } else if (form.price < 0) {
-    errors.price = tr("thePriceMustBe0OrMore");
+  } else if (form.price !== 0 && form.price < MIN_PAID_PRICE) {
+    errors.price = tr("thePriceMustBeFreeOrAtLeast", {
+      min: formatAmount(MIN_PAID_PRICE),
+    });
   }
   if (form.pricePeriod === null) {
     errors.pricePeriod = tr("chooseAPricePeriod");

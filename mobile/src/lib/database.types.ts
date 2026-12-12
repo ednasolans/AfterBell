@@ -886,6 +886,81 @@ export type Database = {
           },
         ];
       };
+      payments: {
+        Row: {
+          amount_cents: number;
+          created_at: string;
+          currency: string;
+          enrolment_request_id: string;
+          id: string;
+          paid_at: string | null;
+          price_period: string;
+          status: string;
+          stripe_payment_intent_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_cents: number;
+          created_at?: string;
+          currency?: string;
+          enrolment_request_id: string;
+          id?: string;
+          paid_at?: string | null;
+          price_period: string;
+          status?: string;
+          stripe_payment_intent_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          amount_cents?: number;
+          created_at?: string;
+          currency?: string;
+          enrolment_request_id?: string;
+          id?: string;
+          paid_at?: string | null;
+          price_period?: string;
+          status?: string;
+          stripe_payment_intent_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "payments_enrolment_request_id_fkey";
+            columns: ["enrolment_request_id"];
+            isOneToOne: false;
+            referencedRelation: "enrolment_requests";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      photo_background_requests: {
+        Row: {
+          id: string;
+          requested_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: string;
+          requested_at?: string;
+          user_id: string;
+        };
+        Update: {
+          id?: string;
+          requested_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "photo_background_requests_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       provider_profiles: {
         Row: {
           approved_at: string | null;
@@ -1225,6 +1300,7 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: boolean;
       };
+      enrolment_paid_at: { Args: { p_request_id: string }; Returns: string };
       family_location_grid: {
         Args: Record<PropertyKey, never>;
         Returns: number;
@@ -1267,6 +1343,14 @@ export type Database = {
           updated_at: string;
         }[];
       };
+      mark_payment_succeeded: {
+        Args: {
+          p_amount_cents: number;
+          p_paid_at: string;
+          p_payment_intent_id: string;
+        };
+        Returns: string;
+      };
       marketplace_max_price: {
         Args: Record<PropertyKey, never>;
         Returns: number;
@@ -1304,12 +1388,15 @@ export type Database = {
         Returns: {
           activity_available: boolean;
           activity_id: string;
+          activity_price: number;
+          activity_price_period: string;
           activity_title: string;
           created_at: string;
           family_profile_id: string;
           family_profile_name: string;
           id: string;
           message: string;
+          paid_at: string;
           status: string;
           updated_at: string;
         }[];
@@ -1348,6 +1435,17 @@ export type Database = {
           token: string;
         }[];
       };
+      prepare_enrolment_payment: {
+        Args: { p_request_id: string };
+        Returns: {
+          activity_id: string;
+          activity_title: string;
+          amount_cents: number;
+          pending_amount_cents: number;
+          pending_payment_intent_id: string;
+          price_period: string;
+        }[];
+      };
       provider_activity_capacities: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1381,6 +1479,7 @@ export type Database = {
           family_profile_name: string;
           id: string;
           message: string;
+          paid_at: string;
           status: string;
           updated_at: string;
         }[];
@@ -1434,6 +1533,14 @@ export type Database = {
         Returns: boolean;
       };
       register_listing_ai_request: {
+        Args: {
+          p_max_requests: number;
+          p_user_id: string;
+          p_window_minutes: number;
+        };
+        Returns: boolean;
+      };
+      register_photo_background_request: {
         Args: {
           p_max_requests: number;
           p_user_id: string;

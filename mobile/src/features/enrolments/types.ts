@@ -1,4 +1,5 @@
 import { type TranslationKey } from "@/lib/i18n/i18n";
+import { type PricePeriod } from "@/lib/price";
 // Same values as the CHECK of enrolment_requests.status
 export const ENROLMENT_STATUSES = [
   "pending",
@@ -25,11 +26,16 @@ export interface EnrolmentRequest {
   activityTitle: string;
   // False when the activity has been unpublished or has finished
   activityAvailable: boolean;
+  // One period of this price is paid; 0 when the activity is free
+  activityPrice: number;
+  activityPricePeriod: PricePeriod;
   familyProfileId: string;
   familyProfileName: string;
   message: string | null;
   status: EnrolmentStatus;
   createdAt: string;
+  // When the Stripe webhook confirmed the payment; null when it is not paid
+  paidAt: string | null;
 }
 
 // A family profile that can attend an activity
@@ -62,6 +68,8 @@ export interface ReceivedEnrolmentRequest {
   message: string | null;
   status: EnrolmentStatus;
   createdAt: string;
+  // When the Stripe webhook confirmed the payment; null when it is not paid
+  paidAt: string | null;
 }
 
 // The places of one activity of the provider

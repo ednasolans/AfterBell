@@ -106,7 +106,7 @@ Table activities {
   is_tutor boolean [not null, default: false]
   target_age_ranges text[] [not null, note: 'at least one: 0-3 | 4-6 | 7-9 | 10-12 | 13-15 | 16-17 | adult | all_publics']
   schedule jsonb [note: 'list of { day, startTime, endTime }, checked by is_valid_schedule(); required if whole_year']
-  price "numeric(8,2)" [not null, note: '>= 0']
+  price "numeric(8,2)" [not null, note: '0 (free) or >= 0.50, the Stripe minimum (#177)']
   price_period text [not null, note: 'per_hour | per_day | per_week | per_month | per_term | per_year']
   max_participants integer [note: '1 to 1000; empty only when unlimited_participants; never below the accepted participants (trigger)']
   unlimited_participants boolean [not null, default: false, note: 'no limit, only on purpose']
@@ -178,6 +178,24 @@ Table enrolment_requests {
   Note: '''
   One active request per profile and activity (partial unique index).
   RLS: the customer and the provider read. Changes only through the enrolment functions.
+  '''
+}
+
+Table payments {
+  id uuid [pk, default: `gen_random_uuid()`]
+  enrolment_request_id uuid [not null, note: 'FK enrolment_requests, ON DELETE CASCADE']
+  amount_cents integer [not null, note: '>= 50 (Stripe minimum in euros); taken from the activity price']
+  currency text [not null, default: 'eur', note: 'eur only']
+  price_period text [not null, note: 'the period of the price that is paid']
+  stripe_payment_intent_id text [not null, unique]
+  status text [not null, default: 'pending', note: 'pending | succeeded']
+  paid_at timestamptz [note: 'set by the webhook; only when succeeded']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`, note: 'set by a trigger']
+
+  Note: '''
+  One pending and one succeeded payment per enrolment at most (partial unique indexes).
+  RLS: the customer of the enrolment and the provider of the activity read. Only the service role (Edge Functions) writes.
   '''
 }
 
@@ -452,6 +470,7 @@ Ref: favourites.activity_id > activities.id [delete: cascade]
 Ref: enrolment_requests.activity_id > activities.id [delete: cascade]
 Ref: enrolment_requests.customer_id > accounts.id [delete: cascade]
 Ref: enrolment_requests.family_profile_id > family_profiles.id
+Ref: payments.enrolment_request_id > enrolment_requests.id [delete: cascade]
 Ref: search_summary_requests.user_id > accounts.id [delete: cascade]
 Ref: ai_recommendation_cache.user_id > accounts.id [delete: cascade]
 Ref: ai_recommendation_requests.user_id > accounts.id [delete: cascade]
@@ -495,6 +514,10 @@ TableGroup providers [color: #2563eb] {
   languages
   favourites
   enrolment_requests
+}
+
+TableGroup payments [color: #db2777] {
+  payments
 }
 
 TableGroup families [color: #16a34a] {

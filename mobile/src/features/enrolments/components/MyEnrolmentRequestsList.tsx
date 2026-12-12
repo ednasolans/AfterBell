@@ -16,11 +16,15 @@ import { LoadingView } from "@/components/LoadingView";
 import { formatDate } from "@/lib/dates";
 import { colors } from "@/theme/colors";
 
+import { toPaymentErrorMessage } from "@/features/payments/paymentErrors";
+
 import { isActiveStatus } from "../enrolmentRules";
 import { toEnrolmentErrorMessage } from "../enrolmentErrors";
 import { useCancelEnrolmentRequest } from "../hooks/useCancelEnrolmentRequest";
 import { useMyEnrolmentRequests } from "../hooks/useMyEnrolmentRequests";
+import { usePayEnrolment } from "../hooks/usePayEnrolment";
 import { type EnrolmentRequest } from "../types";
+import { EnrolmentPayment } from "./EnrolmentPayment";
 import { EnrolmentStatusBadge } from "./EnrolmentStatusBadge";
 
 type MyEnrolmentRequestsListProps = {
@@ -38,6 +42,7 @@ export function MyEnrolmentRequestsList({
   const { t } = useTranslation();
   const requests = useMyEnrolmentRequests();
   const cancel = useCancelEnrolmentRequest();
+  const { pay, confirmationOf } = usePayEnrolment(requests.data);
   const { refetch } = requests;
 
   // The provider may have answered while the family was on another screen.
@@ -87,6 +92,7 @@ export function MyEnrolmentRequestsList({
     cancel.error,
     t("enrolmentCancellationFailed"),
   );
+  const payError = toPaymentErrorMessage(pay.error);
 
   return (
     <FlatList
@@ -127,6 +133,13 @@ export function MyEnrolmentRequestsList({
           {item.message ? (
             <Text style={styles.message}>{item.message}</Text>
           ) : null}
+          <EnrolmentPayment
+            request={item}
+            confirmation={confirmationOf(item.id)}
+            disabled={pay.isPending}
+            error={pay.variables === item.id ? payError : null}
+            onPay={() => pay.mutate(item.id)}
+          />
           {isActiveStatus(item.status) ? renderChatAction?.(item.id) : null}
           {item.status === "accepted" ? (
             <Pressable
@@ -140,7 +153,7 @@ export function MyEnrolmentRequestsList({
               <Text style={styles.review}>{t("reviewActivity")}</Text>
             </Pressable>
           ) : null}
-          {isActiveStatus(item.status) ? (
+          {isActiveStatus(item.status) && !item.paidAt ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t("cancelEnrolmentRequestForActivity", {

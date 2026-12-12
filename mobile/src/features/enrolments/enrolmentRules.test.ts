@@ -3,6 +3,7 @@ import {
   formatPlaces,
   formatProfileAge,
   getAvailability,
+  getPaymentState,
   isActiveStatus,
   isFullActivity,
   profilesThatCanAsk,
@@ -17,11 +18,14 @@ const REQUEST: EnrolmentRequest = {
   activityId: "a1",
   activityTitle: "Swimming",
   activityAvailable: true,
+  activityPrice: 30,
+  activityPricePeriod: "per_month",
   familyProfileId: "anna",
   familyProfileName: "Anna",
   message: null,
   status: "pending",
   createdAt: "2027-07-01T10:00:00Z",
+  paidAt: null,
 };
 
 describe("getAvailability", () => {
@@ -113,5 +117,33 @@ describe("formatProfileAge", () => {
     [0, "0 years old"],
   ])("shows %s as %s", (familyProfileAge, label) => {
     expect(formatProfileAge({ familyProfileAge })).toBe(label);
+  });
+});
+
+describe("getPaymentState", () => {
+  const ACCEPTED = { ...REQUEST, status: "accepted" as const };
+
+  it.each([
+    ["an accepted request with a price", ACCEPTED, "payable"],
+    ["a paid request", { ...ACCEPTED, paidAt: "2027-07-03T10:00:00Z" }, "paid"],
+    [
+      "an accepted request of a free activity",
+      { ...ACCEPTED, activityPrice: 0 },
+      "free",
+    ],
+    ["a request that is not accepted yet", REQUEST, "none"],
+    ["a rejected request", { ...REQUEST, status: "rejected" as const }, "none"],
+    [
+      "an activity that is no longer available",
+      { ...ACCEPTED, activityAvailable: false },
+      "none",
+    ],
+    [
+      "a paid request of an activity that is no longer available",
+      { ...ACCEPTED, activityAvailable: false, paidAt: "2027-07-03T10:00:00Z" },
+      "paid",
+    ],
+  ])("%s", (_, request, state) => {
+    expect(getPaymentState(request)).toBe(state);
   });
 });

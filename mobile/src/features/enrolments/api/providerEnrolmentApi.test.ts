@@ -31,6 +31,8 @@ const ROW: ReceivedEnrolmentRequestRow = {
   customer_email: "family@test.com",
   message: "Hello",
   status: "pending",
+  // Not paid. The generated types have no null for the columns of a function.
+  paid_at: null as unknown as string,
   created_at: "2027-07-01T10:00:00Z",
   updated_at: "2027-07-01T10:00:00Z",
 };
@@ -64,8 +66,22 @@ describe("fetchReceivedEnrolmentRequests", () => {
         message: "Hello",
         status: "pending",
         createdAt: "2027-07-01T10:00:00Z",
+        paidAt: null,
       },
     ]);
+  });
+
+  it("maps a paid request", async () => {
+    mockRpc({
+      data: [{ ...ROW, status: "accepted", paid_at: "2027-07-03T10:00:00Z" }],
+      error: null,
+    });
+
+    const [request] = await fetchReceivedEnrolmentRequests({
+      activityId: null,
+      status: null,
+    });
+    expect(request.paidAt).toBe("2027-07-03T10:00:00Z");
   });
 
   it("sends the activity and the status of the filters", async () => {
