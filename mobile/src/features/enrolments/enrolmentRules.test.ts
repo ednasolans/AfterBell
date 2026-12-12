@@ -1,5 +1,6 @@
 import {
   activeRequestsFor,
+  formatNameList,
   formatPlaces,
   formatProfileAge,
   getAvailability,
@@ -113,5 +114,16 @@ describe("formatProfileAge", () => {
     [0, "0 years old"],
   ])("shows %s as %s", (familyProfileAge, label) => {
     expect(formatProfileAge({ familyProfileAge })).toBe(label);
+  });
+});
+
+describe("formatNameList", () => {
+  it.each([
+    [[], ""],
+    [["Anna"], "Anna"],
+    [["Anna", "Pau"], "Anna and Pau"],
+    [["Anna", "Pau", "Marc"], "Anna, Pau and Marc"],
+  ])("joins %j as %s", (names, text) => {
+    expect(formatNameList(names)).toBe(text);
   });
 });

@@ -5,6 +5,8 @@ import {
   createTestQueryClient,
 } from "@/test-utils/queryClientWrapper";
 
+import { confirmAction } from "@/lib/confirm";
+
 import { fetchEnrolmentProfiles } from "../api/fetchEnrolmentProfiles";
 import { fetchMyEnrolmentRequests } from "../api/fetchMyEnrolmentRequests";
 import { sendEnrolmentRequests } from "../api/sendEnrolmentRequests";
@@ -20,8 +22,16 @@ jest.mock("../api/fetchMyEnrolmentRequests", () => ({
 jest.mock("../api/sendEnrolmentRequests", () => ({
   sendEnrolmentRequests: jest.fn(),
 }));
+jest.mock("@/lib/confirm", () => ({ confirmAction: jest.fn() }));
 
-const ACTIVITY = { id: "a1", endDate: null, maxParticipants: 10 };
+const ACTIVITY = {
+  id: "a1",
+  title: "Swimming",
+  price: 30,
+  pricePeriod: "per_month" as const,
+  endDate: null,
+  maxParticipants: 10,
+};
 const PROFILES = [
   { id: "anna", firstName: "Anna" },
   { id: "pau", firstName: "Pau" },
@@ -71,6 +81,7 @@ async function chooseProfile(name: RegExp) {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  jest.mocked(confirmAction).mockResolvedValue(true);
 });
 
 describe("RequestEnrolment", () => {
@@ -221,5 +232,82 @@ describe("RequestEnrolment", () => {
     expect(
       await screen.findByRole("button", { name: "Request enrolment" }),
     ).toBeOnTheScreen();
+  });
+
+  describe("second confirmation", () => {
+    it("asks before sending, with the profiles, the activity and the price", async () => {
+      mockData();
+      jest.mocked(sendEnrolmentRequests).mockResolvedValue();
+      await renderSection();
+
+      await fireEvent.press(
+        await screen.findByRole("button", { name: "Request enrolment" }),
+      );
+      await fireEvent.press(
+        screen.getByRole("button", {
+          name: "Who would attend: Choose family profiles",
+        }),
+      );
+      await fireEvent.press(screen.getByRole("checkbox", { name: /Anna/ }));
+      await fireEvent.press(screen.getByRole("checkbox", { name: /Pau/ }));
+      await fireEvent.press(screen.getByRole("button", { name: "Done" }));
+      await fireEvent.press(
+        screen.getByRole("button", { name: "Send request" }),
+      );
+
+      expect(confirmAction).toHaveBeenCalledWith({
+        title: "Send request",
+        message:
+          "Send the request of Anna and Pau for Swimming?\n\nPrice: 30 € per month. You will pay it in the app once the provider accepts the request.",
+        confirmLabel: "Send",
+        cancelLabel: "Cancel",
+      });
+      expect(sendEnrolmentRequests).toHaveBeenCalled();
+    });
+
+    it("does not send when the family cancels, and keeps the form open", async () => {
+      mockData();
+      jest.mocked(confirmAction).mockResolvedValue(false);
+      await renderSection();
+
+      await fireEvent.press(
+        await screen.findByRole("button", { name: "Request enrolment" }),
+      );
+      await chooseProfile(/Anna/);
+      await fireEvent.press(
+        screen.getByRole("button", { name: "Send request" }),
+      );
+
+      expect(confirmAction).toHaveBeenCalled();
+      expect(sendEnrolmentRequests).not.toHaveBeenCalled();
+      expect(
+        screen.getByRole("button", { name: "Send request" }),
+      ).toBeOnTheScreen();
+      expect(
+        screen.queryByText(
+          "Request sent. The provider will accept or reject it.",
+        ),
+      ).toBeNull();
+    });
+
+    it("does not mention a price for a free activity", async () => {
+      mockData();
+      jest.mocked(sendEnrolmentRequests).mockResolvedValue();
+      await renderSection({ activity: { ...ACTIVITY, price: 0 } });
+
+      await fireEvent.press(
+        await screen.findByRole("button", { name: "Request enrolment" }),
+      );
+      await chooseProfile(/Anna/);
+      await fireEvent.press(
+        screen.getByRole("button", { name: "Send request" }),
+      );
+
+      expect(confirmAction).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: "Send the request of Anna for Swimming?",
+        }),
+      );
+    });
   });
 });
