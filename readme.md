@@ -20,7 +20,7 @@ University group project of the Master's in Informatics Engineering (MEINF, Univ
 | Location of families and provider addresses, for recommendations by distance | Sprint 2 | [location.md](docs/features/location.md) |
 | Search and filters, events, tutors and recommendations | Sprint 2 | — |
 | Activities and events map (visible area with the search filters, map tab with OpenStreetMap, clustering, preview and filters, markers per type) | Sprint 3 | [map.md](docs/features/map.md) |
-| In-app payment of accepted enrolments with Stripe (payments table, Edge Functions to start a payment and to receive the Stripe webhook) | Sprint 3 | [payments.md](docs/features/payments.md) |
+| In-app payment of accepted enrolments with Stripe (payments table, Edge Functions to start a payment and to receive the Stripe webhook, Pay button with the Stripe PaymentSheet) | Sprint 3 | [payments.md](docs/features/payments.md) |
 
 ## Tech stack
 
@@ -96,6 +96,8 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY=<Publishable key>
 ```
 
 Use your computer's LAN IP (e.g. `192.168.1.20`), not `127.0.0.1`: the phone has to reach your computer. The firewall must allow ports 8081 (Expo) and 54321 (Supabase). Never commit `.env` files.
+
+To pay enrolments, also add the Stripe publishable key (test mode) as `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...`. The secret key goes in `supabase/functions/.env`, never in the app: see [payments.md](docs/features/payments.md).
 
 ### 4. Run the app
 

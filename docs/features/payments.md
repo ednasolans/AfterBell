@@ -1,6 +1,6 @@
 # Feature guide: in-app payment of accepted enrolments (C4)
 
-A family pays an accepted enrolment inside the app with Stripe, in test mode. This guide explains the payments table (#176), the `create-payment-intent` Edge Function (#177) and the `stripe-webhook` Edge Function (#178). The screens (#179, #180) are added as they are done.
+A family pays an accepted enrolment inside the app with Stripe, in test mode. This guide explains the payments table (#176), the `create-payment-intent` Edge Function (#177) the `stripe-webhook` Edge Function (#178) and the family's Pay button (#179). The provider screen (#180) is added when it is done.
 
 ## 1. Rules
 
@@ -120,26 +120,59 @@ Stripe retries an event until it gets a `2xx`, so every handled or ignored event
 
 ### Running it locally
 
-1. Install the [Stripe CLI](https://docs.stripe.com/stripe-cli) (`yay -S stripe-cli` on Arch) and run `stripe login`.
-2. Forward the events to the local function. The first line prints the signing secret:
+1. Install the [Stripe CLI](https://docs.stripe.com/stripe-cli) (`yay -S stripe-cli` on Arch).
+2. Forward the events to the local function with `scripts/stripe.sh`. It runs the CLI with the `STRIPE_SECRET_KEY` of `supabase/functions/.env`, so it uses **the same Stripe account as the functions and the app**, whatever account `stripe login` is linked to. The first line prints the signing secret:
    ```bash
-   stripe listen --events payment_intent.succeeded,payment_intent.canceled \
+   ./scripts/stripe.sh listen --events payment_intent.succeeded,payment_intent.canceled \
      --forward-to localhost:54321/functions/v1/stripe-webhook
    ```
-3. Add it to `supabase/functions/.env`:
+3. Add it to `supabase/functions/.env`. It only changes if the Stripe account changes:
    ```
    STRIPE_WEBHOOK_SECRET=whsec_...
    ```
-4. Serve the functions: `npx supabase functions serve --env-file supabase/functions/.env`.
-5. Pay a PaymentIntent created by `create-payment-intent` with a test card, for example:
+4. Serve the functions: `npx supabase functions serve --env-file supabase/functions/.env`. Serve them again after changing the `.env`.
+5. Pay a PaymentIntent created by `create-payment-intent` with a test card, from the app (section 5) or with the CLI:
    ```bash
-   stripe payment_intents confirm pi_... --payment-method pm_card_visa --return-url https://example.com
+   ./scripts/stripe.sh payment_intents confirm pi_... --payment-method pm_card_visa --return-url https://example.com
    ```
    The `stripe listen` terminal shows the event and `[200]`, and the enrolment has `paid_at`.
 
+**Troubleshooting:**
+
+- **No event arrives:** the listener is on another Stripe account than the keys (`stripe listen` alone uses the account of `stripe login`). Use `./scripts/stripe.sh`.
+- **`[400]` in the listener:** `STRIPE_WEBHOOK_SECRET` is not the secret of this listener, or the functions were not served again after changing it.
+- **Every request to `localhost:54321` hangs after serving the functions again:** Kong lost the address of the functions container. `docker restart supabase_kong_AfterBell`.
+- **An event was lost** (the functions were down): Stripe has the payment, so send the event again. `./scripts/stripe.sh events list --type payment_intent.succeeded --limit 1` gives its `evt_…` id, then `./scripts/stripe.sh events resend evt_…`. The webhook is idempotent and `paid_at` keeps the time of the payment.
+
 **Remote:** in the Stripe dashboard (test mode), *Developers → Webhooks → Add endpoint* with `https://<project>.supabase.co/functions/v1/stripe-webhook` and the events `payment_intent.succeeded` and `payment_intent.canceled`. Its signing secret is different from the local one: `npx supabase secrets set STRIPE_WEBHOOK_SECRET=whsec_...` and `npx supabase functions deploy stripe-webhook` (it reads `verify_jwt = false` from `config.toml`).
 
-## 5. Files
+## 5. Paying in the app (#179)
+
+The family pays in **My requests** (`/my-requests`). Each request card shows its payment:
+
+| Request | What the card shows |
+|---|---|
+| Accepted, with a price, activity available | **Pay 35 € per month** |
+| Accepted, free activity | *Free* |
+| Paid | *Paid on 10/12/2026*, with a card icon. *Cancel request* is hidden. |
+| Not accepted, or the activity is no longer available | Nothing about payment |
+
+1. **Pay** calls `create-payment-intent` and opens the **Stripe PaymentSheet** with the `clientSecret`. The card data goes straight to Stripe: it never touches the app code or our database.
+2. A **declined card** is shown inside the sheet, which lets the family try again. **Closing the sheet** does nothing: the next tap reuses the same PaymentIntent.
+3. When Stripe accepts the payment, the card shows *Payment received, confirming…* and the list is loaded again **every 2 s**, until the webhook marks the enrolment as paid (*Paid on …*). After **20 s** it stops and says *Your payment is being confirmed. It will appear here shortly.*: the payment appears the next time the list loads.
+4. **Errors** of the function have their own message in en/es/ca (`paymentErrors.ts`). After `already_paid` or `payment_in_progress` the list is loaded again, because it is out of date.
+5. **Web:** the PaymentSheet only exists on Android and iOS, so the web shows *Payment is only available in the mobile app* instead of the button (team decision). `paymentSheet.web.ts` and `PaymentsProvider.web.tsx` keep Stripe out of the web bundle.
+
+**Setup:** `@stripe/stripe-react-native` is included in Expo Go, so no build is needed. `PaymentsProvider` (in the root layout) sets up Stripe with `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY` (`pk_test_…`) in `mobile/.env`. The publishable key and the secret key must be **of the same Stripe account**. Restart Expo with `npx expo start -c` after changing it. Without the key the app works and paying shows an error. If paying shows *The payment could not be completed*, the Metro console shows the reason Stripe gave (`Stripe initPaymentSheet failed: …`), for example a wrong publishable key.
+
+### Trying it on the phone
+
+1. Run the functions and `./scripts/stripe.sh listen …` as in section 4.
+2. Log in as a family with an accepted enrolment of a paid activity, open **My requests** and tap **Pay**.
+3. Pay with the test card `4242 4242 4242 4242`, any future date, any CVC and any postal code. `4000 0000 0000 0002` is declined and `4000 0025 0000 3155` asks for 3-D Secure.
+4. The card changes to *Paid on …* a few seconds later.
+
+## 6. Files
 
 | File | Content |
 |---|---|
@@ -156,8 +189,16 @@ Stripe retries an event until it gets a `2xx`, so every handled or ignored event
 | `supabase/functions/stripe-webhook/verify.ts` | The Stripe signature check. |
 | `supabase/functions/stripe-webhook/index.ts` | The service role client. |
 | `supabase/functions/tests/stripe_webhook.test.ts` | Deno tests of the events, and of real signatures made with a test secret. |
+| `scripts/stripe.sh` | The Stripe CLI with the key of `supabase/functions/.env`, for local tests. |
+| `mobile/src/features/payments/api/createPaymentIntent.ts` | Calls `create-payment-intent` and keeps its error code (#179). |
+| `mobile/src/features/payments/paymentSheet.ts` | Opens the Stripe PaymentSheet: `paid` or `cancelled`. `.web.ts`: payments are not available. |
+| `mobile/src/features/payments/PaymentsProvider.tsx` | `StripeProvider` with the publishable key. `.web.tsx`: nothing. |
+| `mobile/src/features/payments/paymentErrors.ts` | `PaymentError` and the messages for the family. |
+| `mobile/src/features/enrolments/hooks/usePayEnrolment.ts` | Pays and waits for the webhook. |
+| `mobile/src/features/enrolments/components/EnrolmentPayment.tsx` | The payment part of a request card. |
+| `mobile/src/features/enrolments/components/PaidBadge.tsx` | *Paid on …*. |
 
-## 6. Tests
+## 7. Tests
 
 ```bash
 docker exec -i supabase_db_AfterBell psql -U postgres -d postgres < supabase/tests/payments.sql
@@ -168,3 +209,5 @@ docker exec -i supabase_db_AfterBell psql -U postgres -d postgres < supabase/tes
 Every line must start with `ok`. They also run with `npx supabase test db`.
 
 The Edge Functions: `deno test --allow-env` in `supabase/functions`. No test calls Stripe.
+
+The app: `npx jest src/features/payments src/features/enrolments` in `mobile`, with the Edge Function and the PaymentSheet mocked (paying, waiting for the webhook, closing the sheet, errors, free and paid requests, the web).
