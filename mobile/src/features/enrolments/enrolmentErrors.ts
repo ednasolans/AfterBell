@@ -19,6 +19,7 @@ const KNOWN_ERROR_KEYS = new Map<string, TranslationKey>([
   ["There are no places left in this activity", "thereAreNoPlacesLeftInThis"],
   ["Only pending requests can be accepted", "onlyPendingRequestsCanBeAccepted"],
   ["Only pending requests can be rejected", "onlyPendingRequestsCanBeRejected"],
+  ["A paid enrolment cannot be cancelled", "aPaidEnrolmentCannotBeCancelled"],
 ]);
 
 export function toEnrolmentErrorMessage(
