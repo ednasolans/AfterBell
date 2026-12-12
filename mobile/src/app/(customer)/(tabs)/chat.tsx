@@ -1,7 +1,16 @@
-import { useTranslation } from "react-i18next";
-import { ComingSoonView } from "@/components/ComingSoonView";
+import { router } from "expo-router";
+
+import { CustomerConversations } from "@/features/chat/components/CustomerConversations";
 
 export default function ChatScreen() {
-  const { t } = useTranslation();
-  return <ComingSoonView title={t("chat")} />;
+  return (
+    <CustomerConversations
+      onOpen={({ id, context }) =>
+        router.push({
+          pathname: "/conversations/[id]",
+          params: { id, context },
+        })
+      }
+    />
+  );
 }

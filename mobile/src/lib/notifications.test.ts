@@ -2,7 +2,11 @@ import Constants from "expo-constants";
 import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
 
-import { registerForPushNotifications } from "./notifications";
+import {
+  getGrantedPushToken,
+  registerForPushNotifications,
+} from "./notifications";
+
 
 jest.mock("expo-device", () => ({ isDevice: true }));
 jest.mock("expo-constants", () => ({
@@ -96,4 +100,28 @@ it("fails clearly when the EAS project id is missing", async () => {
   delete config.expoConfig.extra.eas.projectId;
 
   await expect(registerForPushNotifications()).rejects.toThrow("eas init");
+});
+
+
+describe("getGrantedPushToken", () => {
+  it("returns the token when permission is granted", async () => {
+    mocked.getPermissionsAsync.mockResolvedValue(permission(true));
+
+    await expect(getGrantedPushToken()).resolves.toBe("ExponentPushToken[abc]");
+  });
+
+  it("returns null without permission and does not ask for it", async () => {
+    mocked.getPermissionsAsync.mockResolvedValue(permission(false));
+
+    await expect(getGrantedPushToken()).resolves.toBeNull();
+    expect(mocked.requestPermissionsAsync).not.toHaveBeenCalled();
+    expect(mocked.getExpoPushTokenAsync).not.toHaveBeenCalled();
+  });
+
+  it("returns null on an emulator", async () => {
+    device.isDevice = false;
+
+    await expect(getGrantedPushToken()).resolves.toBeNull();
+    expect(mocked.getPermissionsAsync).not.toHaveBeenCalled();
+  });
 });

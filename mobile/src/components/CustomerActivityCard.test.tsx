@@ -31,6 +31,19 @@ describe("CustomerActivityCard", () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
+  it("shows the footer under the details", async () => {
+    await render(
+      <CustomerActivityCard
+        activity={ACTIVITY}
+        providerName={null}
+        footer={<Text>Why it is recommended</Text>}
+        onPress={jest.fn()}
+      />,
+    );
+
+    expect(screen.getByText("Why it is recommended")).toBeOnTheScreen();
+  });
+
   it("says which profiles the activity fits", async () => {
     await render(
       <CustomerActivityCard
@@ -91,5 +104,44 @@ describe("CustomerActivityCard", () => {
       screen.getByRole("button", { name: "Swimming for kids, not available" }),
     ).toBeDisabled();
     expect(screen.getByText("Not available")).toBeOnTheScreen();
+  });
+
+  it("shows the average rating of the activity", async () => {
+    await render(
+      <CustomerActivityCard
+        activity={ACTIVITY}
+        providerName={null}
+        rating={{ averageRating: 4.3, reviewCount: 12 }}
+        onPress={jest.fn()}
+      />,
+    );
+
+    expect(screen.getByText("4,3 (12)")).toBeOnTheScreen();
+  });
+
+  it("says that the activity has no reviews", async () => {
+    await render(
+      <CustomerActivityCard
+        activity={ACTIVITY}
+        providerName={null}
+        rating={null}
+        onPress={jest.fn()}
+      />,
+    );
+
+    expect(screen.getByText("No reviews")).toBeOnTheScreen();
+  });
+
+  it("shows no rating when it is not known", async () => {
+    await render(
+      <CustomerActivityCard
+        activity={ACTIVITY}
+        providerName={null}
+        onPress={jest.fn()}
+      />,
+    );
+
+    expect(screen.queryByText("No reviews")).not.toBeOnTheScreen();
+    expect(screen.queryByLabelText(/Average rating/)).not.toBeOnTheScreen();
   });
 });

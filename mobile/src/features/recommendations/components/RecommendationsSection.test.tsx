@@ -1,4 +1,10 @@
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react-native";
 
 import { recommendationKeys } from "@/lib/recommendationKeys";
 import {
@@ -6,22 +12,27 @@ import {
   createTestQueryClient,
 } from "@/test-utils/queryClientWrapper";
 import {
-  makePage,
-  makeRecommendation,
+  makeAiRecommendation,
+  makeAiResult,
   makeRecommendationActions,
 } from "@/test-utils/recommendationFixtures";
 import { ACTIVITY } from "@/test-utils/activityFixtures";
 
-import { fetchRecommendations } from "../api/fetchRecommendations";
+import { fetchAiRecommendations } from "../api/fetchAiRecommendations";
 import { RecommendationsSection } from "./RecommendationsSection";
 
-jest.mock("../api/fetchRecommendations", () => ({
-  fetchRecommendations: jest.fn(),
+jest.mock("@/lib/activityRatings", () => ({
+  fetchActivityRatings: jest.fn().mockResolvedValue(new Map()),
 }));
 
-const fetchMock = jest.mocked(fetchRecommendations);
+jest.mock("../api/fetchAiRecommendations", () => ({
+  fetchAiRecommendations: jest.fn(),
+}));
 
-const SECOND = makeRecommendation({
+const fetchMock = jest.mocked(fetchAiRecommendations);
+
+const SECOND = makeAiRecommendation({
+  reason: "Fits both of you.",
   activity: { ...ACTIVITY, id: "activity-2", title: "Chess club" },
   matchedProfiles: [
     { id: "profile-1", firstName: "Marc" },
@@ -74,16 +85,16 @@ describe("RecommendationsSection", () => {
   });
 
   it("asks in the order of the active profile", async () => {
-    fetchMock.mockResolvedValue(makePage());
+    fetchMock.mockResolvedValue(makeAiResult());
     await renderSection();
 
     expect(await screen.findByText("Swimming for kids")).toBeOnTheScreen();
-    expect(fetchMock).toHaveBeenCalledWith(0, "profile-2");
+    expect(fetchMock).toHaveBeenCalledWith("profile-2", "en");
   });
 
   it("shows the recommendations with the profiles they fit", async () => {
     fetchMock.mockResolvedValue(
-      makePage({ recommendations: [makeRecommendation(), SECOND] }),
+      makeAiResult({ recommendations: [makeAiRecommendation(), SECOND] }),
     );
     await renderSection();
 
@@ -94,8 +105,49 @@ describe("RecommendationsSection", () => {
     expect(screen.getAllByText("Pool club")).toHaveLength(2);
   });
 
+  it("shows the reason of each recommendation and the AI label", async () => {
+    fetchMock.mockResolvedValue(
+      makeAiResult({
+        recommendations: [makeAiRecommendation(), SECOND],
+      }),
+    );
+    await renderSection();
+
+    expect(await screen.findByText("Close to home.")).toBeOnTheScreen();
+    expect(screen.getByText("Fits both of you.")).toBeOnTheScreen();
+    expect(screen.getByText("AI")).toBeOnTheScreen();
+  });
+
+  it("shows the list with no reasons and no AI label when it comes from the rules", async () => {
+    fetchMock.mockResolvedValue(
+      makeAiResult({
+        source: "rules",
+        recommendations: [makeAiRecommendation({ reason: null })],
+      }),
+    );
+    await renderSection();
+
+    expect(await screen.findByText("Swimming for kids")).toBeOnTheScreen();
+    expect(screen.queryByText("AI")).not.toBeOnTheScreen();
+    expect(screen.queryByText("Close to home.")).not.toBeOnTheScreen();
+  });
+
+  it("hides the section when there is nothing to show", async () => {
+    fetchMock.mockResolvedValue(makeAiResult({ recommendations: [] }));
+    await renderSection();
+
+    await waitFor(() =>
+      expect(
+        screen.queryByLabelText("Loading recommendations"),
+      ).not.toBeOnTheScreen(),
+    );
+    expect(
+      screen.queryByRole("header", { name: "Recommended for you" }),
+    ).not.toBeOnTheScreen();
+  });
+
   it("opens the detail of a recommendation", async () => {
-    fetchMock.mockResolvedValue(makePage());
+    fetchMock.mockResolvedValue(makeAiResult());
     const { onOpen } = await renderSection();
 
     await fireEvent.press(
@@ -105,7 +157,7 @@ describe("RecommendationsSection", () => {
   });
 
   it("opens every recommendation", async () => {
-    fetchMock.mockResolvedValue(makePage());
+    fetchMock.mockResolvedValue(makeAiResult());
     const { onSeeAll } = await renderSection();
 
     await fireEvent.press(
@@ -116,7 +168,7 @@ describe("RecommendationsSection", () => {
 
   it("shows an error and loads again when asked", async () => {
     fetchMock.mockRejectedValueOnce(new Error("boom"));
-    fetchMock.mockResolvedValueOnce(makePage());
+    fetchMock.mockResolvedValueOnce(makeAiResult());
     await renderSection();
 
     expect(
@@ -134,7 +186,9 @@ describe("RecommendationsSection", () => {
   ] as const)(
     "%s: says why under the title and leads to the right place",
     async (status, button, action) => {
-      fetchMock.mockResolvedValue(makePage({ status, recommendations: [] }));
+      fetchMock.mockResolvedValue(
+        makeAiResult({ status, recommendations: [] }),
+      );
       const { actions } = await renderSection();
 
       const actionButton = await screen.findByRole("button", { name: button });
@@ -152,9 +206,9 @@ describe("RecommendationsSection", () => {
   it("shows the recommendations once the missing data is completed", async () => {
     fetchMock
       .mockResolvedValueOnce(
-        makePage({ status: "NO_PROFILES", recommendations: [] }),
+        makeAiResult({ status: "NO_PROFILES", recommendations: [] }),
       )
-      .mockResolvedValueOnce(makePage());
+      .mockResolvedValueOnce(makeAiResult());
     const { client } = await renderSection();
     expect(
       await screen.findByRole("button", { name: "Add a profile" }),
@@ -171,53 +225,10 @@ describe("RecommendationsSection", () => {
     ).not.toBeOnTheScreen();
   });
 
-  it("loads the next page at the end of the row", async () => {
-    fetchMock
-      .mockResolvedValueOnce(makePage({ hasMore: true }))
-      .mockResolvedValueOnce(makePage({ recommendations: [SECOND] }));
-    await renderSection();
-
-    await fireEvent(
-      await screen.findByTestId("recommendations-row"),
-      "endReached",
-    );
-    expect(await screen.findByText("Chess club")).toBeOnTheScreen();
-    expect(fetchMock).toHaveBeenLastCalledWith(1, "profile-2");
-  });
-
-  it("does not ask for more when there are no more pages", async () => {
-    fetchMock.mockResolvedValue(makePage({ hasMore: false }));
-    await renderSection();
-
-    await fireEvent(
-      await screen.findByTestId("recommendations-row"),
-      "endReached",
-    );
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-  });
-
-  it("offers to try again when the next page fails", async () => {
-    fetchMock
-      .mockResolvedValueOnce(makePage({ hasMore: true }))
-      .mockRejectedValueOnce(new Error("boom"))
-      .mockResolvedValueOnce(makePage({ recommendations: [SECOND] }));
-    await renderSection();
-
-    await fireEvent(
-      await screen.findByTestId("recommendations-row"),
-      "endReached",
-    );
-    expect(
-      await screen.findByText("More recommendations could not be loaded."),
-    ).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Try again" }));
-    expect(await screen.findByText("Chess club")).toBeOnTheScreen();
-  });
-
   it("shows the new recommendations when the family data changes", async () => {
     fetchMock
-      .mockResolvedValueOnce(makePage())
-      .mockResolvedValueOnce(makePage({ recommendations: [SECOND] }));
+      .mockResolvedValueOnce(makeAiResult())
+      .mockResolvedValueOnce(makeAiResult({ recommendations: [SECOND] }));
     const { client } = await renderSection();
     expect(await screen.findByText("Swimming for kids")).toBeOnTheScreen();
 

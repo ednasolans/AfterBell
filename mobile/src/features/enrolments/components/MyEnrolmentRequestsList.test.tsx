@@ -55,10 +55,11 @@ const REQUEST: EnrolmentRequest = {
   paidAt: null,
 };
 
-async function renderList(onExplore = jest.fn()) {
-  await render(<MyEnrolmentRequestsList onExplore={onExplore} />, {
-    wrapper: createQueryClientWrapper(createTestQueryClient()),
-  });
+async function renderList(onExplore = jest.fn(), onReview = jest.fn()) {
+  await render(
+    <MyEnrolmentRequestsList onExplore={onExplore} onReview={onReview} />,
+    { wrapper: createQueryClientWrapper(createTestQueryClient()) },
+  );
   return onExplore;
 }
 
@@ -181,6 +182,43 @@ describe("MyEnrolmentRequestsList", () => {
     await renderList();
 
     expect(await screen.findByText("No longer available")).toBeOnTheScreen();
+  });
+
+  it("lets review the activity of an accepted request", async () => {
+    jest
+      .mocked(fetchMyEnrolmentRequests)
+      .mockResolvedValue([{ ...REQUEST, status: "accepted" }]);
+    const onReview = jest.fn();
+    await renderList(jest.fn(), onReview);
+
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Review Swimming" }),
+    );
+
+    expect(onReview).toHaveBeenCalledWith("a1");
+  });
+
+  it("does not offer to review a request that is not accepted", async () => {
+    jest.mocked(fetchMyEnrolmentRequests).mockResolvedValue([REQUEST]);
+    await renderList();
+    await screen.findByText("For Anna");
+
+    expect(
+      screen.queryByRole("button", { name: "Review Swimming" }),
+    ).not.toBeOnTheScreen();
+  });
+
+  it("offers to review an accepted request of an activity that is no longer available", async () => {
+    jest
+      .mocked(fetchMyEnrolmentRequests)
+      .mockResolvedValue([
+        { ...REQUEST, status: "accepted", activityAvailable: false },
+      ]);
+    await renderList();
+
+    expect(
+      await screen.findByRole("button", { name: "Review Swimming" }),
+    ).toBeOnTheScreen();
   });
 
   it("shows an empty state with a link to the activities", async () => {

@@ -1,6 +1,6 @@
 import { fetchContacts } from "@/lib/providerContacts";
 import { supabase } from "@/lib/supabase";
-import { type Tables } from "@/lib/database.types";
+import { ACTIVITY_ROW as ROW } from "@/test-utils/recommendationFixtures";
 
 import {
   DEFAULT_RECOMMENDATIONS_ERROR,
@@ -13,29 +13,6 @@ jest.mock("@/lib/supabase", () => ({
   supabase: { functions: { invoke: jest.fn() } },
 }));
 jest.mock("@/lib/providerContacts", () => ({ fetchContacts: jest.fn() }));
-
-const ROW: Tables<"activities"> = {
-  id: "activity-1",
-  provider_id: "provider-1",
-  address_id: "address-1",
-  title: "Football for kids",
-  description: null,
-  category: "football",
-  is_tutor: false,
-  type: "whole_year",
-  start_date: null,
-  end_date: null,
-  target_age_ranges: ["7-9"],
-  schedule: [{ day: "monday", startTime: "17:00", endTime: "18:00" }],
-  price: 10,
-  price_period: "per_month",
-  max_participants: 10,
-  status: "published",
-  created_at: "2026-10-20T08:00:00Z",
-  updated_at: "2026-10-20T08:00:00Z",
-  search_normalized: "football for kids",
-  unlimited_participants: false,
-};
 
 const BODY = {
   status: "OK",

@@ -1,5 +1,6 @@
 import { randomUUID } from "expo-crypto";
 
+import { PHOTO_UPLOAD_ERROR } from "@/lib/photos";
 import { supabase } from "@/lib/supabase";
 import {
   MARKETPLACE_ITEM,
@@ -11,8 +12,10 @@ import {
   type QueryBuilderMock,
 } from "@/test-utils/supabaseQueryMock";
 
-import { ITEM_NOT_EDITABLE_ERROR, PHOTO_UPLOAD_ERROR } from "../saveErrors";
+import { ITEM_NOT_EDITABLE_ERROR } from "../saveErrors";
+import { changeMarketplaceItemStatus } from "./changeMarketplaceItemStatus";
 import { createMarketplaceItem } from "./createMarketplaceItem";
+import { deleteMarketplaceItem } from "./deleteMarketplaceItem";
 import { fetchMarketplaceItem } from "./fetchMarketplaceItem";
 import { fetchMarketplaceItemDetail } from "./fetchMarketplaceItemDetail";
 import { fetchMyMarketplaceItems } from "./fetchMyMarketplaceItems";
@@ -214,14 +217,17 @@ describe("fetchMarketplaceItemDetail", () => {
 });
 
 describe("fetchMyMarketplaceItems", () => {
-  it("returns the items of the seller, newest first", async () => {
+  it("returns the items of the seller, published first and newest first", async () => {
     const builder = mockQuery({ data: [MARKETPLACE_ITEM_ROW], error: null });
 
     await expect(fetchMyMarketplaceItems()).resolves.toEqual([
       MARKETPLACE_ITEM,
     ]);
     expect(builder.eq).toHaveBeenCalledWith("seller_id", "seller-1");
-    expect(builder.order).toHaveBeenCalledWith("created_at", {
+    expect(builder.order).toHaveBeenNthCalledWith(1, "status", {
+      ascending: true,
+    });
+    expect(builder.order).toHaveBeenNthCalledWith(2, "created_at", {
       ascending: false,
     });
   });
@@ -230,5 +236,72 @@ describe("fetchMyMarketplaceItems", () => {
     mockQuery({ data: null, error: DATABASE_ERROR });
 
     await expect(fetchMyMarketplaceItems()).rejects.toThrow("database error");
+  });
+});
+
+describe("changeMarketplaceItemStatus", () => {
+  it("changes only the status of the item", async () => {
+    const builder = mockQuery({ data: [{ id: "item-1" }], error: null });
+
+    await changeMarketplaceItemStatus({ id: "item-1", status: "sold" });
+
+    expect(supabase.from).toHaveBeenCalledWith("marketplace_items");
+    expect(builder.update).toHaveBeenCalledWith({ status: "sold" });
+    expect(builder.eq).toHaveBeenCalledWith("id", "item-1");
+    expect(builder.select).toHaveBeenCalledWith("id");
+  });
+
+  it("fails when no item was changed", async () => {
+    mockQuery({ data: [], error: null });
+
+    await expect(
+      changeMarketplaceItemStatus({ id: "item-1", status: "published" }),
+    ).rejects.toThrow(ITEM_NOT_EDITABLE_ERROR);
+  });
+
+  it("throws the database error", async () => {
+    mockQuery({ data: null, error: DATABASE_ERROR });
+
+    await expect(
+      changeMarketplaceItemStatus({ id: "item-1", status: "sold" }),
+    ).rejects.toThrow("database error");
+  });
+});
+
+describe("deleteMarketplaceItem", () => {
+  it("deletes the item and then the photos it had", async () => {
+    const builder = mockQuery({
+      data: [{ photos: ["seller-1/photo-a.jpg", "seller-1/photo-b.jpg"] }],
+      error: null,
+    });
+
+    await deleteMarketplaceItem("item-1");
+
+    expect(supabase.from).toHaveBeenCalledWith("marketplace_items");
+    expect(builder.delete).toHaveBeenCalled();
+    expect(builder.eq).toHaveBeenCalledWith("id", "item-1");
+    expect(builder.select).toHaveBeenCalledWith("photos");
+    expect(bucket.remove).toHaveBeenCalledWith([
+      "seller-1/photo-a.jpg",
+      "seller-1/photo-b.jpg",
+    ]);
+  });
+
+  it("keeps the photos when no item was deleted", async () => {
+    mockQuery({ data: [], error: null });
+
+    await expect(deleteMarketplaceItem("item-1")).rejects.toThrow(
+      "cannot delete",
+    );
+    expect(bucket.remove).not.toHaveBeenCalled();
+  });
+
+  it("keeps the photos when deleting fails", async () => {
+    mockQuery({ data: null, error: DATABASE_ERROR });
+
+    await expect(deleteMarketplaceItem("item-1")).rejects.toThrow(
+      "database error",
+    );
+    expect(bucket.remove).not.toHaveBeenCalled();
   });
 });

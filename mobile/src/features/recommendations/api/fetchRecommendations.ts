@@ -5,6 +5,7 @@ import { supabase } from "@/lib/supabase";
 
 import {
   RECOMMENDATION_STATUSES,
+  type Recommendation,
   type RecommendationsPage,
   type RecommendationStatus,
 } from "../types";
@@ -12,25 +13,25 @@ import {
 // The Edge Function accepts at most 40
 export const RECOMMENDATIONS_PAGE_SIZE = 20;
 
-const RECOMMENDATIONS_ERROR_KEYS: Readonly<
+export const RECOMMENDATIONS_ERROR_KEYS: Readonly<
   Record<string, TranslationKey | undefined>
 > = {
   forbidden: "onlyCustomersHaveRecommendations",
   unauthorized: "pleaseLogInAgainToSeeYour",
 };
-const DEFAULT_RECOMMENDATIONS_ERROR_KEY =
+export const DEFAULT_RECOMMENDATIONS_ERROR_KEY =
   "yourRecommendationsCouldNotBeLoadedPlease";
 export const DEFAULT_RECOMMENDATIONS_ERROR = translateEnglish(
   DEFAULT_RECOMMENDATIONS_ERROR_KEY,
 );
 
-interface ItemBody {
+export interface ItemBody {
   activity: ActivityRow;
   matched_profiles: { id: string; first_name: string }[];
   distance_meters: number | null;
 }
 
-function isStatus(value: unknown): value is RecommendationStatus {
+export function isStatus(value: unknown): value is RecommendationStatus {
   return RECOMMENDATION_STATUSES.some((status) => status === value);
 }
 
@@ -63,7 +64,9 @@ export function toRecommendationsPage(data: unknown): RecommendationsPage {
 
 // The function answers { error: { code, message } }; Supabase keeps the
 // response in error.context
-async function readErrorCode(error: unknown): Promise<string | undefined> {
+export async function readErrorCode(
+  error: unknown,
+): Promise<string | undefined> {
   const context = (error as { context?: { json?: () => Promise<unknown> } })
     .context;
   if (typeof context?.json !== "function") {
@@ -78,9 +81,9 @@ async function readErrorCode(error: unknown): Promise<string | undefined> {
 }
 
 // Adds the name of each provider, which the cards show
-async function withProviderNames(
-  page: RecommendationsPage,
-): Promise<RecommendationsPage> {
+export async function withProviderNames<
+  T extends { recommendations: Recommendation[] },
+>(page: T): Promise<T> {
   const providerIds = Array.from(
     new Set(page.recommendations.map((item) => item.activity.providerId)),
   );

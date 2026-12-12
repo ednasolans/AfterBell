@@ -1,7 +1,17 @@
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import {
+  act,
+  fireEvent,
+  render as rtlRender,
+  screen,
+} from "@testing-library/react-native";
+import { type ReactElement } from "react";
 import { Dimensions, Linking } from "react-native";
 
 import { NO_SEARCH_FILTERS } from "@/lib/searchFilters";
+import {
+  createQueryClientWrapper,
+  createTestQueryClient,
+} from "@/test-utils/queryClientWrapper";
 
 import { regionToZoom } from "../clusters";
 import { useActivitiesInArea } from "../hooks/useActivitiesInArea";
@@ -11,6 +21,10 @@ import { ActivitiesMap, MAP_TILE_URL } from "./ActivitiesMap";
 import { HOT_ATTRIBUTION_URL, OSM_COPYRIGHT_URL } from "./MapAttribution";
 
 const mockAnimateToRegion = jest.fn();
+
+jest.mock("@/lib/activityRatings", () => ({
+  fetchActivityRatings: jest.fn().mockResolvedValue(new Map()),
+}));
 
 // The native map cannot run in Jest: each part is a View with its props, and
 // the map gives its ref the method that moves it
@@ -76,6 +90,13 @@ beforeEach(() => {
 });
 
 afterEach(() => jest.useRealTimers());
+
+// The cards read the ratings with a query, so they need a QueryClientProvider
+function render(ui: ReactElement) {
+  return rtlRender(ui, {
+    wrapper: createQueryClientWrapper(createTestQueryClient()),
+  });
+}
 
 describe("ActivitiesMap", () => {
   it("shows the humanitarian OSM tiles with their attribution", async () => {

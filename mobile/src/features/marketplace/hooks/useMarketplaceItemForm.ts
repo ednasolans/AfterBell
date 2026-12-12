@@ -8,6 +8,8 @@ import {
 } from "../types";
 import { validateMarketplaceItem } from "../validation";
 
+import { type ListingSuggestion } from "../api/generateListingFromPhoto";
+
 type UseMarketplaceItemFormOptions = {
   // Starting values: empty to create, the saved item to edit (or the values
   // suggested by the AI in #187)
@@ -15,6 +17,13 @@ type UseMarketplaceItemFormOptions = {
   // Saves the form; it must throw if saving fails
   onSubmit: (form: MarketplaceItemForm) => Promise<unknown>;
 };
+
+// The suggestion only fills a field that is still empty
+function keep<T>(current: T, suggested: T | null): T {
+  const isEmpty =
+    current === null || (typeof current === "string" && current.trim() === "");
+  return isEmpty && suggested !== null ? suggested : current;
+}
 
 export function useMarketplaceItemForm({
   initialForm = EMPTY_MARKETPLACE_ITEM_FORM,
@@ -40,6 +49,18 @@ export function useMarketplaceItemForm({
     });
   }
 
+    // Fills the empty fields with the AI suggestion (#187): what the seller
+  // already wrote always wins, and nothing is saved until they publish
+  function fillEmptyFields(suggestion: ListingSuggestion) {
+    setForm((previous) => ({
+      ...previous,
+      title: keep(previous.title, suggestion.title),
+      description: keep(previous.description, suggestion.description),
+      category: keep(previous.category, suggestion.category),
+      type: keep(previous.type, suggestion.type),
+    }));
+  }
+
   // Returns true when the item has been saved
   async function submit(): Promise<boolean> {
     setSubmitted(true);
@@ -55,5 +76,5 @@ export function useMarketplaceItemForm({
     }
   }
 
-  return { form, updateField, errors, submit };
+  return { form, updateField, fillEmptyFields, errors, submit };
 }

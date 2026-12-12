@@ -148,6 +148,95 @@ export type Database = {
           },
         ];
       };
+      activity_review_photos: {
+        Row: {
+          created_at: string;
+          id: string;
+          position: number;
+          review_id: string;
+          storage_path: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          position: number;
+          review_id: string;
+          storage_path: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          position?: number;
+          review_id?: string;
+          storage_path?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "activity_review_photos_review_id_fkey";
+            columns: ["review_id"];
+            isOneToOne: false;
+            referencedRelation: "activity_reviews";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      activity_reviews: {
+        Row: {
+          activity_id: string;
+          author_id: string;
+          body: string | null;
+          created_at: string;
+          family_group_id: string;
+          id: string;
+          rating: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          activity_id: string;
+          author_id?: string;
+          body?: string | null;
+          created_at?: string;
+          family_group_id: string;
+          id?: string;
+          rating: number;
+          updated_at?: string;
+        };
+        Update: {
+          activity_id?: string;
+          author_id?: string;
+          body?: string | null;
+          created_at?: string;
+          family_group_id?: string;
+          id?: string;
+          rating?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "activity_reviews_activity_id_fkey";
+            columns: ["activity_id"];
+            isOneToOne: false;
+            referencedRelation: "activities";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "activity_reviews_author_id_fkey";
+            columns: ["author_id"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "activity_reviews_family_group_id_fkey";
+            columns: ["family_group_id"];
+            isOneToOne: false;
+            referencedRelation: "family_groups";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       addresses: {
         Row: {
           address: string | null;
@@ -199,6 +288,66 @@ export type Database = {
           {
             foreignKeyName: "addresses_provider_id_fkey";
             columns: ["provider_id"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      ai_recommendation_cache: {
+        Row: {
+          cache_key: string;
+          created_at: string;
+          expires_at: string;
+          result: NonNullable<Json>;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cache_key: string;
+          created_at?: string;
+          expires_at: string;
+          result: NonNullable<Json>;
+          user_id: string;
+        };
+        Update: {
+          cache_key?: string;
+          created_at?: string;
+          expires_at?: string;
+          result?: NonNullable<Json>;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "ai_recommendation_cache_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      ai_recommendation_requests: {
+        Row: {
+          id: string;
+          requested_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: string;
+          requested_at?: string;
+          user_id: string;
+        };
+        Update: {
+          id?: string;
+          requested_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "ai_recommendation_requests_user_id_fkey";
+            columns: ["user_id"];
             isOneToOne: false;
             referencedRelation: "accounts";
             referencedColumns: ["id"];
@@ -260,6 +409,69 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "provider_profiles";
             referencedColumns: ["provider_id"];
+          },
+        ];
+      };
+      conversations: {
+        Row: {
+          context: string;
+          created_at: string;
+          customer_id: string;
+          enrolment_request_id: string | null;
+          id: string;
+          last_message_at: string | null;
+          marketplace_item_id: string | null;
+          owner_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          context: string;
+          created_at?: string;
+          customer_id: string;
+          enrolment_request_id?: string | null;
+          id?: string;
+          last_message_at?: string | null;
+          marketplace_item_id?: string | null;
+          owner_id: string;
+        };
+        Update: {
+          context?: string;
+          created_at?: string;
+          customer_id?: string;
+          enrolment_request_id?: string | null;
+          id?: string;
+          last_message_at?: string | null;
+          marketplace_item_id?: string | null;
+          owner_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "conversations_customer_id_fkey";
+            columns: ["customer_id"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "conversations_enrolment_request_id_fkey";
+            columns: ["enrolment_request_id"];
+            isOneToOne: true;
+            referencedRelation: "enrolment_requests";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "conversations_marketplace_item_id_fkey";
+            columns: ["marketplace_item_id"];
+            isOneToOne: false;
+            referencedRelation: "marketplace_items";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "conversations_owner_id_fkey";
+            columns: ["owner_id"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
+            referencedColumns: ["id"];
           },
         ];
       };
@@ -475,6 +687,55 @@ export type Database = {
           },
         ];
       };
+      listing_ai_cache: {
+        Row: {
+          cache_key: string;
+          created_at: string;
+          expires_at: string;
+          result: NonNullable<Json>;
+        };
+        ComputedFields: never;
+        Insert: {
+          cache_key: string;
+          created_at?: string;
+          expires_at: string;
+          result: NonNullable<Json>;
+        };
+        Update: {
+          cache_key?: string;
+          created_at?: string;
+          expires_at?: string;
+          result?: NonNullable<Json>;
+        };
+        Relationships: [];
+      };
+      listing_ai_requests: {
+        Row: {
+          id: string;
+          requested_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: string;
+          requested_at?: string;
+          user_id: string;
+        };
+        Update: {
+          id?: string;
+          requested_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "listing_ai_requests_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       marketplace_items: {
         Row: {
           category: string;
@@ -530,6 +791,46 @@ export type Database = {
           {
             foreignKeyName: "marketplace_items_seller_id_fkey";
             columns: ["seller_id"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      messages: {
+        Row: {
+          body: string;
+          conversation_id: string;
+          created_at: string;
+          id: string;
+          sender_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          conversation_id: string;
+          created_at?: string;
+          id?: string;
+          sender_id?: string;
+        };
+        Update: {
+          body?: string;
+          conversation_id?: string;
+          created_at?: string;
+          id?: string;
+          sender_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "messages_conversation_id_fkey";
+            columns: ["conversation_id"];
+            isOneToOne: false;
+            referencedRelation: "conversations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "messages_sender_id_fkey";
+            columns: ["sender_id"];
             isOneToOne: false;
             referencedRelation: "accounts";
             referencedColumns: ["id"];
@@ -629,6 +930,33 @@ export type Database = {
             columns: ["enrolment_request_id"];
             isOneToOne: false;
             referencedRelation: "enrolment_requests";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      photo_background_requests: {
+        Row: {
+          id: string;
+          requested_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: string;
+          requested_at?: string;
+          user_id: string;
+        };
+        Update: {
+          id?: string;
+          requested_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "photo_background_requests_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
             referencedColumns: ["id"];
           },
         ];
@@ -923,6 +1251,14 @@ export type Database = {
         Args: { p_activity_id: string };
         Returns: string[];
       };
+      activity_ratings: {
+        Args: { p_activity_ids: string[] };
+        Returns: {
+          activity_id: string;
+          average_rating: number;
+          review_count: number;
+        }[];
+      };
       age_bracket: { Args: { p_years: number }; Returns: string };
       available_activity_filters: {
         Args: Record<PropertyKey, never>;
@@ -969,17 +1305,44 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: number;
       };
+      has_accepted_enrolment: {
+        Args: { p_activity_id: string };
+        Returns: boolean;
+      };
       is_company: { Args: Record<PropertyKey, never>; Returns: boolean };
+      is_conversation_open: {
+        Args: { p_conversation_id: string };
+        Returns: boolean;
+      };
+      is_conversation_participant: {
+        Args: { p_conversation_id: string };
+        Returns: boolean;
+      };
       is_family_member: { Args: { group_id: string }; Returns: boolean };
       is_family_profile_member: {
         Args: { p_family_profile_id: string };
         Returns: boolean;
       };
+      is_my_review_folder: { Args: { p_name: string }; Returns: boolean };
+      is_review_author: { Args: { p_review_id: string }; Returns: boolean };
       is_valid_marketplace_photos: {
         Args: { p_photos: string[]; p_seller_id: string };
         Returns: boolean;
       };
       is_valid_schedule: { Args: { schedule: Json }; Returns: boolean };
+      list_activity_reviews: {
+        Args: { p_activity_id: string; p_limit?: number; p_offset?: number };
+        Returns: {
+          body: string;
+          created_at: string;
+          id: string;
+          is_mine: boolean;
+          is_my_family: boolean;
+          photo_paths: string[];
+          rating: number;
+          updated_at: string;
+        }[];
+      };
       mark_payment_succeeded: {
         Args: {
           p_amount_cents: number;
@@ -991,6 +1354,34 @@ export type Database = {
       marketplace_max_price: {
         Args: Record<PropertyKey, never>;
         Returns: number;
+      };
+      my_activity_review: {
+        Args: { p_activity_id: string };
+        Returns: {
+          body: string;
+          can_review: boolean;
+          is_mine: boolean;
+          photo_paths: string[];
+          rating: number;
+          review_id: string;
+        }[];
+      };
+      my_conversations: {
+        Args: { p_context?: string; p_limit?: number; p_offset?: number };
+        Returns: {
+          context: string;
+          created_at: string;
+          enrolment_request_id: string;
+          id: string;
+          is_open: boolean;
+          is_owner: boolean;
+          last_message: string;
+          last_message_at: string;
+          last_message_sender_id: string;
+          marketplace_item_id: string;
+          other_name: string;
+          subject: string;
+        }[];
       };
       my_enrolment_requests: {
         Args: { p_limit?: number; p_offset?: number };
@@ -1010,6 +1401,7 @@ export type Database = {
           updated_at: string;
         }[];
       };
+      my_family_group_id: { Args: Record<PropertyKey, never>; Returns: string };
       my_favourites: {
         Args: {
           p_family_profile_id: string;
@@ -1131,6 +1523,30 @@ export type Database = {
           matched_count: number;
           matched_profiles: Json;
         }[];
+      };
+      register_ai_recommendation_request: {
+        Args: {
+          p_max_requests: number;
+          p_user_id: string;
+          p_window_minutes: number;
+        };
+        Returns: boolean;
+      };
+      register_listing_ai_request: {
+        Args: {
+          p_max_requests: number;
+          p_user_id: string;
+          p_window_minutes: number;
+        };
+        Returns: boolean;
+      };
+      register_photo_background_request: {
+        Args: {
+          p_max_requests: number;
+          p_user_id: string;
+          p_window_minutes: number;
+        };
+        Returns: boolean;
       };
       register_push_token: {
         Args: { p_platform: string; p_token: string };
@@ -1259,6 +1675,14 @@ export type Database = {
       set_family_location: {
         Args: { p_city: string; p_latitude: number; p_longitude: number };
         Returns: undefined;
+      };
+      start_enrolment_conversation: {
+        Args: { p_request_id: string };
+        Returns: string;
+      };
+      start_marketplace_conversation: {
+        Args: { p_item_id: string };
+        Returns: string;
       };
     };
     Enums: {

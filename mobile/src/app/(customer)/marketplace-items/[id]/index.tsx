@@ -1,6 +1,6 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
 
-import { ContactSellerButton } from "@/features/marketplace/components/ContactSellerButton";
+import { MarketplaceChatButton } from "@/features/chat/components/StartChatButton";
 import { MarketplaceItemDetail } from "@/features/marketplace/components/MarketplaceItemDetail";
 import { useMarketplaceItemDetail } from "@/features/marketplace/hooks/useMarketplaceItemDetail";
 
@@ -20,10 +20,20 @@ export default function MarketplaceItemScreen() {
             params: { id },
           })
         }
-        // Provisional until #227: it only opens the Chat tab
-        renderFooter={() => (
-          <ContactSellerButton onPress={() => router.navigate("/chat")} />
-        )}
+        onDeleted={() => router.back()}
+        renderFooter={(item) =>
+          item.status === "published" ? (
+            <MarketplaceChatButton
+              sourceId={item.id}
+              onOpen={(id) =>
+                router.push({
+                  pathname: "/conversations/[id]",
+                  params: { id, context: "marketplace" },
+                })
+              }
+            />
+          ) : null
+        }
       />
     </>
   );

@@ -2,12 +2,24 @@ import { fireEvent, render, screen } from "@testing-library/react-native";
 
 import { VALID_MARKETPLACE_ITEM_FORM } from "@/test-utils/marketplaceItemFixtures";
 
-import { pickFromLibrary } from "../photoPicker";
+import { pickFromLibrary } from "@/lib/photoPicker";
+
+import { photoWithoutBackground } from "../api/removePhotoBackground";
 import { MarketplaceItemForm } from "./MarketplaceItemForm";
 
-jest.mock("../photoPicker", () => ({
+jest.mock("../api/generateListingFromPhoto", () => ({
+  generateListingFromPhoto: jest.fn(),
+}));
+jest.mock("../api/removePhotoBackground", () => ({
+  photoWithoutBackground: jest.fn(),
+}));
+
+jest.mock("@/lib/photoPicker", () => ({
   pickFromLibrary: jest.fn(),
   takePhoto: jest.fn(),
+}));
+jest.mock("@/lib/photoStorage", () => ({
+  photoUrl: (_bucket: string, path: string) => `https://cdn.test/${path}`,
 }));
 jest.mock("../api/photoStorage", () => ({
   photoUrl: (path: string) => `https://cdn.test/${path}`,
@@ -166,6 +178,39 @@ describe("MarketplaceItemForm", () => {
       ],
     });
     expect(onSaved).toHaveBeenCalledTimes(1);
+  });
+
+  it("offers to remove the background of a new photo", async () => {
+    const photo = {
+      kind: "new",
+      uri: "file:///boots.jpg",
+      mimeType: "image/jpeg",
+    } as const;
+    jest
+      .mocked(pickFromLibrary)
+      .mockResolvedValue({ photos: [photo], message: null });
+    jest.mocked(photoWithoutBackground).mockResolvedValue({
+      photo: {
+        kind: "new",
+        uri: "data:image/png;base64,cG5n",
+        mimeType: "image/png",
+      },
+    });
+    await renderForm();
+
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Choose photos" }),
+    );
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Remove the background of photo 1" }),
+    );
+
+    expect(photoWithoutBackground).toHaveBeenCalledWith(photo);
+    expect(
+      await screen.findByRole("button", {
+        name: "Restore the original photo 1",
+      }),
+    ).toBeOnTheScreen();
   });
 
   it("lets the user choose a clothing size", async () => {

@@ -1,3 +1,4 @@
+import { type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useRef } from "react";
@@ -27,11 +28,16 @@ import { EnrolmentPayment } from "./EnrolmentPayment";
 import { EnrolmentStatusBadge } from "./EnrolmentStatusBadge";
 
 type MyEnrolmentRequestsListProps = {
+  renderChatAction?: (requestId: string) => ReactNode;
   onExplore: () => void;
+  // Opens the review of an activity the family was accepted in
+  onReview: (activityId: string) => void;
 };
 
 export function MyEnrolmentRequestsList({
+  renderChatAction,
   onExplore,
+  onReview,
 }: Readonly<MyEnrolmentRequestsListProps>) {
   const { t } = useTranslation();
   const requests = useMyEnrolmentRequests();
@@ -134,6 +140,19 @@ export function MyEnrolmentRequestsList({
             error={pay.variables === item.id ? payError : null}
             onPay={() => pay.mutate(item.id)}
           />
+          {isActiveStatus(item.status) ? renderChatAction?.(item.id) : null}
+          {item.status === "accepted" ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("reviewActivityTitle", {
+                title: item.activityTitle,
+              })}
+              onPress={() => onReview(item.activityId)}
+              hitSlop={8}
+            >
+              <Text style={styles.review}>{t("reviewActivity")}</Text>
+            </Pressable>
+          ) : null}
           {isActiveStatus(item.status) && !item.paidAt ? (
             <Pressable
               accessibilityRole="button"
@@ -171,6 +190,7 @@ const styles = StyleSheet.create({
   text: { color: colors.textMuted },
   message: { color: colors.text, fontStyle: "italic" },
   unavailable: { color: colors.danger, fontWeight: "700" },
+  review: { color: colors.primaryDark, fontWeight: "700", marginTop: 4 },
   cancel: { color: colors.danger, fontWeight: "700", marginTop: 4 },
   error: { color: colors.danger, textAlign: "center", marginBottom: 8 },
   empty: { alignItems: "center", gap: 8, marginTop: 24 },

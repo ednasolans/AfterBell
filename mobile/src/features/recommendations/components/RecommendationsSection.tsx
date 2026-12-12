@@ -8,11 +8,12 @@ import {
   View,
 } from "react-native";
 
+import { AiLabel } from "@/components/AiLabel";
 import { ErrorView } from "@/components/ErrorView";
+import { ratingOf, useActivityRatings } from "@/lib/useActivityRatings";
 import { colors } from "@/theme/colors";
 
-import { loadNextPage, useRecommendations } from "../hooks/useRecommendations";
-import { NextPageFooter } from "./NextPageFooter";
+import { useAiRecommendations } from "../hooks/useAiRecommendations";
 import { RecommendationCard } from "./RecommendationCard";
 import {
   type RecommendationActionHandlers,
@@ -34,8 +35,9 @@ type RecommendationsSectionProps = {
 };
 
 // "Recommended for you" on the home of the customer: a row of the activities
-// that fit the family, in the order of the backend (more profiles, closer,
-// newer). Without recommendations, it says why and what to do (#109).
+// that fit the family, reordered by the AI with a reason each (#191). When the
+// AI cannot answer, the list comes in the order of the rules, with no reasons
+// and no AI label. Without recommendations, it says why and what to do (#109).
 export function RecommendationsSection({
   profileId,
   profileReady = true,
@@ -44,7 +46,10 @@ export function RecommendationsSection({
   actions,
 }: Readonly<RecommendationsSectionProps>) {
   const { t } = useTranslation();
-  const recommendations = useRecommendations(profileId, profileReady);
+  const recommendations = useAiRecommendations(profileId, profileReady);
+  const ratings = useActivityRatings(
+    recommendations.data?.recommendations.map((item) => item.activity.id) ?? [],
+  );
 
   if (recommendations.isPending) {
     return (
@@ -58,9 +63,7 @@ export function RecommendationsSection({
     );
   }
 
-  // A later page that fails keeps the loaded ones: its footer offers a retry
-  const pages = recommendations.data?.pages;
-  if (!pages) {
+  if (!recommendations.data) {
     return (
       <View style={styles.section}>
         <SectionTitle />
@@ -72,8 +75,8 @@ export function RecommendationsSection({
     );
   }
 
-  // The first page says whether data is missing or nothing fits
-  const status = pages[0].status;
+  // The status says whether data is missing or nothing fits
+  const { status, source, recommendations: items } = recommendations.data;
   if (status !== "OK") {
     return (
       <View style={styles.section}>
@@ -83,7 +86,6 @@ export function RecommendationsSection({
     );
   }
 
-  const items = pages.flatMap((page) => page.recommendations);
   if (items.length === 0) {
     return null;
   }
@@ -91,7 +93,7 @@ export function RecommendationsSection({
   return (
     <View style={styles.section}>
       <View style={styles.titleRow}>
-        <SectionTitle />
+        <SectionTitle ai={source === "ai"} />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t("seeAllRecommendations")}
@@ -108,18 +110,13 @@ export function RecommendationsSection({
         data={items}
         keyExtractor={(item) => item.activity.id}
         ItemSeparatorComponent={Separator}
-        onEndReachedThreshold={0.5}
-        onEndReached={() => loadNextPage(recommendations)}
-        ListFooterComponent={
-          <NextPageFooter
-            loading={recommendations.isFetchingNextPage}
-            failed={recommendations.isFetchNextPageError}
-            onRetry={() => void recommendations.fetchNextPage()}
-          />
-        }
         renderItem={({ item }) => (
           <View style={styles.card}>
-            <RecommendationCard recommendation={item} onOpen={onOpen} />
+            <RecommendationCard
+              recommendation={item}
+              onOpen={onOpen}
+              rating={ratingOf(ratings, item.activity.id)}
+            />
           </View>
         )}
       />
@@ -127,12 +124,16 @@ export function RecommendationsSection({
   );
 }
 
-function SectionTitle() {
+// The AI label only appears when the AI reordered the list
+function SectionTitle({ ai = false }: Readonly<{ ai?: boolean }>) {
   const { t } = useTranslation();
   return (
-    <Text style={styles.title} accessibilityRole="header">
-      {t("recommendedForYou")}
-    </Text>
+    <View style={styles.titleGroup}>
+      <Text style={styles.title} accessibilityRole="header">
+        {t("recommendedForYou")}
+      </Text>
+      {ai ? <AiLabel text={t("ai")} /> : null}
+    </View>
   );
 }
 
@@ -147,11 +148,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
+  titleGroup: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginBottom: 10,
+  },
   title: {
     color: colors.text,
     fontSize: 20,
     fontWeight: "800",
-    marginBottom: 10,
   },
   seeAll: { color: colors.primaryDark, fontWeight: "700", marginBottom: 10 },
   loading: { paddingVertical: 24 },
