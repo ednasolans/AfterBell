@@ -22,7 +22,7 @@ type PublicationPanelProps = {
 export function PublicationPanel({
   activity,
   hasUnsavedChanges = false,
-}: PublicationPanelProps) {
+}: Readonly<PublicationPanelProps>) {
   const { t } = useTranslation();
   const changeStatus = useChangeActivityStatus();
   const isPublished = activity.status === "published";
@@ -127,7 +127,7 @@ function DraftContent({
   onPublish,
   isPublishing,
   hasUnsavedChanges,
-}: DraftContentProps) {
+}: Readonly<DraftContentProps>) {
   const { t } = useTranslation();
   const issues = usePublicationIssues(activityId);
 

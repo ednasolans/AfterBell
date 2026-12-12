@@ -22,11 +22,11 @@ function ItemRow({
   item,
   onOpen,
   onEdit,
-}: {
+}: Readonly<{
   item: MarketplaceItem;
   onOpen: (id: string) => void;
   onEdit: (id: string) => void;
-}) {
+}>) {
   // The buttons are outside the pressable row: a button inside another one
   // is not reachable with a screen reader. "Mark as sold" goes at the right
   // of the row, where a sold item shows its "Sold" label.
@@ -61,7 +61,7 @@ export function MyMarketplaceItems({
   onCreate,
   onOpen,
   onEdit,
-}: MyMarketplaceItemsProps) {
+}: Readonly<MyMarketplaceItemsProps>) {
   const { t } = useTranslation();
   const items = useMyMarketplaceItems();
 

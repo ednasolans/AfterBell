@@ -25,7 +25,7 @@ export function DraftPreview({
   isApproving,
   approveFailed,
   onEdit,
-}: DraftPreviewProps) {
+}: Readonly<DraftPreviewProps>) {
   const { t } = useTranslation();
   return (
     <View style={styles.card}>

@@ -13,7 +13,10 @@ type PublishedProfileProps = {
   onEdit: () => void;
 };
 
-export function PublishedProfile({ profile, onEdit }: PublishedProfileProps) {
+export function PublishedProfile({
+  profile,
+  onEdit,
+}: Readonly<PublishedProfileProps>) {
   const { t } = useTranslation();
   return (
     <View style={styles.card}>

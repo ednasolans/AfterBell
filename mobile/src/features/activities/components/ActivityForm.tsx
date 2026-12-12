@@ -60,7 +60,7 @@ export function ActivityForm({
   saveError,
   onSaved,
   header,
-}: ActivityFormProps) {
+}: Readonly<ActivityFormProps>) {
   const { t } = useTranslation();
   const ageOptions: SelectOption<AgeRange>[] = AGE_RANGES.map((age) => ({
     value: age,

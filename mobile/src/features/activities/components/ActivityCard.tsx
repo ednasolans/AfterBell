@@ -39,7 +39,7 @@ export function ActivityCard({
   isDeleting,
   footer,
   rating,
-}: ActivityCardProps) {
+}: Readonly<ActivityCardProps>) {
   const { t } = useTranslation();
   const { label: categoryLabel } = useCategoryLabels();
   const dates =

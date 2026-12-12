@@ -80,7 +80,7 @@ function Avatar() {
   );
 }
 
-function Chevron({ name }: { name: "add" | "chevron-down" }) {
+function Chevron({ name }: Readonly<{ name: "add" | "chevron-down" }>) {
   return (
     <View style={styles.chevron}>
       <Ionicons name={name} size={18} color={colors.primaryDark} />

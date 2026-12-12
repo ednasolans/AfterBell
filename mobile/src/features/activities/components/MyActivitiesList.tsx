@@ -33,7 +33,7 @@ export function MyActivitiesList({
   onCreate,
   onEdit,
   renderCardFooter,
-}: MyActivitiesListProps) {
+}: Readonly<MyActivitiesListProps>) {
   const { t } = useTranslation();
   const activities = useMyActivities();
   const ratings = useActivityRatings(

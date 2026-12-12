@@ -43,7 +43,10 @@ const HINTS: Record<ProfileStatus, TranslationKey> = {
 };
 
 // "23 / 120": characters used, as the database counts them (trimmed)
-function CharacterCount({ value, max }: { value: string; max: number }) {
+function CharacterCount({
+  value,
+  max,
+}: Readonly<{ value: string; max: number }>) {
   const length = value.trim().length;
   return (
     <Text style={[styles.count, length > max && styles.countOver]}>
@@ -63,7 +66,7 @@ export function ProfileDraftEditor({
   onDiscard,
   isDiscarding = false,
   discardFailed = false,
-}: ProfileDraftEditorProps) {
+}: Readonly<ProfileDraftEditorProps>) {
   const { t } = useTranslation();
   const { form, errors, isDirty, updateField, submit } = useProfileForm({
     initialForm: {

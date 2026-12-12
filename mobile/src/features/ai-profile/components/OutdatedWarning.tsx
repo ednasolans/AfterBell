@@ -8,7 +8,9 @@ type OutdatedWarningProps = {
 
 // Same amber tones as the draft badge (ProfileStatusBadge)
 // Shown when the technical sheet changed after the AI wrote the profile
-export function OutdatedWarning({ onRegenerate }: OutdatedWarningProps) {
+export function OutdatedWarning({
+  onRegenerate,
+}: Readonly<OutdatedWarningProps>) {
   const { t } = useTranslation();
   return (
     <View style={styles.card} accessibilityRole="alert">

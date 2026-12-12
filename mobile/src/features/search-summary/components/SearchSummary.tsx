@@ -16,7 +16,10 @@ type SearchSummaryProps = {
 // Short AI summary above the search results. The results never wait for it:
 // while it loads there is a placeholder, and if there is no summary the block
 // disappears without an error.
-export function SearchSummary({ filters, enabled }: SearchSummaryProps) {
+export function SearchSummary({
+  filters,
+  enabled,
+}: Readonly<SearchSummaryProps>) {
   const { t } = useTranslation();
   const summary = useSearchSummary(filters, enabled);
 

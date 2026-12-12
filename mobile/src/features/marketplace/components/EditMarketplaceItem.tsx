@@ -10,7 +10,10 @@ import { MarketplaceItemForm } from "./MarketplaceItemForm";
 
 type EditMarketplaceItemProps = { id: string; onSaved?: () => void };
 
-export function EditMarketplaceItem({ id, onSaved }: EditMarketplaceItemProps) {
+export function EditMarketplaceItem({
+  id,
+  onSaved,
+}: Readonly<EditMarketplaceItemProps>) {
   const { t } = useTranslation();
   const item = useMarketplaceItem(id);
   const updateItem = useUpdateMarketplaceItem();

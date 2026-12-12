@@ -44,7 +44,7 @@ export function MarketplaceItemForm({
   isSaving,
   saveError,
   onSaved,
-}: MarketplaceItemFormProps) {
+}: Readonly<MarketplaceItemFormProps>) {
   const { t } = useTranslation();
   const categories = useCategories();
   const { form, updateField, fillEmptyFields, errors, submit } =
