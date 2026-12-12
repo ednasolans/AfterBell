@@ -28,6 +28,7 @@ const REQUEST: ReceivedEnrolmentRequest = {
   message: null,
   status: "pending",
   createdAt: "2027-07-01T10:00:00Z",
+  paidAt: null,
 };
 
 const PLACES: ActivityPlaces[] = [

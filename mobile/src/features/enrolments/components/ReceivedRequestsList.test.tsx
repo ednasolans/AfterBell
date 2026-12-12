@@ -39,6 +39,7 @@ const PENDING: ReceivedEnrolmentRequest = {
   message: "She loves water",
   status: "pending",
   createdAt: "2027-07-01T10:00:00Z",
+  paidAt: null,
 };
 
 const ACCEPTED: ReceivedEnrolmentRequest = {
@@ -99,6 +100,23 @@ describe("ReceivedRequestsList", () => {
     ).toHaveLength(2);
     expect(screen.getByText("She loves water")).toBeOnTheScreen();
     expect(screen.getByText("Pau · 10 years old")).toBeOnTheScreen();
+  });
+
+  it("shows which enrolments are paid", async () => {
+    jest
+      .mocked(fetchReceivedEnrolmentRequests)
+      .mockResolvedValue([
+        PENDING,
+        ACCEPTED,
+        { ...ACCEPTED, id: "r3", paidAt: "2027-07-03T10:00:00Z" },
+      ]);
+    await renderList();
+
+    expect(
+      await screen.findByText(`Paid on ${formatDate("2027-07-03")}`),
+    ).toBeOnTheScreen();
+    // Only the paid one: the pending and the accepted unpaid have no badge
+    expect(screen.getAllByText(/^Paid on/)).toHaveLength(1);
   });
 
   it("only offers accept and reject for pending requests", async () => {
