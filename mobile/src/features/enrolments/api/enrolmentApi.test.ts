@@ -85,16 +85,29 @@ describe("fetchMyEnrolmentRequests", () => {
         activityId: "a1",
         activityTitle: "Swimming",
         activityAvailable: true,
+        activityPrice: 30,
+        activityPricePeriod: "per_month",
         familyProfileId: "anna",
         familyProfileName: "Anna",
         message: "Hello",
         status: "accepted",
         createdAt: "2027-07-01T10:00:00Z",
+        paidAt: "2027-07-03T10:00:00Z",
       },
     ]);
     expect(supabase.rpc).toHaveBeenCalledWith("my_enrolment_requests", {
       p_limit: MY_REQUESTS_LIMIT,
     });
+  });
+
+  it("maps a request that is not paid", async () => {
+    mockRpc({
+      data: [{ ...ROW, paid_at: null as unknown as string }],
+      error: null,
+    });
+
+    const [request] = await fetchMyEnrolmentRequests();
+    expect(request.paidAt).toBeNull();
   });
 
   it("throws when the function fails", async () => {
