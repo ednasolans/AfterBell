@@ -44,6 +44,16 @@ jobs:
         working-directory: mobile
         run: npm run test:coverage
 
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.9.6
+
+      - name: Edge Function tests with coverage
+        run: |
+          deno test --no-lock --allow-env --coverage=supabase/.temp/coverage --coverage-raw-data-only supabase/functions
+          deno coverage --lcov --output=supabase/.temp/coverage/lcov.info supabase/.temp/coverage
+
       - name: Cache SonarQube packages
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
