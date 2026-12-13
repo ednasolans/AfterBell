@@ -1,4 +1,5 @@
 import { type Database } from "@/lib/database.types";
+import { type PricePeriod } from "@/lib/price";
 
 import { type EnrolmentRequest, type EnrolmentStatus } from "../types";
 
@@ -11,11 +12,16 @@ export function toEnrolmentRequest(row: EnrolmentRequestRow): EnrolmentRequest {
     activityId: row.activity_id,
     activityTitle: row.activity_title,
     activityAvailable: row.activity_available,
+    activityPrice: row.activity_price,
+    // The CHECK constraint of activities guarantees a valid period
+    activityPricePeriod: row.activity_price_period as PricePeriod,
     familyProfileId: row.family_profile_id,
     familyProfileName: row.family_profile_name,
     message: row.message,
     // The CHECK constraint guarantees that status is one of ENROLMENT_STATUSES
     status: row.status as EnrolmentStatus,
     createdAt: row.created_at,
+    // The generated types say string, but it is null when not paid
+    paidAt: (row.paid_at as string | null) ?? null,
   };
 }

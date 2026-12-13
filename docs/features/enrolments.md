@@ -11,6 +11,7 @@ Families ask for a place in an activity, and the provider accepts or rejects the
 - A **full** activity does not accept new requests (team decision): a pending request that can never be accepted would only confuse the family. When someone cancels, the place is free again.
 - **One participant per accepted request.** Accepting checks the places inside a transaction that locks the activity row, so two simultaneous acceptances can never go over the maximum.
 - Statuses: `pending` → `accepted` or `rejected` (provider); `pending` or `accepted` → `cancelled` (family, which frees the place). Any other change is rejected.
+- A **paid** enrolment cannot be cancelled from the app (team decision, #175): the family talks to the provider. See [payments.md](payments.md).
 
 ### No limit of participants
 
@@ -24,10 +25,10 @@ Requests cannot be written directly: every change goes through these functions, 
 |---|---|---|
 | `send_enrolment_request(p_activity_id, p_family_profile_id, p_message?)` | Family | Creates a pending request and returns its id. The message is optional (max 1000). |
 | `cancel_enrolment_request(p_request_id)` | Family | Cancels a pending or accepted request. |
-| `my_enrolment_requests(p_limit?, p_offset?)` | Family | Its requests, newest first, with the activity title, whether it is still available, the profile name and the status. |
+| `my_enrolment_requests(p_limit?, p_offset?)` | Family | Its requests, newest first, with the activity title, whether it is still available, its price and period, the profile name, the status and when it was paid (`paid_at`, #176). |
 | `accept_enrolment_request(p_request_id)` | Provider | Accepts a pending request if there are places. |
 | `reject_enrolment_request(p_request_id)` | Provider | Rejects a pending request. |
-| `provider_enrolment_requests(p_activity_id?, p_status?, p_limit?, p_offset?)` | Provider | Requests for its activities, pending first, optionally for one activity or one status. |
+| `provider_enrolment_requests(p_activity_id?, p_status?, p_limit?, p_offset?)` | Provider | Requests for its activities, pending first, optionally for one activity or one status, with when each one was paid (`paid_at`, #176). |
 | `activity_capacity(p_activity_id)` | Anyone | `max_participants`, `taken_places` and `available_places` (both limits empty when there is no limit). |
 | `provider_activity_capacities()` | Provider | The same for every activity of the provider, with its title, in one call (#119). |
 
@@ -49,6 +50,7 @@ Lists return 20 rows by default and 100 at most.
 | `Only customer accounts can request enrolment` | A provider tries to send a request |
 | `Only pending requests can be accepted` / `rejected` | Wrong status change |
 | `Only pending or accepted requests can be cancelled` | Wrong status change |
+| `A paid enrolment cannot be cancelled` | The family cancels an enrolment it has paid (#176) |
 | `Not the activity provider` / `Not the requesting customer` | The request belongs to someone else |
 | `There are already N accepted participants` | The provider lowers the maximum below the accepted participants (#119, team decision) |
 
@@ -74,19 +76,19 @@ The code lives in `mobile/src/features/enrolments/`. The activity detail (catalo
 
 - **Activity detail:** shows the enrolled people and the places left, the family's requests for this activity with their status, and *Request enrolment*. The button is replaced by a message when the activity has finished or is full, when every profile already has a request, or when the family has no profiles (with a link to add one).
 - **Request form:** opens under the button, without leaving the detail. The family chooses one or more profiles (only those without an active request) and can write a message. One request is sent per profile; if one fails, the ones sent before are kept and the error is shown.
-- **My requests** (`/my-requests`, opened from the **Profile** tab): every request with its activity, profile, date and status, *No longer available* for activities that were unpublished or finished, and *Cancel request* with a confirmation for pending and accepted ones. It reloads when the family comes back to the screen and with pull to refresh.
+- **My requests** (`/my-requests`, opened from the **Profile** tab): every request with its activity, profile, date and status, *No longer available* for activities that were unpublished or finished, *Cancel request* with a confirmation for pending and accepted ones that are not paid, and the payment of accepted ones (*Pay*, *Free* or *Paid on …*, see [payments.md](payments.md)). It reloads when the family comes back to the screen and with pull to refresh.
 - **Statuses** have an icon and a text, so they do not rely on colour alone.
 - **Errors:** only the messages written for the family are shown (`enrolmentErrors.ts`); anything else becomes a generic text.
 
 | File | Content |
 |---|---|
 | `types.ts` | Statuses and labels, `EnrolmentRequest`, `EnrolmentProfile`, the form. |
-| `enrolmentRules.ts` | Whether an activity accepts requests (finished, full) and which profiles can still ask. |
+| `enrolmentRules.ts` | Whether an activity accepts requests (finished, full), which profiles can still ask, and the payment state of a request (`getPaymentState`). |
 | `validation.ts` | At least one profile, message up to 1000 characters. |
 | `enrolmentErrors.ts` | Which errors are shown to the family. |
 | `api/` | `fetchEnrolmentProfiles`, `fetchMyEnrolmentRequests`, `sendEnrolmentRequests`, `cancelEnrolmentRequest`. |
 | `hooks/` | Queries, mutations and the form state. |
-| `components/` | `RequestEnrolment`, `EnrolmentRequestForm`, `MyEnrolmentRequestsList`, `EnrolmentStatusBadge`. |
+| `components/` | `RequestEnrolment`, `EnrolmentRequestForm`, `MyEnrolmentRequestsList`, `EnrolmentStatusBadge`, `EnrolmentPayment`, `PaidBadge`. |
 
 `isFinished` moved from the catalog to `lib/activity.ts`, because both features need it.
 
@@ -94,7 +96,7 @@ The code lives in `mobile/src/features/enrolments/`. The activity detail (catalo
 
 The provider part also lives in `features/enrolments/`. The list of activities (activities feature) gets the counter through `renderCardFooter`; the screen `app/(provider)/activities/index.tsx` joins the two features.
 
-- **Enrolment requests** (`/requests`, a card on the provider home): every request received, pending first. Each one shows the first name and age of the profile, the activity with its places ("8 / 12" or "3 (no limit)"), the email of the family, the date, the message and the status.
+- **Enrolment requests** (`/requests`, a card on the provider home): every request received, pending first. Each one shows the first name and age of the profile, the activity with its places ("8 / 12" or "3 (no limit)"), the email of the family, the date, the message, the status and, when it is paid, *Paid on …* (see [payments.md](payments.md)).
 - **Filters** by status (All by default) and by activity, as chips. Filtering by an activity shows its places on top ("Places taken: 8 / 12 · Full").
 - **Accept / Reject** only for pending requests, after a confirmation. When the activity is full, *Accept* is disabled and the card says why; *Reject* still works. If the last place was taken in the meantime, the message of the server is shown.
 - **After answering**, the request and the counter change at once in the cache (`useAnswerEnrolmentRequest`), and then everything is read again in the background, without a loading screen. Changing a filter keeps the current list on screen while the new one loads.

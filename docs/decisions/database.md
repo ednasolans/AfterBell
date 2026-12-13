@@ -2,8 +2,7 @@
 
 ## Status
 
-Accepted. Every table in this document is implemented: `accounts`, `technical_sheets`, `addresses`, `activities`, `categories`, `languages`, `favourites`, `enrolment_requests`, `family_groups`, `family_group_members`, `family_profiles`, `provider_profiles`, `search_summary_cache`, `search_summary_requests`, `ai_recommendation_cache`, `ai_recommendation_requests`, `conversations`, `messages`, `activity_reviews`, `activity_review_photos`, `marketplace_items`, `push_tokens`, `search_interests` and `notification_log`.
-
+Accepted. Every table in this document is implemented: `accounts`, `technical_sheets`, `addresses`, `activities`, `categories`, `languages`, `favourites`, `enrolment_requests`, `family_groups`, `family_group_members`, `family_profiles`, `provider_profiles`, `search_summary_cache`, `search_summary_requests`, `ai_recommendation_cache`, `ai_recommendation_requests`, `conversations`, `messages`, `activity_reviews`, `activity_review_photos`, `marketplace_items`, `push_tokens`, `search_interests`, `notification_log` and `payments`.
 New tables (events, enrollments, favourites…) are added to this document, its diagrams and `database.dbml` in the same pull request as their migration.
 
 ## Context
@@ -36,6 +35,7 @@ erDiagram
     FAMILY_PROFILES ||--o{ FAVOURITES : "family_profile_id"
     ACTIVITIES ||--o{ ENROLMENT_REQUESTS : "activity_id"
     ACCOUNTS ||--o{ ENROLMENT_REQUESTS : "customer_id"
+    ENROLMENT_REQUESTS ||--o{ PAYMENTS : "enrolment_request_id"
     ACCOUNTS ||--o{ MARKETPLACE_ITEMS : "seller_id"
     CATEGORIES ||--o{ MARKETPLACE_ITEMS : "category (name)"
     ACCOUNTS ||--o{ PUSH_TOKENS : "account_id"
@@ -94,7 +94,7 @@ erDiagram
         bool is_tutor
         text_array target_age_ranges
         jsonb schedule "list of slots, optional unless whole_year"
-        numeric price
+        numeric price "0 (free) or >= 0.50"
         text price_period
         int max_participants "1 to 1000, empty only with no limit"
         bool unlimited_participants "true only on purpose"
@@ -128,6 +128,18 @@ erDiagram
         uuid family_profile_id FK
         text message "optional, max 1000"
         text status "pending | accepted | rejected | cancelled"
+        timestamptz created_at
+        timestamptz updated_at "set by a trigger"
+    }
+    PAYMENTS {
+        uuid id PK
+        uuid enrolment_request_id FK
+        integer amount_cents ">= 50, from the activity price"
+        text currency "eur"
+        text price_period "the period that is paid"
+        text stripe_payment_intent_id UK
+        text status "pending | succeeded"
+        timestamptz paid_at "set by the webhook"
         timestamptz created_at
         timestamptz updated_at "set by a trigger"
     }
@@ -360,6 +372,23 @@ The source of truth is always the migrations in `supabase/migrations/`. To see t
 | **Opt-in = having a push token** | A `notifications_enabled` column | The consent screen (C1.6) registers the token only after the user accepts; turning notifications off deletes the tokens. One fact lives in one place. |
 | **The limit of 1 notification per day is a `UNIQUE (account_id, sent_on)` constraint** | Counting rows in the Edge Function | notify-new-activity inserts the log row before sending; when two activities are published at the same time, only one insert wins, without locks. `sent_on` is the day in `Europe/Madrid`, so the limit resets at local midnight. |
 | **`notification_log` has no client access** | Readable by its owner | Like `search_summary_requests`: no screen needs it. Start closed. |
+
+### Payments (C4)
+
+| Decision | Alternatives considered | Why |
+|---|---|---|
+| **A payment is one period of the activity price** (for example, the first month), stored in cents with its period | The whole course / recurring payments (Stripe Subscriptions) | Team decision (#175): it is enough for the demo, and the table keeps what was charged even if the price changes later. Subscriptions are future work. |
+| **Only the Edge Functions write payments** (service role); families and providers only read them | Inserting from the app | The amount comes from the database and the enrolment is paid only when the webhook has verified the Stripe signature, never because the app says so. |
+| **The payment status is not a column of `enrolment_requests`**: an enrolment is paid when it has a `succeeded` payment (`enrolment_paid_at`) | A `payment_status` column on the enrolment | One fact lives in one place: the two can never disagree. The lists return `paid_at`. |
+| **Two statuses: `pending` and `succeeded`** | Also `failed` | A declined card leaves the PaymentIntent open and Stripe lets the family try again with it; the PaymentSheet shows the error. |
+| **At most one pending and one succeeded payment per enrolment** (partial unique indexes) | Checking it only in the Edge Function | Paying twice is impossible even with two taps at the same time, and the open PaymentIntent is reused. |
+| **A paid enrolment cannot be cancelled from the app** (`cancel_enrolment_request`) | Cancelling without refund / with an automatic refund | Team decision (#175): the family talks to the provider. Refunds are future work. |
+| **The payments go with their enrolment** (`ON DELETE CASCADE`) | Keeping them / blocking the deletion | Stripe keeps the record of every charge; the app only needs the payments of enrolments that exist. |
+| **Free activities are not paid** | A payment of 0 | Stripe does not accept less than 0.50 €, so `amount_cents >= 50`. |
+| **An activity costs 0 (free) or at least 0.50 €** (`activity_price_is_valid`, #177) | Allowing any price and paying small ones outside the app | Team decision: every price can be charged in the app, so there is no case of "it cannot be paid". The form checks the same rule. |
+| **The rules to pay are in `prepare_enrolment_payment`**, called with the family's session | Checking them in the Edge Function with the service role | The function checks `auth.uid()` like the enrolment functions do, and the rules are tested in SQL. The Edge Function only talks to Stripe and writes the payment. |
+| **The webhook marks a payment with `mark_payment_succeeded`**, only for the service role, and it is idempotent (#178) | Updating the row directly from the Edge Function | Stripe can send an event more than once: the function locks the payment, does nothing if it is already paid, and reports unknown and duplicate payments instead of failing, so Stripe does not retry them forever. |
+| **The paid amount is the one Stripe charged** (`amount_received`) | Rejecting a payment whose amount differs | The provider can change the price while the family pays; the table must match what was really charged. |
 
 ### Families
 

@@ -3,6 +3,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 
 import AuthGate from "@/features/auth/AuthGate";
 import { AuthProvider, useAccount } from "@/features/auth/useAccount";
+import { PaymentsProvider } from "@/features/payments/PaymentsProvider";
 import { useCategories } from "@/lib/useCategories";
 import { CategoryCatalogue } from "@/lib/useCategoryLabels";
 import { queryClient } from "@/lib/queryClient";
@@ -28,24 +29,26 @@ function SessionLanguage({ children }: Readonly<{ children: ReactNode }>) {
 export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <SessionLanguage>
-          <AuthGate>
-            <Stack>
-              <Stack.Screen name="index" options={{ headerShown: false }} />
-              <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-              <Stack.Screen
-                name="(customer)"
-                options={{ headerShown: false }}
-              />
-              <Stack.Screen
-                name="(provider)"
-                options={{ headerShown: false }}
-              />
-            </Stack>
-          </AuthGate>
-        </SessionLanguage>
-      </AuthProvider>
+      <PaymentsProvider>
+        <AuthProvider>
+          <SessionLanguage>
+            <AuthGate>
+              <Stack>
+                <Stack.Screen name="index" options={{ headerShown: false }} />
+                <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+                <Stack.Screen
+                  name="(customer)"
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="(provider)"
+                  options={{ headerShown: false }}
+                />
+              </Stack>
+            </AuthGate>
+          </SessionLanguage>
+        </AuthProvider>
+      </PaymentsProvider>
     </QueryClientProvider>
   );
 }

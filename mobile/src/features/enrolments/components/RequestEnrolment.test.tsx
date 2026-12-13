@@ -31,11 +31,14 @@ const REQUEST: EnrolmentRequest = {
   activityId: "a1",
   activityTitle: "Swimming",
   activityAvailable: true,
+  activityPrice: 30,
+  activityPricePeriod: "per_month",
   familyProfileId: "anna",
   familyProfileName: "Anna",
   message: null,
   status: "pending",
   createdAt: "2027-07-01T10:00:00Z",
+  paidAt: null,
 };
 
 function mockData(profiles = PROFILES, requests: EnrolmentRequest[] = []) {
