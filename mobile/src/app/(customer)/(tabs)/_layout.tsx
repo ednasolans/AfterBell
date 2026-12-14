@@ -52,8 +52,14 @@ function ProfileHeaderRight() {
   );
 }
 
+// The header leaves no margin on the right: 16 is the one of the content
 const styles = StyleSheet.create({
-  profileHeaderRight: { flexDirection: "row", alignItems: "center", gap: 8 },
+  profileHeaderRight: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginRight: 16,
+  },
 });
 
 // Main navigation of the customer area. Detail screens are in the parent
