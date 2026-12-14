@@ -134,4 +134,32 @@ describe("event cards", () => {
     expect(screen.getByText("Event")).toBeOnTheScreen();
     expect(screen.queryByText(/undefined|null/)).not.toBeOnTheScreen();
   });
+
+  it("shows the average rating of the activity", async () => {
+    await render(
+      <ActivityCard
+        activity={ACTIVITY}
+        onEdit={jest.fn()}
+        onDelete={jest.fn()}
+        isDeleting={false}
+        rating={{ averageRating: 4.3, reviewCount: 12 }}
+      />,
+    );
+
+    expect(screen.getByText("4,3 (12)")).toBeOnTheScreen();
+  });
+
+  it("says that the activity has no reviews", async () => {
+    await render(
+      <ActivityCard
+        activity={ACTIVITY}
+        onEdit={jest.fn()}
+        onDelete={jest.fn()}
+        isDeleting={false}
+        rating={null}
+      />,
+    );
+
+    expect(screen.getByText("No reviews")).toBeOnTheScreen();
+  });
 });

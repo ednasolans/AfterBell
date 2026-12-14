@@ -1,8 +1,6 @@
-import {
-  ITEM_NOT_EDITABLE_ERROR,
-  PHOTO_UPLOAD_ERROR,
-  toSaveErrorMessage,
-} from "./saveErrors";
+import { PHOTO_UPLOAD_ERROR } from "@/lib/photos";
+
+import { ITEM_NOT_EDITABLE_ERROR, toSaveErrorMessage } from "./saveErrors";
 
 describe("toSaveErrorMessage", () => {
   it("returns null when there is no error", () => {

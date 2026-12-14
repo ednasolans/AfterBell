@@ -12,7 +12,12 @@ import {
 } from "@/test-utils/recommendationFixtures";
 
 import { fetchRecommendations } from "../api/fetchRecommendations";
+import { fetchActivityRatings } from "@/lib/activityRatings";
 import { RecommendationsList } from "./RecommendationsList";
+
+jest.mock("@/lib/activityRatings", () => ({
+  fetchActivityRatings: jest.fn().mockResolvedValue(new Map()),
+}));
 
 jest.mock("../api/fetchRecommendations", () => ({
   fetchRecommendations: jest.fn(),
@@ -122,5 +127,25 @@ describe("RecommendationsList", () => {
     const list = await screen.findByTestId("recommendations-list");
     await fireEvent(list, "refresh");
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("shows the average rating of an activity", async () => {
+    fetchMock.mockResolvedValue(makePage());
+    jest
+      .mocked(fetchActivityRatings)
+      .mockResolvedValue(
+        new Map([["activity-1", { averageRating: 4.3, reviewCount: 12 }]]),
+      );
+    await renderList();
+
+    expect(await screen.findByText("4,3 (12)")).toBeOnTheScreen();
+  });
+
+  it("says that an activity has no reviews", async () => {
+    fetchMock.mockResolvedValue(makePage());
+    jest.mocked(fetchActivityRatings).mockResolvedValue(new Map());
+    await renderList();
+
+    expect(await screen.findByText("No reviews")).toBeOnTheScreen();
   });
 });

@@ -1,4 +1,5 @@
 import { type TranslationKey } from "@/lib/i18n/i18n";
+import { type ItemPhoto } from "@/lib/photos";
 
 export const MARKETPLACE_ITEM_TYPES = [
   "clothing",
@@ -46,19 +47,8 @@ export const MARKETPLACE_ITEM_STATUS_LABEL_KEYS: Record<
   TranslationKey
 > = { published: "published", sold: "itemSold" };
 
-// The only formats the bucket marketplace-photos accepts
-export const PHOTO_MIME_TYPES = [
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-] as const;
-export type PhotoMimeType = (typeof PHOTO_MIME_TYPES)[number];
-
-// A photo already in the bucket, identified by its path
-export type SavedPhoto = { kind: "saved"; path: string };
-// A photo picked on the phone, not uploaded yet
-export type NewPhoto = { kind: "new"; uri: string; mimeType: PhotoMimeType };
-export type ItemPhoto = SavedPhoto | NewPhoto;
+// Same bucket as the migration create_marketplace_items
+export const MARKETPLACE_PHOTOS_BUCKET = "marketplace-photos";
 
 // What the user fills in: null means "not chosen yet"
 export interface MarketplaceItemForm {

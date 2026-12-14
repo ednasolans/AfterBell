@@ -43,4 +43,28 @@ describe("MapPreviewCard", () => {
 
     expect(onPress).toHaveBeenCalledTimes(1);
   });
+
+  it("shows the average rating of the activity", async () => {
+    await render(
+      <MapPreviewCard
+        activity={MAP_ACTIVITY}
+        rating={{ averageRating: 4.3, reviewCount: 12 }}
+        onPress={jest.fn()}
+      />,
+    );
+
+    expect(screen.getByText("4,3 (12)")).toBeTruthy();
+  });
+
+  it("says that the activity has no reviews", async () => {
+    await render(
+      <MapPreviewCard
+        activity={MAP_ACTIVITY}
+        rating={null}
+        onPress={jest.fn()}
+      />,
+    );
+
+    expect(screen.getByText("No reviews")).toBeTruthy();
+  });
 });

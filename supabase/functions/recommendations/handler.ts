@@ -4,6 +4,20 @@
 // clear status when data is missing. Dependencies are passed in so it can be
 // tested without Supabase. index.ts connects the real ones.
 
+import {
+  type ActivityRow,
+  joinActivities,
+  type RecommendOutcome,
+} from "../_shared/recommendationCandidates.ts";
+
+// The tests and the repository import these types from here
+export type {
+  ActivityRow,
+  MatchedProfile,
+  RecommendationRow,
+  RecommendOutcome,
+} from "../_shared/recommendationCandidates.ts";
+
 export const DEFAULT_LIMIT = 20;
 // recommend_activities() returns at most 50 rows and one more is asked for to
 // know whether there is a next page, so the maximum must stay below 50.
@@ -19,27 +33,6 @@ export type RecommendationStatus =
   | "NO_CITY"
   | "NO_PROFILES"
   | "INCOMPLETE_PROFILES";
-
-export interface MatchedProfile {
-  id: string;
-  first_name: string;
-}
-
-/** A row of recommend_activities(). */
-export interface RecommendationRow {
-  activity_id: string;
-  matched_profiles: MatchedProfile[];
-  matched_count: number;
-  distance_meters: number | null;
-}
-
-/** An activity as the other customer endpoints return it: a row of `activities`. */
-export type ActivityRow = { id: string } & Record<string, unknown>;
-
-/** What recommend_activities() answered: rows, or the data the customer lacks. */
-export type RecommendOutcome =
-  | { kind: "rows"; rows: RecommendationRow[] }
-  | { kind: "missing"; status: Exclude<RecommendationStatus, "OK" | "NO_MATCHES"> };
 
 /** Data access with the caller's session, so RLS applies. */
 export interface RecommendationsRepository {
@@ -136,22 +129,6 @@ function defaultLog(event: RecommendationsLogEvent): void {
   console.log(JSON.stringify({ fn: "recommendations", ...event }));
 }
 
-/** Joins the activities with the rows, in the order of the rows. */
-function toItems(rows: RecommendationRow[], activities: ActivityRow[]) {
-  const byId = new Map(activities.map((activity) => [activity.id, activity]));
-  return rows.flatMap((row) => {
-    const activity = byId.get(row.activity_id);
-    // RLS could hide an activity between the two queries: it is skipped
-    if (!activity) return [];
-    return [{
-      activity,
-      matched_profiles: row.matched_profiles,
-      matched_count: row.matched_count,
-      distance_meters: row.distance_meters,
-    }];
-  });
-}
-
 export async function handleRequest(req: Request, deps: Deps): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS_HEADERS });
   if (req.method !== "POST") {
@@ -185,7 +162,7 @@ export async function handleRequest(req: Request, deps: Deps): Promise<Response>
     const page = outcome.rows.slice(0, limit);
     const hasMore = outcome.rows.length > limit;
     const activities = page.length === 0 ? [] : await deps.repo.fetchActivities(page.map((row) => row.activity_id));
-    const items = toItems(page, activities);
+    const items = joinActivities(page, activities);
     // An empty first page is "nothing fits"; an empty later page is only the end of the list
     const noMatches = items.length === 0 && offset === 0;
     return reply(noMatches ? "no_matches" : "ok", 200, {

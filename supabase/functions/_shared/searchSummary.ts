@@ -42,7 +42,7 @@ export interface ResultForSummary {
   price_period: string;
 }
 
-const PRICE_PERIOD_LABELS: Record<string, string> = {
+export const PRICE_PERIOD_LABELS: Record<string, string> = {
   per_hour: "per hour",
   per_day: "per day",
   per_week: "per week",
@@ -142,7 +142,7 @@ export function buildSummaryMessages(
 
 // Things a summary of activities never needs, and that an injected
 // instruction would add: links, contact data, markup and calls to action.
-const FORBIDDEN_CONTENT: [RegExp, string][] = [
+export const FORBIDDEN_CONTENT:[RegExp, string][] = [
   [/https?:\/\/|www\.|\.(com|net|org|es|cat)\b/i, "a link"],
   [/[\w.+-]+@[\w-]+\.[\w.]+/, "an e-mail address"],
   [/(\+?\d[\s-]?){9,}/, "a phone number"],

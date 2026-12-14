@@ -18,6 +18,9 @@ import {
   formatScheduleSummary,
 } from "@/lib/activityFormat";
 import { activityImage } from "@/lib/activityVisuals";
+import { type ActivityRating } from "@/lib/ratings";
+
+import { RatingSummary } from "./RatingSummary";
 
 // What the card shows. The favourites list only has these fields, because
 // customers cannot read activities that are no longer published.
@@ -43,8 +46,12 @@ type CustomerActivityCardProps = {
   schedule?: readonly TimeSlot[];
   // Names of the family profiles the activity fits (recommendations)
   suitableFor?: readonly string[];
+  // Extra content under the chips, e.g. why an activity is recommended
+  footer?: ReactNode;
   // A button drawn over the image, e.g. the favourite heart (another feature)
   accessory?: ReactNode;
+  // undefined: not known yet (nothing is shown); null: no reviews
+  rating?: ActivityRating | null;
   onPress: () => void;
 };
 
@@ -55,7 +62,9 @@ export function CustomerActivityCard({
   unavailable = false,
   schedule = [],
   suitableFor = [],
+  footer,
   accessory,
+  rating,
   onPress,
 }: Readonly<CustomerActivityCardProps>) {
   const { colors } = useTheme();
@@ -108,6 +117,7 @@ export function CustomerActivityCard({
         </View>
         <View style={styles.body}>
           <Text style={styles.title}>{activity.title}</Text>
+          <RatingSummary rating={rating} />
           {activity.type === "event" ? (
             <Text style={styles.typeLabel}>
               {t(ACTIVITY_TYPE_LABEL_KEYS[activity.type])}
@@ -140,6 +150,7 @@ export function CustomerActivityCard({
             {times ? <IconChip icon="time-outline" text={times} /> : null}
             {dates ? <IconChip icon="calendar-outline" text={dates} /> : null}
           </View>
+          {footer}
         </View>
       </Pressable>
       {accessory ? <View style={styles.accessory}>{accessory}</View> : null}

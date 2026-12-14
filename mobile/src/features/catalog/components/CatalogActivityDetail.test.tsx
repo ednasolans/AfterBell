@@ -14,8 +14,13 @@ import {
 import { fetchProviderTranslation } from "../api/fetchProviderTranslation";
 import { type CatalogActivityDetail as Detail } from "../types";
 import { CatalogActivityDetail } from "./CatalogActivityDetail";
+import { fetchActivityRatings } from "@/lib/activityRatings";
 
 const mockFetch = jest.fn();
+
+jest.mock("@/lib/activityRatings", () => ({
+  fetchActivityRatings: jest.fn().mockResolvedValue(new Map()),
+}));
 
 jest.mock("../api/fetchProviderTranslation", () => ({
   fetchProviderTranslation: jest.fn().mockResolvedValue(null),
@@ -369,5 +374,20 @@ describe("CatalogActivityDetail", () => {
     expect(
       await findByLabelText("Save Saturday workshop in favourites"),
     ).toBeTruthy();
+  });
+
+  it("shows the average rating under the title", async () => {
+    mockFetch.mockResolvedValue(makeDetail());
+    jest
+      .mocked(fetchActivityRatings)
+      .mockResolvedValue(
+        new Map([["a1", { averageRating: 4.3, reviewCount: 12 }]]),
+      );
+
+    const { findByText } = await renderWithQuery(
+      <CatalogActivityDetail id="a1" />,
+    );
+
+    expect(await findByText("4,3 · 12 reviews")).toBeTruthy();
   });
 });

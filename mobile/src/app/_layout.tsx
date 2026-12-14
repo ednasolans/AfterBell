@@ -3,6 +3,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 
 import AuthGate from "@/features/auth/AuthGate";
 import { AuthProvider, useAccount } from "@/features/auth/useAccount";
+import { PaymentsProvider } from "@/features/payments/PaymentsProvider";
 import { useCategories } from "@/lib/useCategories";
 import { CategoryCatalogue } from "@/lib/useCategoryLabels";
 import { queryClient } from "@/lib/queryClient";
@@ -32,13 +33,15 @@ export default function RootLayout() {
     <ThemeProvider>
       <ThemedStatusBar />
       <QueryClientProvider client={queryClient}>
-        <AuthProvider>
-          <SessionLanguage>
-            <AuthGate>
-              <RootStack />
-            </AuthGate>
-          </SessionLanguage>
-        </AuthProvider>
+        <PaymentsProvider>
+          <AuthProvider>
+            <SessionLanguage>
+              <AuthGate>
+                <RootStack />
+              </AuthGate>
+            </SessionLanguage>
+          </AuthProvider>
+        </PaymentsProvider>
       </QueryClientProvider>
     </ThemeProvider>
   );

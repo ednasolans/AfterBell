@@ -1,9 +1,8 @@
 import { useTranslation } from "react-i18next";
-import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, View } from "react-native";
 
+import { AiLabel } from "@/components/AiLabel";
 import { type ThemeColors } from "@/theme/palettes";
-import { useTheme } from "@/theme/ThemeProvider";
 import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { useSearchSummary } from "../hooks/useSearchSummary";
@@ -14,18 +13,6 @@ type SearchSummaryProps = {
   // True when the results are loaded and there is at least one
   enabled: boolean;
 };
-
-function AiLabel() {
-  const { colors } = useTheme();
-  const styles = useThemedStyles(createStyles);
-  const { t } = useTranslation();
-  return (
-    <View style={styles.label}>
-      <Ionicons name="sparkles-outline" size={14} color={colors.primaryDark} />
-      <Text style={styles.labelText}>{t("aiSummary")}</Text>
-    </View>
-  );
-}
 
 // Short AI summary above the search results. The results never wait for it:
 // while it loads there is a placeholder, and if there is no summary the block
@@ -46,7 +33,7 @@ export function SearchSummary({ filters, enabled }: SearchSummaryProps) {
         accessible
         accessibilityLabel={t("writingAnAiSummaryOfTheResults")}
       >
-        <AiLabel />
+        <AiLabel text={t("aiSummary")} />
         <View style={styles.line} />
         <View style={[styles.line, styles.shortLine]} />
       </View>
@@ -59,7 +46,7 @@ export function SearchSummary({ filters, enabled }: SearchSummaryProps) {
 
   return (
     <View style={styles.card}>
-      <AiLabel />
+      <AiLabel text={t("aiSummary")} />
       <Text style={styles.text}>{summary.data.summary}</Text>
       <Text style={styles.note}>{t("writtenByAiFromTheseResultsCheck")}</Text>
     </View>
@@ -77,8 +64,6 @@ const createStyles = (colors: ThemeColors) =>
       borderColor: colors.border,
       backgroundColor: colors.primarySoft,
     },
-    label: { flexDirection: "row", alignItems: "center", gap: 5 },
-    labelText: { color: colors.primaryDark, fontSize: 12, fontWeight: "800" },
     text: { color: colors.text, lineHeight: 21 },
     note: { color: colors.textMuted, fontSize: 12, fontStyle: "italic" },
     line: {

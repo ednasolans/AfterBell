@@ -1,5 +1,6 @@
 import { randomUUID } from "expo-crypto";
 
+import { PHOTO_UPLOAD_ERROR } from "@/lib/photos";
 import { supabase } from "@/lib/supabase";
 import {
   MARKETPLACE_ITEM,
@@ -11,7 +12,7 @@ import {
   type QueryBuilderMock,
 } from "@/test-utils/supabaseQueryMock";
 
-import { ITEM_NOT_EDITABLE_ERROR, PHOTO_UPLOAD_ERROR } from "../saveErrors";
+import { ITEM_NOT_EDITABLE_ERROR } from "../saveErrors";
 import { changeMarketplaceItemStatus } from "./changeMarketplaceItemStatus";
 import { createMarketplaceItem } from "./createMarketplaceItem";
 import { deleteMarketplaceItem } from "./deleteMarketplaceItem";

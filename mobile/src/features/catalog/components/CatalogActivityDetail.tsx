@@ -7,7 +7,9 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { ErrorView } from "@/components/ErrorView";
 import { LoadingView } from "@/components/LoadingView";
+import { RatingSummary } from "@/components/RatingSummary";
 import { isFinished } from "@/lib/activity";
+import { ratingOf, useActivityRatings } from "@/lib/useActivityRatings";
 import { type ThemeColors } from "@/theme/palettes";
 import { useThemedStyles } from "@/theme/useThemedStyles";
 
@@ -45,6 +47,7 @@ export function CatalogActivityDetail({
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const query = useCatalogActivity(id);
+  const ratings = useActivityRatings([id]);
 
   if (query.isPending) {
     return <LoadingView />;
@@ -78,6 +81,7 @@ export function CatalogActivityDetail({
           isFavourite={isFavourite}
         />
       </View>
+      <RatingSummary variant="full" rating={ratingOf(ratings, id)} />
       {activity.description ? (
         <Text style={styles.description}>{activity.description}</Text>
       ) : null}

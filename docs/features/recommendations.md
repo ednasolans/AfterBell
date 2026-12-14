@@ -7,6 +7,9 @@ not call it directly: it uses the Edge Function `recommendations` (#107), which
 adds the activity data, the pagination and a clear status when data is missing.
 The app shows them on the home of the customer (#108).
 
+The AI version, which reorders the first candidates and explains each one, is
+the Edge Function `ai-recommendations` (#190): see [ai-recommendations.md](ai-recommendations.md).
+
 ## API: `recommend_activities(p_limit, p_offset, p_profile_id)`
 
 No family or town is passed: the family is always the one of the logged-in
@@ -109,7 +112,8 @@ a customer lacking both is told about the town first.
   town or an activity changes. A short cache lives in the app instead: TanStack
   Query keeps a page for 5 minutes (`RECOMMENDATIONS_STALE_MS`), so showing the
   screen again does not recalculate anything. The cache is per device and is
-  cleared on logout.
+  cleared on logout. `ai-recommendations` has its own cache, per user: see
+  [ai-recommendations.md](ai-recommendations.md).
   The app invalidates `recommendationKeys.all` whenever a family profile is
   created, edited or deleted and whenever the town is saved (#108), so the list
   is never older than the family data.
@@ -232,6 +236,7 @@ No new index. The filters use the ones that exist: `activities_target_age_ranges
 | `supabase/migrations/20261120120000_recommend_activities_for_family.sql`              | `age_bracket()` and the new `recommend_activities()` (the first version had no callers) |
 | `supabase/migrations/20261120192014_prioritise_active_profile_in_recommendations.sql` | `p_profile_id`: the active profile first among activities that fit as many profiles     |
 | `supabase/tests/recommendations.sql`                                                  | SQL tests (rolled back)                                                                 |
+| `supabase/functions/_shared/recommendationCandidates.ts` | Calls `recommend_activities`, reads the activities and joins them; shared with `ai-recommendations` |
 | `supabase/functions/recommendations/`                                                 | The Edge Function (`handler.ts` logic, `repository.ts` Supabase calls, `index.ts`)      |
 | `supabase/functions/tests/recommendations.test.ts`                                    | Deno tests of the handler, with fake dependencies                                       |
 | `supabase/tests/recommendations_endpoint.sh`                                          | Integration test with real sessions (login, JWT, RLS and the SQL function)              |

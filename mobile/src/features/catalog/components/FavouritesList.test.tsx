@@ -1,6 +1,8 @@
 import { act, fireEvent, waitFor } from "@testing-library/react-native";
 import { Alert } from "react-native";
 
+import { fetchActivityRatings } from "@/lib/activityRatings";
+
 import {
   makeActivity,
   makeFavourite,
@@ -11,6 +13,10 @@ import { FavouritesList } from "./FavouritesList";
 
 const mockFetch = jest.fn();
 const mockRemoveFavourite = jest.fn();
+
+jest.mock("@/lib/activityRatings", () => ({
+  fetchActivityRatings: jest.fn().mockResolvedValue(new Map()),
+}));
 
 jest.mock("../api/fetchFavourites", () => ({
   fetchFavourites: (profileId: string) => mockFetch(profileId),
@@ -169,5 +175,39 @@ describe("FavouritesList", () => {
     });
 
     await waitFor(() => expect(mockFetch).toHaveBeenCalledTimes(2));
+  });
+
+  it("shows the average rating of an available favourite", async () => {
+    jest
+      .mocked(fetchActivityRatings)
+      .mockResolvedValue(
+        new Map([["a1", { averageRating: 4.3, reviewCount: 12 }]]),
+      );
+    mockFetch.mockResolvedValue([makeFavourite()]);
+
+    const { findByText } = await renderList();
+
+    expect(await findByText("4,3 (12)")).toBeTruthy();
+  });
+
+  it("does not ask for the rating of a favourite that is no longer available", async () => {
+    jest.mocked(fetchActivityRatings).mockResolvedValue(new Map());
+    mockFetch.mockResolvedValue([
+      makeFavourite(),
+      makeFavourite({
+        activity: makeActivity({ id: "a2", title: "Old camp" }),
+        available: false,
+      }),
+    ]);
+
+    const { findByText, getByText, queryAllByText } = await renderList();
+
+    expect(await findByText("Old camp")).toBeTruthy();
+    await waitFor(() =>
+      expect(fetchActivityRatings).toHaveBeenCalledWith(["a1"]),
+    );
+    expect(getByText("Not available")).toBeTruthy();
+    // Only the available favourite says that it has no reviews
+    await waitFor(() => expect(queryAllByText("No reviews")).toHaveLength(1));
   });
 });

@@ -14,6 +14,9 @@ import { EditMarketplaceItem } from "./EditMarketplaceItem";
 jest.mock("../api/generateListingFromPhoto", () => ({
   generateListingFromPhoto: jest.fn(),
 }));
+jest.mock("../api/removePhotoBackground", () => ({
+  photoWithoutBackground: jest.fn(),
+}));
 
 jest.mock("../api/fetchMarketplaceItem", () => ({
   fetchMarketplaceItem: jest.fn(),
@@ -21,10 +24,13 @@ jest.mock("../api/fetchMarketplaceItem", () => ({
 jest.mock("../api/updateMarketplaceItem", () => ({
   updateMarketplaceItem: jest.fn(),
 }));
+jest.mock("@/lib/photoStorage", () => ({
+  photoUrl: (_bucket: string, path: string) => `https://cdn.test/${path}`,
+}));
 jest.mock("../api/photoStorage", () => ({
   photoUrl: (path: string) => `https://cdn.test/${path}`,
 }));
-jest.mock("../photoPicker", () => ({
+jest.mock("@/lib/photoPicker", () => ({
   pickFromLibrary: jest.fn(),
   takePhoto: jest.fn(),
 }));

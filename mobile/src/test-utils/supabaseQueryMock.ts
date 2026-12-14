@@ -8,6 +8,7 @@ const BUILDER_METHODS = [
   "eq",
   "in",
   "order",
+  "limit",
   "single",
   "maybeSingle",
 ] as const;

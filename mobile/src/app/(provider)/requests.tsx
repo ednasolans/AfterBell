@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { Stack, useLocalSearchParams } from "expo-router";
+import { router, Stack, useLocalSearchParams } from "expo-router";
 
+import { EnrolmentChatButton } from "@/features/chat/components/StartChatButton";
 import { ReceivedRequestsList } from "@/features/enrolments/components/ReceivedRequestsList";
 
 export default function EnrolmentRequestsScreen() {
@@ -11,7 +12,20 @@ export default function EnrolmentRequestsScreen() {
   return (
     <>
       <Stack.Screen options={{ title: t("enrolmentRequests") }} />
-      <ReceivedRequestsList initialActivityId={activityId ?? null} />
+      <ReceivedRequestsList
+        initialActivityId={activityId ?? null}
+        renderChatAction={(requestId) => (
+          <EnrolmentChatButton
+            sourceId={requestId}
+            onOpen={(id) =>
+              router.push({
+                pathname: "/request-conversations/[id]",
+                params: { id },
+              })
+            }
+          />
+        )}
+      />
     </>
   );
 }

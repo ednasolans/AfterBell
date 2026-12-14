@@ -13,6 +13,9 @@ import {
   ListingValidationError,
   parseListing,
 } from "../_shared/listingFromPhoto.ts";
+import { type ImageMimeType, isBase64Image, isImageMimeType } from "../_shared/photoInput.ts";
+
+export { IMAGE_MAX_BASE64_CHARS } from "../_shared/photoInput.ts";
 
 /**
  * READY: listing included. NOT_RECOGNISED: no clear item in the photo.
@@ -25,12 +28,6 @@ export type ListingStatus = "READY" | "NOT_RECOGNISED" | "UNAVAILABLE" | "RATE_L
 export const LISTING_TIMEOUT_MS = 15_000;
 /** The same photo reuses the answer for a week. */
 export const CACHE_TTL_MS = 7 * 24 * 60 * 60_000;
-// Same formats and size as the bucket marketplace-photos (5 MB)
-export const IMAGE_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
-export const IMAGE_MAX_BASE64_CHARS = Math.ceil((5 * 1024 * 1024) / 3) * 4;
-const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
-
-type ImageMimeType = (typeof IMAGE_MIME_TYPES)[number];
 
 export interface ListingRequest {
   /** The photo in base64, without the "data:" prefix. */
@@ -109,10 +106,6 @@ function json(status: number, body: unknown): Response {
   });
 }
 
-function isImageMimeType(value: unknown): value is ImageMimeType {
-  return typeof value === "string" && (IMAGE_MIME_TYPES as readonly string[]).includes(value);
-}
-
 /** The body is { image, mimeType, locale }. */
 async function parseRequest(req: Request): Promise<ListingRequest> {
   let body: unknown;
@@ -131,7 +124,7 @@ async function parseRequest(req: Request): Promise<ListingRequest> {
   if (!isImageMimeType(mimeType)) {
     throw new HttpError(400, "invalid_request", '"mimeType" must be image/jpeg, image/png or image/webp');
   }
-  if (typeof image !== "string" || image.length > IMAGE_MAX_BASE64_CHARS || !BASE64.test(image)) {
+  if (!isBase64Image(image)) {
     throw new HttpError(400, "invalid_request", '"image" must be a photo in base64 of at most 5 MB');
   }
   return { image, mimeType, locale };

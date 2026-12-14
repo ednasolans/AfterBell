@@ -123,3 +123,21 @@ the sheet, the function sends the title, start date and end date of each one.
 - The dates are read on each generation, so the next profile uses the current
   ones. Regenerating an approved profile belongs to C2.
 - The prompt is `profile-v7`. The app sends its active locale (`ca`, `es` or `en`) to generate the headline and description in that language. Requests without a locale default to English. A generated profile still goes through the usual approval flow.
+## One-tap approval (#246, Sprint 2 feedback)
+
+The teachers asked whether the approval step is needed. It stays, because no
+AI text is published without the provider's review, but it is faster:
+
+- A new draft is shown first as families will see it (`DraftPreview`), with
+  **Approve and publish** as the main button and **Edit text** to open the
+  editor. Approving is one tap plus the usual confirmation.
+- The confirmation lives in `confirmPublish.ts` and is the same from the
+  preview and from the editor (where it saves the edits first).
+- A version pending approval (an edited published profile) still opens in the
+  editor, as before.
+- The hint at the top of the editor was showing its translation key; it is now
+  translated.
+
+How to test: generate a profile, check the preview, press **Approve and
+publish** and confirm. Generate again, press **Edit text**, change the headline
+and approve from the editor. `npm test -- ai-profile` in `mobile`.

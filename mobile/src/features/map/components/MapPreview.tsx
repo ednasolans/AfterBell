@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
+import { ratingOf, useActivityRatings } from "@/lib/useActivityRatings";
 import { type ThemeColors } from "@/theme/palettes";
 import { useTheme } from "@/theme/ThemeProvider";
 import { useThemedStyles } from "@/theme/useThemedStyles";
@@ -27,6 +28,7 @@ export function MapPreview({
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const isPlace = activities.length > 1;
+  const ratings = useActivityRatings(activities.map((activity) => activity.id));
 
   return (
     <View style={styles.panel}>
@@ -57,6 +59,7 @@ export function MapPreview({
           <MapPreviewCard
             key={activity.id}
             activity={activity}
+            rating={ratingOf(ratings, activity.id)}
             onPress={() => onOpen(activity.id)}
           />
         ))}

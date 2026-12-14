@@ -1,6 +1,7 @@
+import { type ItemPhoto } from "@/lib/photos";
 import { VALID_MARKETPLACE_ITEM_FORM as VALID } from "@/test-utils/marketplaceItemFixtures";
 
-import { type ItemPhoto, type MarketplaceItemForm } from "./types";
+import { type MarketplaceItemForm } from "./types";
 import {
   DESCRIPTION_MAX_LENGTH,
   MAX_PHOTOS,

@@ -41,6 +41,13 @@ describe("readAsBase64", () => {
     await expect(readAsBase64(PHOTO.uri)).resolves.toBe("aGk=");
     expect(globalThis.fetch).toHaveBeenCalledWith(PHOTO.uri);
   });
+
+  it("returns the base64 of a data URI without reading a file", async () => {
+    mockFile("unused");
+
+    await expect(readAsBase64("data:image/png;base64,aGk=")).resolves.toBe("aGk=");
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+  });
 });
 
 describe("toListingResult", () => {

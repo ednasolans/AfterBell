@@ -1,3 +1,4 @@
+import { type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useRef } from "react";
@@ -16,24 +17,34 @@ import { formatDate } from "@/lib/dates";
 import { type ThemeColors } from "@/theme/palettes";
 import { useThemedStyles } from "@/theme/useThemedStyles";
 
+import { toPaymentErrorMessage } from "@/features/payments/paymentErrors";
+
 import { isActiveStatus } from "../enrolmentRules";
 import { toEnrolmentErrorMessage } from "../enrolmentErrors";
 import { useCancelEnrolmentRequest } from "../hooks/useCancelEnrolmentRequest";
 import { useMyEnrolmentRequests } from "../hooks/useMyEnrolmentRequests";
+import { usePayEnrolment } from "../hooks/usePayEnrolment";
 import { type EnrolmentRequest } from "../types";
+import { EnrolmentPayment } from "./EnrolmentPayment";
 import { EnrolmentStatusBadge } from "./EnrolmentStatusBadge";
 
 type MyEnrolmentRequestsListProps = {
+  renderChatAction?: (requestId: string) => ReactNode;
   onExplore: () => void;
+  // Opens the review of an activity the family was accepted in
+  onReview: (activityId: string) => void;
 };
 
 export function MyEnrolmentRequestsList({
+  renderChatAction,
   onExplore,
+  onReview,
 }: Readonly<MyEnrolmentRequestsListProps>) {
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const requests = useMyEnrolmentRequests();
   const cancel = useCancelEnrolmentRequest();
+  const { pay, confirmationOf } = usePayEnrolment(requests.data);
   const { refetch } = requests;
 
   // The provider may have answered while the family was on another screen.
@@ -83,6 +94,7 @@ export function MyEnrolmentRequestsList({
     cancel.error,
     t("enrolmentCancellationFailed"),
   );
+  const payError = toPaymentErrorMessage(pay.error);
 
   return (
     <FlatList
@@ -123,7 +135,27 @@ export function MyEnrolmentRequestsList({
           {item.message ? (
             <Text style={styles.message}>{item.message}</Text>
           ) : null}
-          {isActiveStatus(item.status) ? (
+          <EnrolmentPayment
+            request={item}
+            confirmation={confirmationOf(item.id)}
+            disabled={pay.isPending}
+            error={pay.variables === item.id ? payError : null}
+            onPay={() => pay.mutate(item.id)}
+          />
+          {isActiveStatus(item.status) ? renderChatAction?.(item.id) : null}
+          {item.status === "accepted" ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("reviewActivityTitle", {
+                title: item.activityTitle,
+              })}
+              onPress={() => onReview(item.activityId)}
+              hitSlop={8}
+            >
+              <Text style={styles.review}>{t("reviewActivity")}</Text>
+            </Pressable>
+          ) : null}
+          {isActiveStatus(item.status) && !item.paidAt ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t("cancelEnrolmentRequestForActivity", {
@@ -161,6 +193,7 @@ const createStyles = (colors: ThemeColors) =>
     text: { color: colors.textMuted },
     message: { color: colors.text, fontStyle: "italic" },
     unavailable: { color: colors.danger, fontWeight: "700" },
+    review: { color: colors.primaryDark, fontWeight: "700", marginTop: 4 },
     cancel: { color: colors.danger, fontWeight: "700", marginTop: 4 },
     error: { color: colors.danger, textAlign: "center", marginBottom: 8 },
     empty: { alignItems: "center", gap: 8, marginTop: 24 },

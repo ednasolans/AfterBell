@@ -13,6 +13,7 @@ import {
 import { ErrorView } from "@/components/ErrorView";
 import { LoadingView } from "@/components/LoadingView";
 import { type SearchFilters } from "@/lib/searchFilters";
+import { ratingOf, useActivityRatings } from "@/lib/useActivityRatings";
 import { type ThemeColors } from "@/theme/palettes";
 import { useThemedStyles } from "@/theme/useThemedStyles";
 import { SearchSummary } from "@/features/search-summary/components/SearchSummary";
@@ -79,6 +80,9 @@ export function SearchResults({
   const { t } = useTranslation();
   const results = useSearchActivities(query, filters);
   const count = useSearchCount(query, filters);
+  const ratings = useActivityRatings(
+    results.data?.pages.flat().map((item) => item.activity.id) ?? [],
+  );
 
   if (results.isPending) {
     return (
@@ -179,6 +183,7 @@ export function SearchResults({
           providerName={item.provider.contact?.name ?? null}
           isFavourite={item.isFavourite}
           schedule={item.activity.schedule}
+          rating={ratingOf(ratings, item.activity.id)}
           onPress={() => onOpen(item.activity.id)}
         />
       )}

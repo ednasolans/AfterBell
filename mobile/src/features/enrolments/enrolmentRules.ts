@@ -78,6 +78,25 @@ export function formatNameList(names: string[]): string {
   });
 }
 
+// What the family can do about paying a request:
+//   paid     the Stripe webhook confirmed the payment
+//   payable  accepted, with a price, and the activity is still available
+//   free     accepted, and the activity is free
+//   none     nothing to pay (not accepted, or no longer available)
+export type PaymentState = "paid" | "payable" | "free" | "none";
+
+export function getPaymentState(
+  request: Pick<
+    EnrolmentRequest,
+    "status" | "paidAt" | "activityPrice" | "activityAvailable"
+  >,
+): PaymentState {
+  if (request.paidAt) return "paid";
+  if (request.status !== "accepted") return "none";
+  if (request.activityPrice === 0) return "free";
+  return request.activityAvailable ? "payable" : "none";
+}
+
 // "8 / 12" or "3 (no limit)"
 export function formatPlaces({
   takenPlaces,

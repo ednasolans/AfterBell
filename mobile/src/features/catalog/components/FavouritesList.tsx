@@ -4,6 +4,7 @@ import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { ErrorView } from "@/components/ErrorView";
 import { LoadingView } from "@/components/LoadingView";
+import { ratingOf, useActivityRatings } from "@/lib/useActivityRatings";
 import { type ThemeColors } from "@/theme/palettes";
 import { useTheme } from "@/theme/ThemeProvider";
 import { useThemedStyles } from "@/theme/useThemedStyles";
@@ -28,6 +29,12 @@ export function FavouritesList({
   const { t } = useTranslation();
   const favourites = useFavourites();
   const profileId = useFavouritesProfileId();
+  // The activities that cannot be opened have no reviews to read
+  const ratings = useActivityRatings(
+    favourites.data
+      ?.filter((item) => item.available)
+      .map((item) => item.activity.id) ?? [],
+  );
 
   if (!profileId) {
     return (
@@ -79,6 +86,9 @@ export function FavouritesList({
           providerName={item.providerName}
           isFavourite
           unavailable={!item.available}
+          rating={
+            item.available ? ratingOf(ratings, item.activity.id) : undefined
+          }
           onPress={() => onOpen(item.activity.id)}
         />
       )}

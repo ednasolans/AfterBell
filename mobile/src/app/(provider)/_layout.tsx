@@ -10,6 +10,10 @@ export default function GroupLayout() {
   return (
     <AreaGuard area="provider">
       <Stack screenOptions={headerOptions}>
+        <Stack.Screen
+          name="request-conversations/[id]"
+          options={{ title: t("chat") }}
+        />
         <Stack.Screen name="provider-home" options={{ title: t("home") }} />
         <Stack.Screen
           name="activities/index"

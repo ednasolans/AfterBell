@@ -3,25 +3,28 @@ import { ScrollView, StyleSheet, Text } from "react-native";
 
 import { FormSubmit } from "@/components/FormSubmit";
 import { NumberField } from "@/components/NumberField";
+import { PhotosEditor } from "@/components/PhotosEditor";
 import { Select } from "@/components/Select";
 import { TextField } from "@/components/TextField";
 import { categoryOptions } from "@/lib/activityCategories";
 import { parseInteger } from "@/lib/numbers";
 import { parsePrice } from "@/lib/price";
 import { useCategories } from "@/lib/useCategories";
+import { type NewPhoto } from "@/lib/photos";
 import { hasErrors } from "@/lib/validation";
 import { type ThemeColors } from "@/theme/palettes";
 import { useThemedStyles } from "@/theme/useThemedStyles";
 
+import { photoWithoutBackground } from "../api/removePhotoBackground";
 import { useMarketplaceItemForm } from "../hooks/useMarketplaceItemForm";
 import { clothingSizeOptions, itemTypeOptions } from "../options";
 import { toSaveErrorMessage } from "../saveErrors";
 import {
+  MARKETPLACE_PHOTOS_BUCKET,
   type MarketplaceItemForm as MarketplaceItemFormValues,
-  type NewPhoto,
 } from "../types";
+import { MAX_PHOTOS } from "../validation";
 import { AiListingButton } from "./AiListingButton";
-import { PhotosEditor } from "./PhotosEditor";
 
 type MarketplaceItemFormProps = {
   // Starting values: empty to create, the saved item to edit
@@ -72,7 +75,12 @@ export function MarketplaceItemForm({
       <PhotosEditor
         photos={form.photos}
         onChange={(photos) => updateField("photos", photos)}
+        title={t("itemPhotos")}
+        help={t("photosHelp", { max: MAX_PHOTOS })}
+        max={MAX_PHOTOS}
+        bucket={MARKETPLACE_PHOTOS_BUCKET}
         error={errors.photos}
+        removeBackground={photoWithoutBackground}
       />
       {newPhoto ? (
         <AiListingButton photo={newPhoto} onSuggestion={fillEmptyFields} />

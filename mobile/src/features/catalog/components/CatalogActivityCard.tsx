@@ -1,4 +1,5 @@
 import { CustomerActivityCard } from "@/components/CustomerActivityCard";
+import { type ActivityRating } from "@/lib/ratings";
 import { type TimeSlot } from "@/lib/schedule";
 
 import { type CatalogCardActivity } from "../types";
@@ -12,6 +13,8 @@ type CatalogActivityCardProps = {
   unavailable?: boolean;
   // Not known in the favourites list
   schedule?: readonly TimeSlot[];
+  // undefined: not known yet (nothing is shown); null: no reviews
+  rating?: ActivityRating | null;
   onPress: () => void;
 };
 

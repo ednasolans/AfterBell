@@ -18,6 +18,11 @@ import { deleteActivity } from "../api/deleteActivity";
 import { fetchMyAddresses } from "../api/fetchMyAddresses";
 import { fetchMyActivities } from "../api/fetchMyActivities";
 import { MyActivitiesList } from "./MyActivitiesList";
+import { fetchActivityRatings } from "@/lib/activityRatings";
+
+jest.mock("@/lib/activityRatings", () => ({
+  fetchActivityRatings: jest.fn().mockResolvedValue(new Map()),
+}));
 
 jest.mock("../api/fetchMyActivities", () => ({ fetchMyActivities: jest.fn() }));
 jest.mock("../api/deleteActivity", () => ({ deleteActivity: jest.fn() }));
@@ -239,5 +244,20 @@ describe("events in MyActivitiesList", () => {
     await waitFor(() =>
       expect(deleteActivity).toHaveBeenCalledWith("event-1", expect.anything()),
     );
+  });
+
+  it("shows the average rating of an activity and 'No reviews' for another", async () => {
+    jest
+      .mocked(fetchMyActivities)
+      .mockResolvedValue([ACTIVITY, { ...ACTIVITY, id: "event-1" }]);
+    jest
+      .mocked(fetchActivityRatings)
+      .mockResolvedValue(
+        new Map([[ACTIVITY.id, { averageRating: 4.3, reviewCount: 12 }]]),
+      );
+    await renderList();
+
+    expect(await screen.findByText("4,3 (12)")).toBeOnTheScreen();
+    expect(screen.getByText("No reviews")).toBeOnTheScreen();
   });
 });

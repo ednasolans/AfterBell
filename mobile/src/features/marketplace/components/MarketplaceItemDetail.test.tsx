@@ -26,6 +26,9 @@ jest.mock("../api/changeMarketplaceItemStatus", () => ({
 jest.mock("../api/deleteMarketplaceItem", () => ({
   deleteMarketplaceItem: jest.fn(),
 }));
+jest.mock("@/lib/photoStorage", () => ({
+  photoUrl: (_bucket: string, path: string) => `https://cdn.test/${path}`,
+}));
 jest.mock("../api/photoStorage", () => ({
   photoUrl: (path: string) => `https://cdn.test/${path}`,
 }));
