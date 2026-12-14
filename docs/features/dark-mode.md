@@ -1,6 +1,6 @@
 # Dark mode
 
-Issue #216 (C12.2) adds a dark theme. By default the app follows the phone (light or dark). In **Profile → Appearance** (customers) or on the home screen (providers) the user can choose **Same as the phone**, **Light** or **Dark**. The choice is saved on the phone with AsyncStorage (`afterbell.theme-preference`): it is a display preference of that device, not of the account.
+Issue #216 (C12.2) adds a dark theme. By default the app follows the phone (light or dark). In **Profile → Settings → Appearance** (customers) or on the home screen (providers) the user can choose **Same as the phone**, **Light** or **Dark**. The choice is saved on the phone with AsyncStorage (`afterbell.theme-preference`): it is a display preference of that device, not of the account.
 
 ## How it works
 
@@ -22,7 +22,7 @@ Every screen and shared component builds its styles with `useThemedStyles`. The 
 ## How to test
 
 1. `npx tsc --noEmit`, `npm run lint` and `npm test` in `mobile/`.
-2. In the app: Profile → Appearance, try the three options. Close and reopen the app: the choice is kept.
+2. In the app: Profile → Settings → Appearance, try the three options. Close and reopen the app: the choice is kept.
 3. With "Same as the phone", switch the phone to dark mode: the app follows it.
 4. In dark mode, go through the customer and provider screens and check that there are no white backgrounds or unreadable texts, and that the status bar can be read.
 
