@@ -10,20 +10,16 @@ import { useThemedStyles } from "@/theme/useThemedStyles";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
 
-type ProfileMenuProps = {
+type SettingsMenuProps = {
   settings?: ReactNode;
   onOpenFamilyProfiles: () => void;
-  onOpenFavourites: () => void;
-  onOpenRequests: () => void;
 };
 
-// Entry point of the customer's own data. Issue #219 will turn it into tabs
-export function ProfileMenu({
+// The account options of the customer: family profiles, preferences and log out
+export function SettingsMenu({
   settings,
   onOpenFamilyProfiles,
-  onOpenFavourites,
-  onOpenRequests,
-}: Readonly<ProfileMenuProps>) {
+}: Readonly<SettingsMenuProps>) {
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   return (
@@ -33,16 +29,6 @@ export function ProfileMenu({
           icon="people-outline"
           label={t("familyProfiles")}
           onPress={onOpenFamilyProfiles}
-        />
-        <MenuRow
-          icon="heart-outline"
-          label={t("favourites")}
-          onPress={onOpenFavourites}
-        />
-        <MenuRow
-          icon="document-text-outline"
-          label={t("myRequests")}
-          onPress={onOpenRequests}
         />
       </View>
       {settings}

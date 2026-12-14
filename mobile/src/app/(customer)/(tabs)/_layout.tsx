@@ -1,11 +1,14 @@
 import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 import { type BottomTabNavigationOptions, Tabs } from "expo-router/js-tabs";
+import { router } from "expo-router";
 import { type ComponentProps } from "react";
+import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BrandTitle } from "@/components/BrandTitle";
 import { ActiveProfileSelector } from "@/features/family-profiles/components/ActiveProfileSelector";
+import { SettingsButton } from "@/features/profile/components/SettingsButton";
 import { useStackHeaderOptions } from "@/theme/header";
 import { useTheme } from "@/theme/ThemeProvider";
 
@@ -38,6 +41,20 @@ function tabIcon(active: IconName, inactive: IconName) {
 function CustomerHeaderRight() {
   return <ActiveProfileSelector />;
 }
+
+// The profile has the cog of the settings next to the active profile
+function ProfileHeaderRight() {
+  return (
+    <View style={styles.profileHeaderRight}>
+      <ActiveProfileSelector />
+      <SettingsButton onPress={() => router.push("/settings")} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  profileHeaderRight: { flexDirection: "row", alignItems: "center", gap: 8 },
+});
 
 // Main navigation of the customer area. Detail screens are in the parent
 // stack, so they open over the tabs
@@ -95,6 +112,7 @@ export default function CustomerTabsLayout() {
         name="profile"
         options={{
           title: t("profile"),
+          headerRight: ProfileHeaderRight,
           tabBarIcon: tabIcon("person", "person-outline"),
         }}
       />
