@@ -7,7 +7,8 @@ import {
   View,
 } from "react-native";
 
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 type NextPageFooterProps = {
   loading: boolean;
@@ -21,6 +22,7 @@ export function NextPageFooter({
   failed,
   onRetry,
 }: Readonly<NextPageFooterProps>) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   if (loading) {
     return (
@@ -45,13 +47,14 @@ export function NextPageFooter({
   return null;
 }
 
-const styles = StyleSheet.create({
-  footer: {
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 16,
-    gap: 6,
-  },
-  message: { color: colors.textMuted, textAlign: "center", maxWidth: 200 },
-  retry: { color: colors.primaryDark, fontWeight: "700" },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    footer: {
+      alignItems: "center",
+      justifyContent: "center",
+      padding: 16,
+      gap: 6,
+    },
+    message: { color: colors.textMuted, textAlign: "center", maxWidth: 200 },
+    retry: { color: colors.primaryDark, fontWeight: "700" },
+  });

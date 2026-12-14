@@ -7,6 +7,8 @@ import { PaymentsProvider } from "@/features/payments/PaymentsProvider";
 import { useCategories } from "@/lib/useCategories";
 import { CategoryCatalogue } from "@/lib/useCategoryLabels";
 import { queryClient } from "@/lib/queryClient";
+import { ThemedStatusBar } from "@/theme/ThemedStatusBar";
+import { ThemeProvider, useTheme } from "@/theme/ThemeProvider";
 
 import { AppLanguage } from "@/lib/i18n/AppLanguage";
 import { LANGUAGE_PREFERENCE_KEY } from "@/lib/i18n/language";
@@ -28,27 +30,33 @@ function SessionLanguage({ children }: Readonly<{ children: ReactNode }>) {
 
 export default function RootLayout() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <PaymentsProvider>
-        <AuthProvider>
-          <SessionLanguage>
-            <AuthGate>
-              <Stack>
-                <Stack.Screen name="index" options={{ headerShown: false }} />
-                <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-                <Stack.Screen
-                  name="(customer)"
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="(provider)"
-                  options={{ headerShown: false }}
-                />
-              </Stack>
-            </AuthGate>
-          </SessionLanguage>
-        </AuthProvider>
-      </PaymentsProvider>
-    </QueryClientProvider>
+    <ThemeProvider>
+      <ThemedStatusBar />
+      <QueryClientProvider client={queryClient}>
+        <PaymentsProvider>
+          <AuthProvider>
+            <SessionLanguage>
+              <AuthGate>
+                <RootStack />
+              </AuthGate>
+            </SessionLanguage>
+          </AuthProvider>
+        </PaymentsProvider>
+      </QueryClientProvider>
+    </ThemeProvider>
+  );
+}
+
+function RootStack() {
+  const { colors } = useTheme();
+  return (
+    <Stack
+      screenOptions={{ contentStyle: { backgroundColor: colors.background } }}
+    >
+      <Stack.Screen name="index" options={{ headerShown: false }} />
+      <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+      <Stack.Screen name="(customer)" options={{ headerShown: false }} />
+      <Stack.Screen name="(provider)" options={{ headerShown: false }} />
+    </Stack>
   );
 }

@@ -4,7 +4,8 @@ import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import LoadingButton from "@/components/LoadingButton";
 import { type Activity } from "@/lib/activity";
 import { ACTIVITY_STATUS_LABEL_KEYS } from "@/lib/activityStatus";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { useChangeActivityStatus } from "../hooks/useChangeActivityStatus";
 import { usePublicationIssues } from "../hooks/usePublicationIssues";
@@ -23,6 +24,7 @@ export function PublicationPanel({
   activity,
   hasUnsavedChanges = false,
 }: PublicationPanelProps) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const changeStatus = useChangeActivityStatus();
   const isPublished = activity.status === "published";
@@ -128,6 +130,7 @@ function DraftContent({
   isPublishing,
   hasUnsavedChanges,
 }: DraftContentProps) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const issues = usePublicationIssues(activityId);
 
@@ -184,37 +187,38 @@ function DraftContent({
   );
 }
 
-const styles = StyleSheet.create({
-  panel: {
-    gap: 10,
-    padding: 15,
-    marginBottom: 18,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  title: { color: colors.text, fontSize: 17, fontWeight: "800" },
-  status: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 9,
-    backgroundColor: colors.surfaceMuted,
-  },
-  statusPublished: { backgroundColor: colors.primarySoft },
-  statusText: { color: colors.textMuted, fontSize: 12, fontWeight: "800" },
-  statusTextPublished: { color: colors.primaryDark },
-  text: { color: colors.textMuted, lineHeight: 20 },
-  issues: { gap: 6 },
-  issue: { color: colors.text, lineHeight: 20 },
-  hint: { color: colors.textMuted, fontSize: 12, fontStyle: "italic" },
-  row: { flexDirection: "row", alignItems: "center", gap: 10 },
-  link: { color: colors.primaryDark, fontWeight: "700" },
-  success: { color: colors.primaryDark, fontWeight: "700" },
-  error: { color: colors.danger },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    panel: {
+      gap: 10,
+      padding: 15,
+      marginBottom: 18,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.surface,
+    },
+    header: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    title: { color: colors.text, fontSize: 17, fontWeight: "800" },
+    status: {
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+      borderRadius: 9,
+      backgroundColor: colors.surfaceMuted,
+    },
+    statusPublished: { backgroundColor: colors.primarySoft },
+    statusText: { color: colors.textMuted, fontSize: 12, fontWeight: "800" },
+    statusTextPublished: { color: colors.primaryDark },
+    text: { color: colors.textMuted, lineHeight: 20 },
+    issues: { gap: 6 },
+    issue: { color: colors.text, lineHeight: 20 },
+    hint: { color: colors.textMuted, fontSize: 12, fontStyle: "italic" },
+    row: { flexDirection: "row", alignItems: "center", gap: 10 },
+    link: { color: colors.primaryDark, fontWeight: "700" },
+    success: { color: colors.primaryDark, fontWeight: "700" },
+    error: { color: colors.danger },
+  });

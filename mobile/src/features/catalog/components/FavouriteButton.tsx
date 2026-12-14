@@ -2,7 +2,9 @@ import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet } from "react-native";
 
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { useFavouritesProfileId } from "../favouritesProfile";
 import { useToggleFavourite } from "../hooks/useToggleFavourite";
@@ -20,6 +22,8 @@ export function FavouriteButton({
   activityTitle,
   isFavourite,
 }: Readonly<FavouriteButtonProps>) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const toggle = useToggleFavourite();
   // Favourites belong to a family profile: without one, there is no heart
@@ -53,14 +57,15 @@ export function FavouriteButton({
   );
 }
 
-const styles = StyleSheet.create({
-  button: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: colors.white,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  pressed: { opacity: 0.7 },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    button: {
+      width: 34,
+      height: 34,
+      borderRadius: 17,
+      backgroundColor: colors.white,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    pressed: { opacity: 0.7 },
+  });

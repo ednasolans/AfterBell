@@ -15,7 +15,8 @@ import { Link, useRouter } from "expo-router";
 
 // Adjust the path to wherever your Supabase client lives.
 import { supabase } from "@/lib/supabase";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 // These values must match what the trigger from Issue 2 expects
 // in raw_user_meta_data->>'account_type' (and the DB enum/check constraint).
@@ -58,6 +59,7 @@ function validate(
 }
 
 export default function SignUpScreen() {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const router = useRouter();
 
@@ -216,44 +218,45 @@ export default function SignUpScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: "center", padding: 24, gap: 8 },
-  title: { fontSize: 28, fontWeight: "700", marginBottom: 16 },
-  selector: { flexDirection: "row", gap: 8, marginBottom: 8 },
-  option: {
-    flex: 1,
-    paddingVertical: 12,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    alignItems: "center",
-  },
-  optionSelected: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-  },
-  optionText: { fontWeight: "600", color: colors.text },
-  optionTextSelected: { color: colors.white },
-  input: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    borderRadius: 14,
-    padding: 12,
-    fontSize: 16,
-    color: colors.text,
-  },
-  inputError: { borderColor: colors.danger },
-  error: { color: colors.danger, fontSize: 13 },
-  button: {
-    backgroundColor: colors.primary,
-    padding: 14,
-    borderRadius: 14,
-    alignItems: "center",
-    marginTop: 8,
-  },
-  buttonDisabled: { opacity: 0.6 },
-  buttonText: { color: colors.white, fontWeight: "600", fontSize: 16 },
-  link: { marginTop: 16, textAlign: "center", color: colors.primaryDark },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: { flex: 1, justifyContent: "center", padding: 24, gap: 8 },
+    title: { fontSize: 28, fontWeight: "700", marginBottom: 16 },
+    selector: { flexDirection: "row", gap: 8, marginBottom: 8 },
+    option: {
+      flex: 1,
+      paddingVertical: 12,
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.surface,
+      alignItems: "center",
+    },
+    optionSelected: {
+      backgroundColor: colors.primary,
+      borderColor: colors.primary,
+    },
+    optionText: { fontWeight: "600", color: colors.text },
+    optionTextSelected: { color: colors.white },
+    input: {
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.surface,
+      borderRadius: 14,
+      padding: 12,
+      fontSize: 16,
+      color: colors.text,
+    },
+    inputError: { borderColor: colors.danger },
+    error: { color: colors.danger, fontSize: 13 },
+    button: {
+      backgroundColor: colors.primary,
+      padding: 14,
+      borderRadius: 14,
+      alignItems: "center",
+      marginTop: 8,
+    },
+    buttonDisabled: { opacity: 0.6 },
+    buttonText: { color: colors.white, fontWeight: "600", fontSize: 16 },
+    link: { marginTop: 16, textAlign: "center", color: colors.primaryDark },
+  });

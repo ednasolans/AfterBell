@@ -1,7 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { Alert, StyleSheet, Text, View } from "react-native";
 
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { useChangeMarketplaceItemStatus } from "../hooks/useChangeMarketplaceItemStatus";
 import { useDeleteMarketplaceItem } from "../hooks/useDeleteMarketplaceItem";
@@ -26,6 +27,7 @@ export function SellerItemActions({
   onDeleted,
   showMarkAsSold = true,
 }: Readonly<SellerItemActionsProps>) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const changeStatus = useChangeMarketplaceItemStatus();
   const deleteItem = useDeleteMarketplaceItem();
@@ -98,10 +100,11 @@ export function SellerItemActions({
   );
 }
 
-const styles = StyleSheet.create({
-  container: { gap: 6 },
-  // One row: the buttons share the width
-  actions: { flexDirection: "row", gap: 8 },
-  grow: { flex: 1 },
-  error: { color: colors.danger, textAlign: "right" },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: { gap: 6 },
+    // One row: the buttons share the width
+    actions: { flexDirection: "row", gap: 8 },
+    grow: { flex: 1 },
+    error: { color: colors.danger, textAlign: "right" },
+  });

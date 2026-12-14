@@ -35,6 +35,7 @@ const ROW: ActivityRow = {
   created_at: "2026-10-20T08:00:00Z",
   start_date: null,
   end_date: null,
+  event_type: null,
   status: "published",
   is_tutor: false,
   search_normalized: "swimming for kids",
@@ -48,6 +49,7 @@ const FORM: ActivityForm = {
   description: "",
   category: "swimming",
   type: "whole_year",
+  eventType: null,
   startDate: null,
   endDate: null,
   targetAgeRanges: ["7-9", "10-12"],
@@ -118,6 +120,7 @@ describe("fetchActivity", () => {
       data: {
         ...ROW,
         type: "event",
+        event_type: "cultural",
         start_date: "2027-07-01",
         end_date: "2027-07-15",
         schedule: null,
@@ -129,6 +132,7 @@ describe("fetchActivity", () => {
 
     expect(toActivityForm(activity)).toMatchObject({
       type: "event",
+      eventType: "cultural",
       startDate: "2027-07-01",
       endDate: "2027-07-15",
       schedule: [],
@@ -168,6 +172,7 @@ describe("updateActivity", () => {
         form: {
           ...FORM,
           type: "event",
+          eventType: "cultural",
           startDate: "2027-07-01",
           endDate: "2027-07-15",
           schedule,
@@ -179,6 +184,7 @@ describe("updateActivity", () => {
         p_languages: [],
         p_activity: expect.objectContaining({
           type: "event",
+          event_type: "cultural",
           start_date: "2027-07-01",
           end_date: "2027-07-15",
           schedule: schedule.length === 0 ? null : schedule,
@@ -195,6 +201,7 @@ describe("updateActivity", () => {
     const eventForm = toActivityForm({
       ...toActivity(ROW),
       type: "event",
+      eventType: "cultural",
       startDate: "2027-07-01",
       endDate: "2027-07-15",
     });

@@ -26,21 +26,19 @@ const invoke = jest.mocked(supabase.functions.invoke);
 
 beforeEach(() => {
   jest.clearAllMocks();
-  jest
-    .mocked(fetchContacts)
-    .mockResolvedValue(
-      new Map([
-        [
-          "provider-1",
-          {
-            name: "Sports Club",
-            email: null,
-            phoneNumber: null,
-            website: null,
-          },
-        ],
-      ]),
-    );
+  jest.mocked(fetchContacts).mockResolvedValue(
+    new Map([
+      [
+        "provider-1",
+        {
+          name: "Sports Club",
+          email: null,
+          phoneNumber: null,
+          website: null,
+        },
+      ],
+    ]),
+  );
 });
 
 describe("toAiRecommendationsResult", () => {

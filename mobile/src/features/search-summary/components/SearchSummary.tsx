@@ -2,7 +2,8 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
 import { AiLabel } from "@/components/AiLabel";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { useSearchSummary } from "../hooks/useSearchSummary";
 import { type SearchSummaryFilters } from "../types";
@@ -17,6 +18,7 @@ type SearchSummaryProps = {
 // while it loads there is a placeholder, and if there is no summary the block
 // disappears without an error.
 export function SearchSummary({ filters, enabled }: SearchSummaryProps) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const summary = useSearchSummary(filters, enabled);
 
@@ -51,22 +53,23 @@ export function SearchSummary({ filters, enabled }: SearchSummaryProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    gap: 8,
-    padding: 14,
-    marginBottom: 14,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.primarySoft,
-  },
-  text: { color: colors.text, lineHeight: 21 },
-  note: { color: colors.textMuted, fontSize: 12, fontStyle: "italic" },
-  line: {
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: colors.surface,
-  },
-  shortLine: { width: "60%" },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    card: {
+      gap: 8,
+      padding: 14,
+      marginBottom: 14,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.primarySoft,
+    },
+    text: { color: colors.text, lineHeight: 21 },
+    note: { color: colors.textMuted, fontSize: 12, fontStyle: "italic" },
+    line: {
+      height: 12,
+      borderRadius: 6,
+      backgroundColor: colors.surface,
+    },
+    shortLine: { width: "60%" },
+  });

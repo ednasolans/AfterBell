@@ -10,7 +10,8 @@ import { LoadingView } from "@/components/LoadingView";
 import { RatingSummary } from "@/components/RatingSummary";
 import { isFinished } from "@/lib/activity";
 import { ratingOf, useActivityRatings } from "@/lib/useActivityRatings";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import {
   formatActivityPrice,
@@ -24,6 +25,7 @@ import { FavouriteButton } from "./FavouriteButton";
 type DetailRowProps = { label: string; value: string };
 
 function DetailRow({ label, value }: Readonly<DetailRowProps>) {
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.row}>
       <Text style={styles.label}>{label}</Text>
@@ -42,6 +44,7 @@ export function CatalogActivityDetail({
   id,
   renderFooter,
 }: Readonly<CatalogActivityDetailProps>) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const query = useCatalogActivity(id);
   const ratings = useActivityRatings([id]);
@@ -93,6 +96,7 @@ export function CatalogActivityDetail({
 
 // Type, dates, ages, schedule, price, category, address and places
 function ActivityFacts({ detail }: Readonly<{ detail: Detail }>) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const { label: categoryLabel } = useCategoryLabels();
   const { activity, address, enrolledCount } = detail;
@@ -189,6 +193,7 @@ function EnrolmentRows({
 function ProviderSection({
   provider,
 }: Readonly<{ provider: Detail["provider"] }>) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const { contact } = provider;
   const translation = useProviderTranslation(provider);
@@ -213,29 +218,34 @@ function ProviderSection({
   );
 }
 
-const styles = StyleSheet.create({
-  container: { padding: 16, gap: 8, backgroundColor: colors.background },
-  titleRow: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
-  title: { flex: 1, fontSize: 26, fontWeight: "800", color: colors.text },
-  description: { color: colors.textMuted, marginBottom: 8, lineHeight: 22 },
-  row: {
-    flexDirection: "row",
-    gap: 8,
-    paddingVertical: 11,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  typeLabel: { fontWeight: "700", color: colors.primaryDark },
-  finished: { fontWeight: "700", color: colors.danger },
-  label: { width: 90, fontWeight: "700", color: colors.text },
-  value: { flex: 1, color: colors.textMuted },
-  sectionTitle: {
-    fontSize: 20,
-    fontWeight: "800",
-    color: colors.text,
-    marginTop: 16,
-  },
-  providerName: { fontSize: 16, fontWeight: "700", color: colors.primaryDark },
-  headline: { fontWeight: "700", color: colors.primaryDark },
-  notFound: { textAlign: "center", color: colors.textMuted, marginTop: 24 },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: { padding: 16, gap: 8, backgroundColor: colors.background },
+    titleRow: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
+    title: { flex: 1, fontSize: 26, fontWeight: "800", color: colors.text },
+    description: { color: colors.textMuted, marginBottom: 8, lineHeight: 22 },
+    row: {
+      flexDirection: "row",
+      gap: 8,
+      paddingVertical: 11,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    typeLabel: { fontWeight: "700", color: colors.primaryDark },
+    finished: { fontWeight: "700", color: colors.danger },
+    label: { width: 90, fontWeight: "700", color: colors.text },
+    value: { flex: 1, color: colors.textMuted },
+    sectionTitle: {
+      fontSize: 20,
+      fontWeight: "800",
+      color: colors.text,
+      marginTop: 16,
+    },
+    providerName: {
+      fontSize: 16,
+      fontWeight: "700",
+      color: colors.primaryDark,
+    },
+    headline: { fontWeight: "700", color: colors.primaryDark },
+    notFound: { textAlign: "center", color: colors.textMuted, marginTop: 24 },
+  });

@@ -5,7 +5,9 @@ import { useState } from "react";
 import { Platform, StyleSheet, Text, View } from "react-native";
 
 import { formatDate, fromIsoDate, toIsoDate } from "@/lib/dates";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { SelectField } from "./SelectField";
 
@@ -33,6 +35,7 @@ export function DateField({
   maximumDate,
   error,
 }: DateFieldProps) {
+  const { colors } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
   const minimum = minimumDate ? fromIsoDate(minimumDate) : undefined;
   const maximum = maximumDate ? fromIsoDate(maximumDate) : undefined;
@@ -111,6 +114,8 @@ function WebDateField({
   maximumDate,
   error,
 }: WebDateFieldProps) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.container}>
       <Text style={styles.label}>{label}</Text>
@@ -126,7 +131,7 @@ function WebDateField({
           }
         }}
         style={{
-          ...webInputStyle,
+          ...webInputStyle(colors),
           borderColor: error ? colors.danger : colors.border,
         }}
       />
@@ -136,24 +141,26 @@ function WebDateField({
 }
 
 // The same look as SelectField, written as CSS for the DOM input
-const webInputStyle = {
-  borderWidth: 1,
-  borderStyle: "solid",
-  borderRadius: 14,
-  padding: "10px 12px",
-  fontSize: 16,
-  fontFamily: "inherit",
-  color: colors.text,
-  backgroundColor: colors.surface,
-} as const;
-
-const styles = StyleSheet.create({
-  container: { marginBottom: 16 },
-  label: {
-    fontSize: 14,
-    fontWeight: "700",
+const webInputStyle = (colors: ThemeColors) =>
+  ({
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderRadius: 14,
+    padding: "10px 12px",
+    fontSize: 16,
+    fontFamily: "inherit",
     color: colors.text,
-    marginBottom: 6,
-  },
-  error: { color: colors.danger, fontSize: 12, marginTop: 4 },
-});
+    backgroundColor: colors.surface,
+  }) as const;
+
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: { marginBottom: 16 },
+    label: {
+      fontSize: 14,
+      fontWeight: "700",
+      color: colors.text,
+      marginBottom: 6,
+    },
+    error: { color: colors.danger, fontSize: 12, marginTop: 4 },
+  });

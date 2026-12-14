@@ -1,7 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { type SelectOption } from "@/components/Select";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 type SizeGridProps<T extends string> = {
   title: string;
@@ -18,6 +19,7 @@ export function SizeGrid<T extends string>({
   selected,
   onChange,
 }: Readonly<SizeGridProps<T>>) {
+  const styles = useThemedStyles(createStyles);
   return (
     <View>
       <Text style={styles.title} accessibilityRole="header">
@@ -46,29 +48,30 @@ export function SizeGrid<T extends string>({
   );
 }
 
-const styles = StyleSheet.create({
-  title: {
-    color: colors.text,
-    fontSize: 14,
-    fontWeight: "800",
-    marginBottom: 8,
-  },
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  box: {
-    minWidth: 56,
-    height: 44,
-    paddingHorizontal: 10,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  boxSelected: {
-    borderColor: colors.primary,
-    backgroundColor: colors.primary,
-  },
-  label: { color: colors.text, fontSize: 15, fontWeight: "700" },
-  labelSelected: { color: colors.white },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    title: {
+      color: colors.text,
+      fontSize: 14,
+      fontWeight: "800",
+      marginBottom: 8,
+    },
+    grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    box: {
+      minWidth: 56,
+      height: 44,
+      paddingHorizontal: 10,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.surface,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    boxSelected: {
+      borderColor: colors.primary,
+      backgroundColor: colors.primary,
+    },
+    label: { color: colors.text, fontSize: 15, fontWeight: "700" },
+    labelSelected: { color: colors.white },
+  });

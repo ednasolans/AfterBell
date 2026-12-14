@@ -10,6 +10,7 @@ export function toActivityForm(activity: Activity): ActivityForm {
     isTutor: activity.isTutor,
     languages: activity.languages,
     type: activity.type,
+    eventType: activity.eventType,
     startDate: activity.startDate,
     endDate: activity.endDate,
     targetAgeRanges: activity.targetAgeRanges,

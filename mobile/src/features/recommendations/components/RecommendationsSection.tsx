@@ -11,7 +11,8 @@ import {
 import { AiLabel } from "@/components/AiLabel";
 import { ErrorView } from "@/components/ErrorView";
 import { ratingOf, useActivityRatings } from "@/lib/useActivityRatings";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { useAiRecommendations } from "../hooks/useAiRecommendations";
 import { RecommendationCard } from "./RecommendationCard";
@@ -45,6 +46,7 @@ export function RecommendationsSection({
   onSeeAll,
   actions,
 }: Readonly<RecommendationsSectionProps>) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const recommendations = useAiRecommendations(profileId, profileReady);
   const ratings = useActivityRatings(
@@ -126,6 +128,7 @@ export function RecommendationsSection({
 
 // The AI label only appears when the AI reordered the list
 function SectionTitle({ ai = false }: Readonly<{ ai?: boolean }>) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   return (
     <View style={styles.titleGroup}>
@@ -138,29 +141,31 @@ function SectionTitle({ ai = false }: Readonly<{ ai?: boolean }>) {
 }
 
 function Separator() {
+  const styles = useThemedStyles(createStyles);
   return <View style={styles.separator} />;
 }
 
-const styles = StyleSheet.create({
-  section: { marginBottom: 8 },
-  titleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  titleGroup: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    marginBottom: 10,
-  },
-  title: {
-    color: colors.text,
-    fontSize: 20,
-    fontWeight: "800",
-  },
-  seeAll: { color: colors.primaryDark, fontWeight: "700", marginBottom: 10 },
-  loading: { paddingVertical: 24 },
-  card: { width: CARD_WIDTH },
-  separator: { width: 12 },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    section: { marginBottom: 8 },
+    titleRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    titleGroup: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+      marginBottom: 10,
+    },
+    title: {
+      color: colors.text,
+      fontSize: 20,
+      fontWeight: "800",
+    },
+    seeAll: { color: colors.primaryDark, fontWeight: "700", marginBottom: 10 },
+    loading: { paddingVertical: 24 },
+    card: { width: CARD_WIDTH },
+    separator: { width: 12 },
+  });

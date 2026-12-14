@@ -1,6 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
+import { useTheme } from "@/theme/ThemeProvider";
 
 interface SelectFieldProps {
   label: string;
@@ -19,6 +21,8 @@ export function SelectField({
   onPress,
   error,
 }: SelectFieldProps) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const hasValue = text !== "";
 
   return (
@@ -37,7 +41,7 @@ export function SelectField({
         >
           {hasValue ? text : placeholder}
         </Text>
-        <Ionicons name="chevron-down" size={20} color="#666" />
+        <Ionicons name="chevron-down" size={20} color={colors.textMuted} />
       </Pressable>
 
       {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -45,28 +49,29 @@ export function SelectField({
   );
 }
 
-const styles = StyleSheet.create({
-  container: { marginBottom: 16 },
-  label: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: colors.text,
-    marginBottom: 6,
-  },
-  field: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    gap: 8,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 14,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    backgroundColor: colors.surface,
-  },
-  fieldError: { borderColor: colors.danger },
-  text: { flex: 1, fontSize: 16, color: colors.text },
-  placeholder: { color: colors.textMuted },
-  error: { color: colors.danger, fontSize: 12, marginTop: 4 },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: { marginBottom: 16 },
+    label: {
+      fontSize: 14,
+      fontWeight: "700",
+      color: colors.text,
+      marginBottom: 6,
+    },
+    field: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      gap: 8,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 14,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+      backgroundColor: colors.surface,
+    },
+    fieldError: { borderColor: colors.danger },
+    text: { flex: 1, fontSize: 16, color: colors.text },
+    placeholder: { color: colors.textMuted },
+    error: { color: colors.danger, fontSize: 12, marginTop: 4 },
+  });

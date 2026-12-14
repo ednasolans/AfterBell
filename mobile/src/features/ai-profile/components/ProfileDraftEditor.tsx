@@ -18,7 +18,9 @@ import {
 } from "../types";
 import { DESCRIPTION_MAX_LENGTH, HEADLINE_MAX_LENGTH } from "../validation";
 import { ProfileStatusBadge } from "./ProfileStatusBadge";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 type ProfileDraftEditorProps = {
   profile: ProviderProfile;
@@ -44,6 +46,7 @@ const HINTS: Record<ProfileStatus, TranslationKey> = {
 
 // "23 / 120": characters used, as the database counts them (trimmed)
 function CharacterCount({ value, max }: { value: string; max: number }) {
+  const styles = useThemedStyles(createStyles);
   const length = value.trim().length;
   return (
     <Text style={[styles.count, length > max && styles.countOver]}>
@@ -64,6 +67,8 @@ export function ProfileDraftEditor({
   isDiscarding = false,
   discardFailed = false,
 }: ProfileDraftEditorProps) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const { form, errors, isDirty, updateField, submit } = useProfileForm({
     initialForm: {
@@ -176,31 +181,32 @@ export function ProfileDraftEditor({
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    gap: 4,
-    backgroundColor: colors.surface,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 16,
-    marginTop: 8,
-    marginBottom: 12,
-  },
-  statusRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    marginBottom: 12,
-  },
-  hint: { color: colors.textMuted, lineHeight: 20, marginBottom: 16 },
-  count: {
-    alignSelf: "flex-end",
-    color: colors.textMuted,
-    fontSize: 12,
-    marginTop: -8,
-    marginBottom: 8,
-  },
-  countOver: { color: colors.danger, fontWeight: "700" },
-  error: { color: colors.danger, textAlign: "center", marginBottom: 8 },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    card: {
+      gap: 4,
+      backgroundColor: colors.surface,
+      borderRadius: 20,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: 16,
+      marginTop: 8,
+      marginBottom: 12,
+    },
+    statusRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      marginBottom: 12,
+    },
+    hint: { color: colors.textMuted, lineHeight: 20, marginBottom: 16 },
+    count: {
+      alignSelf: "flex-end",
+      color: colors.textMuted,
+      fontSize: 12,
+      marginTop: -8,
+      marginBottom: 8,
+    },
+    countOver: { color: colors.danger, fontWeight: "700" },
+    error: { color: colors.danger, textAlign: "center", marginBottom: 8 },
+  });

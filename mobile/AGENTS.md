@@ -84,7 +84,7 @@ mobile/src/
 ├── lib/            Shared non-UI code: Supabase client, generated DB types, query client,
 │                   shared value lists and helpers (ages, activityCategories, addresses, dates, schedule, price, text, validation)
 ├── test-utils/     Helpers used only by tests (excluded from coverage)
-└── theme/          Colours, typography and spacing
+└── theme/          Colours (light and dark palettes), theme provider and header options
 ```
 
 Every `.ts`/`.tsx` file with logic has a test next to it (`schedule.ts` → `schedule.test.ts`, `PriceField.tsx` → `PriceField.test.tsx`), named after the file it tests. Use `.tsx` only for files that contain JSX.
@@ -154,6 +154,20 @@ Every `.ts`/`.tsx` file with logic has a test next to it (`schedule.ts` → `sch
 - The app validation mirrors the database rules, including **length limits** (export them as constants, e.g. `TITLE_MAX_LENGTH`), so users see a clear message instead of a generic save error.
 - Every form uses `FormSubmit` (error summary, save error, button with spinner, disabled while saving).
 - Ask for confirmation (`Alert.alert` with a `destructive` button) before permanent actions such as deleting.
+
+### Colours and dark mode
+
+The app has a light and a dark palette (`src/theme/palettes.ts`), chosen by `ThemeProvider` (same as the phone, light or dark). Never write a colour by hand and never import `colors` in a component:
+
+- Styles: declare a factory outside the component and call the hook inside it.
+  ```tsx
+  const createStyles = (colors: ThemeColors) => StyleSheet.create({ card: { backgroundColor: colors.surface } });
+  // in the component
+  const styles = useThemedStyles(createStyles);
+  ```
+- A colour in JSX (icons, `placeholderTextColor`): `const { colors } = useTheme();`.
+- Stack layouts use `useStackHeaderOptions()`.
+- A new colour is a new role in both palettes (same keys), not a hex value in a component.
 
 ### Accessibility
 

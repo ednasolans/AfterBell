@@ -4,8 +4,11 @@ import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
 
 import { useActiveProfile } from "../context/ActiveProfileProvider";
 import { ProfileSwitchModal } from "./ProfileSwitchModal";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 export function ActiveProfileSelector() {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const { activeProfile, isLoading, isError } = useActiveProfile();
 
@@ -43,19 +46,20 @@ export function ActiveProfileSelector() {
   );
 }
 
-const styles = StyleSheet.create({
-  headerButton: {
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    maxWidth: 155,
-  },
-  headerText: {
-    color: "#1F2937",
-    fontSize: 15,
-    fontWeight: "600",
-  },
-  placeholder: {
-    color: "#6B7280",
-    fontSize: 12,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    headerButton: {
+      paddingHorizontal: 10,
+      paddingVertical: 8,
+      maxWidth: 155,
+    },
+    headerText: {
+      color: colors.text,
+      fontSize: 15,
+      fontWeight: "600",
+    },
+    placeholder: {
+      color: colors.textMuted,
+      fontSize: 12,
+    },
+  });

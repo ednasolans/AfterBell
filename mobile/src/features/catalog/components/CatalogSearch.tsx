@@ -11,6 +11,7 @@ import { StyleSheet, Text, type TextInputInstance, View } from "react-native";
 import { FilterBar } from "@/components/filters/FilterBar";
 import { FilterPanel } from "@/components/filters/FilterPanel";
 import { SearchBar } from "@/components/SearchBar";
+import { SegmentedControl } from "@/components/SegmentedControl";
 import { type AgeBounds } from "@/lib/ages";
 import { useSaveSearchInterests } from "@/features/notifications/hooks/useSaveSearchInterests";
 import { toggleItemInArray } from "@/lib/arrays";
@@ -23,11 +24,20 @@ import {
 } from "@/lib/searchText";
 import { useDebouncedValue } from "@/lib/useDebouncedValue";
 import { useProfileSearchFilters } from "@/lib/useProfileSearchFilters";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
+import { type CatalogMode } from "../catalogMode";
+import { NO_EVENT_FILTERS } from "../eventFilters";
 import { CatalogList } from "./CatalogList";
 import { CategoryShortcuts } from "./CategoryShortcuts";
+import { EventFilterFields } from "./EventFilterFields";
 import { SearchResults } from "./SearchResults";
+
+const MODE_OPTIONS = [
+  { value: "activities", label: "Activities" },
+  { value: "events", label: "Events" },
+] as const satisfies readonly { value: CatalogMode; label: string }[];
 
 // What another part of the screen can ask the search to do (e.g. the
 // recommendations when nothing fits the family)
@@ -58,7 +68,10 @@ export function CatalogSearch({
   listHeader,
   ref,
 }: Readonly<CatalogSearchProps>) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
+  const [mode, setMode] = useState<CatalogMode>("activities");
+  const [eventFilters, setEventFilters] = useState(NO_EVENT_FILTERS);
   const [text, setText] = useState("");
   // The text sent with the keyboard's search key, searched without the pause
   const [submitted, setSubmitted] = useState<string | null>(null);
@@ -114,15 +127,24 @@ export function CatalogSearch({
           }
         />
       </View>
-      {searched === "" ? listHeader : null}
+      {mode === "events" ? (
+        <EventFilterFields filters={eventFilters} onChange={setEventFilters} />
+      ) : null}
+      {searched === "" && mode === "activities" ? listHeader : null}
       <Text style={styles.sectionTitle} accessibilityRole="header">
-        {t("discoverActivities")}
+        {mode === "events" ? "Discover events" : t("discoverActivities")}
       </Text>
     </View>
   );
 
   return (
     <View style={styles.container}>
+      <SegmentedControl
+        options={MODE_OPTIONS}
+        selected={mode}
+        onSelect={setMode}
+        accessibilityLabel="Catalogue type"
+      />
       <SearchBar
         ref={inputRef}
         value={text}
@@ -134,9 +156,16 @@ export function CatalogSearch({
       />
       {invalid ? <Text style={styles.invalid}>{invalid}</Text> : null}
       {searched === "" && !hasFilters ? (
-        <CatalogList onOpen={onOpen} header={header} />
+        <CatalogList
+          onOpen={onOpen}
+          header={header}
+          mode={mode}
+          eventFilters={eventFilters}
+        />
       ) : (
         <SearchResults
+          mode={mode}
+          eventFilters={eventFilters}
           query={searched}
           filters={filters}
           onOpen={onOpen}
@@ -158,22 +187,23 @@ export function CatalogSearch({
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1 },
-  // The list has a side padding of 16; the filter rows draw their own, and
-  // scroll sideways from edge to edge
-  fullWidth: { marginHorizontal: -16 },
-  sectionTitle: {
-    color: colors.text,
-    fontSize: 20,
-    fontWeight: "800",
-    marginTop: 4,
-    marginBottom: 10,
-  },
-  invalid: {
-    color: colors.danger,
-    marginHorizontal: 16,
-    marginTop: 6,
-    marginBottom: 6,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: { flex: 1 },
+    // The list has a side padding of 16; the filter rows draw their own, and
+    // scroll sideways from edge to edge
+    fullWidth: { marginHorizontal: -16 },
+    sectionTitle: {
+      color: colors.text,
+      fontSize: 20,
+      fontWeight: "800",
+      marginTop: 4,
+      marginBottom: 10,
+    },
+    invalid: {
+      color: colors.danger,
+      marginHorizontal: 16,
+      marginTop: 6,
+      marginBottom: 6,
+    },
+  });

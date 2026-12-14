@@ -10,7 +10,9 @@ import {
 } from "react-native";
 
 import { SEARCH_MAX_LENGTH } from "@/lib/searchText";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 type SearchBarProps = {
   value: string;
@@ -33,6 +35,8 @@ export function SearchBar({
   accessibilityLabel,
   ref,
 }: Readonly<SearchBarProps>) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   return (
     <View style={styles.bar}>
@@ -65,20 +69,21 @@ export function SearchBar({
   );
 }
 
-const styles = StyleSheet.create({
-  bar: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 18,
-    paddingHorizontal: 14,
-    marginHorizontal: 16,
-    marginTop: 12,
-    // Outside the list, so the cards never touch the bar when scrolling
-    marginBottom: 8,
-  },
-  input: { flex: 1, paddingVertical: 14, fontSize: 15, color: colors.text },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    bar: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 18,
+      paddingHorizontal: 14,
+      marginHorizontal: 16,
+      marginTop: 12,
+      // Outside the list, so the cards never touch the bar when scrolling
+      marginBottom: 8,
+    },
+    input: { flex: 1, paddingVertical: 14, fontSize: 15, color: colors.text },
+  });

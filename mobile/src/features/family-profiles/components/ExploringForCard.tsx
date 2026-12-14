@@ -3,7 +3,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { useActiveProfile } from "../context/ActiveProfileProvider";
 import { profileAgeLabel } from "../profileAge";
@@ -19,6 +21,7 @@ type ExploringForCardProps = {
 export function ExploringForCard({
   onAddProfile,
 }: Readonly<ExploringForCardProps>) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const { activeProfile, isLoading, isError } = useActiveProfile();
   const [visible, setVisible] = useState(false);
@@ -73,6 +76,8 @@ export function ExploringForCard({
 }
 
 function Avatar() {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.avatar}>
       <Ionicons name="happy-outline" size={24} color={colors.primaryDark} />
@@ -81,6 +86,8 @@ function Avatar() {
 }
 
 function Chevron({ name }: { name: "add" | "chevron-down" }) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.chevron}>
       <Ionicons name={name} size={18} color={colors.primaryDark} />
@@ -88,35 +95,36 @@ function Chevron({ name }: { name: "add" | "chevron-down" }) {
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 20,
-    padding: 12,
-  },
-  avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "#fdf1d6",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  grow: { flex: 1 },
-  text: { color: colors.text, fontSize: 15, fontWeight: "800" },
-  label: { fontWeight: "700" },
-  muted: { color: colors.textMuted },
-  chevron: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: colors.surfaceMuted,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    card: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 20,
+      padding: 12,
+    },
+    avatar: {
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      backgroundColor: "#fdf1d6",
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    grow: { flex: 1 },
+    text: { color: colors.text, fontSize: 15, fontWeight: "800" },
+    label: { fontWeight: "700" },
+    muted: { color: colors.textMuted },
+    chevron: {
+      width: 32,
+      height: 32,
+      borderRadius: 16,
+      backgroundColor: colors.surfaceMuted,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+  });

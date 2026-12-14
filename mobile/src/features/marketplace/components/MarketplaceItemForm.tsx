@@ -12,7 +12,8 @@ import { parsePrice } from "@/lib/price";
 import { useCategories } from "@/lib/useCategories";
 import { type NewPhoto } from "@/lib/photos";
 import { hasErrors } from "@/lib/validation";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { photoWithoutBackground } from "../api/removePhotoBackground";
 import { useMarketplaceItemForm } from "../hooks/useMarketplaceItemForm";
@@ -45,6 +46,7 @@ export function MarketplaceItemForm({
   saveError,
   onSaved,
 }: MarketplaceItemFormProps) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const categories = useCategories();
   const { form, updateField, fillEmptyFields, errors, submit } =
@@ -153,23 +155,24 @@ export function MarketplaceItemForm({
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    padding: 20,
-    paddingBottom: 8,
-    backgroundColor: colors.background,
-  },
-  eyebrow: {
-    color: colors.primaryDark,
-    fontSize: 12,
-    fontWeight: "800",
-    letterSpacing: 1,
-  },
-  title: {
-    color: colors.text,
-    fontSize: 28,
-    fontWeight: "800",
-    marginTop: 4,
-    marginBottom: 20,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      padding: 20,
+      paddingBottom: 8,
+      backgroundColor: colors.background,
+    },
+    eyebrow: {
+      color: colors.primaryDark,
+      fontSize: 12,
+      fontWeight: "800",
+      letterSpacing: 1,
+    },
+    title: {
+      color: colors.text,
+      fontSize: 28,
+      fontWeight: "800",
+      marginTop: 4,
+      marginBottom: 20,
+    },
+  });

@@ -1,6 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 import { Modal, Pressable, ScrollView, StyleSheet, Text } from "react-native";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 export interface SelectOption<T extends string> {
   value: T;
@@ -27,6 +30,8 @@ export function OptionsModal<T extends string>({
   onClose,
   multiple = false,
 }: OptionsModalProps<T>) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   return (
     <Modal
@@ -65,7 +70,11 @@ export function OptionsModal<T extends string>({
                     {option.label}
                   </Text>
                   {selected ? (
-                    <Ionicons name="checkmark" size={20} color="#0f766e" />
+                    <Ionicons
+                      name="checkmark"
+                      size={20}
+                      color={colors.primaryDark}
+                    />
                   ) : null}
                 </Pressable>
               );
@@ -87,35 +96,40 @@ export function OptionsModal<T extends string>({
   );
 }
 
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    justifyContent: "center",
-    padding: 24,
-    backgroundColor: "rgba(0, 0, 0, 0.4)",
-  },
-  sheet: { backgroundColor: "#fff", borderRadius: 12, paddingVertical: 8 },
-  title: {
-    fontSize: 16,
-    fontWeight: "700",
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
-  option: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-  },
-  optionSelected: { backgroundColor: "#e6f4f2" },
-  optionText: { fontSize: 16 },
-  optionTextSelected: { fontWeight: "600", color: "#0f766e" },
-  doneButton: {
-    alignSelf: "flex-end",
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
-  doneText: { fontSize: 16, fontWeight: "600", color: "#0f766e" },
-  optionsList: { maxHeight: 400 },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    backdrop: {
+      flex: 1,
+      justifyContent: "center",
+      padding: 24,
+      backgroundColor: "rgba(0, 0, 0, 0.4)",
+    },
+    sheet: {
+      backgroundColor: colors.surface,
+      borderRadius: 12,
+      paddingVertical: 8,
+    },
+    title: {
+      fontSize: 16,
+      fontWeight: "700",
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+    },
+    option: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      paddingHorizontal: 16,
+      paddingVertical: 14,
+    },
+    optionSelected: { backgroundColor: colors.primarySoft },
+    optionText: { fontSize: 16 },
+    optionTextSelected: { fontWeight: "600", color: colors.primaryDark },
+    doneButton: {
+      alignSelf: "flex-end",
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+    },
+    doneText: { fontSize: 16, fontWeight: "600", color: colors.primaryDark },
+    optionsList: { maxHeight: 400 },
+  });

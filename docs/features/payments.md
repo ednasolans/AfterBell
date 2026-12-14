@@ -148,7 +148,7 @@ Stripe retries an event until it gets a `2xx`, so every handled or ignored event
 
 ## 5. Paying in the app (#179)
 
-The family pays in **My requests** (`/my-requests`). Each request card shows its payment:
+The family pays in the **My requests** tab of the **Profile**. Each request card shows its payment:
 
 | Request | What the card shows |
 |---|---|

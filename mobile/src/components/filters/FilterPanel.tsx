@@ -27,7 +27,9 @@ import { type AvailableFilters } from "@/lib/availableFilters";
 import { type SearchFilters } from "@/lib/searchFilters";
 import { useAvailableFilters } from "@/lib/useAvailableFilters";
 import { useFilterForm } from "@/lib/useFilterForm";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 // The "any" option of the city and price period selectors (no filter)
 const ANY = "";
@@ -46,6 +48,8 @@ export function FilterPanel({
   onApply,
   onClose,
 }: Readonly<FilterPanelProps>) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { options: categoryOptions } = useCategoryLabels();
   const { t } = useTranslation();
   const available = useAvailableFilters();
@@ -183,6 +187,7 @@ function CityAndPrice({
   updateField,
   priceError,
 }: CityAndPriceProps) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const range = available.prices.find(
     (price) => price.period === form.pricePeriod,
@@ -255,60 +260,61 @@ function CityAndPrice({
   );
 }
 
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    justifyContent: "flex-end",
-    backgroundColor: "rgba(0, 0, 0, 0.4)",
-  },
-  sheet: {
-    maxHeight: "90%",
-    backgroundColor: colors.background,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    padding: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  title: { fontSize: 18, fontWeight: "800", color: colors.text },
-  content: { padding: 16 },
-  sectionTitle: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: colors.text,
-    marginBottom: 6,
-  },
-  row: { flexDirection: "row", gap: 12 },
-  rowField: { flex: 1 },
-  error: {
-    color: colors.danger,
-    fontSize: 12,
-    marginTop: -8,
-    marginBottom: 16,
-  },
-  hint: { color: colors.textMuted, marginBottom: 12 },
-  status: { alignItems: "center", paddingVertical: 12, gap: 6 },
-  retry: { color: colors.primaryDark, fontWeight: "700" },
-  footer: {
-    flexDirection: "row",
-    gap: 12,
-    padding: 16,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
-  button: {
-    flex: 1,
-    alignItems: "center",
-    paddingVertical: 14,
-    borderRadius: 14,
-  },
-  resetButton: { backgroundColor: colors.primarySoft },
-  resetText: { color: colors.primaryDark, fontWeight: "700" },
-  applyButton: { backgroundColor: colors.primary },
-  applyText: { color: colors.white, fontWeight: "700" },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    backdrop: {
+      flex: 1,
+      justifyContent: "flex-end",
+      backgroundColor: "rgba(0, 0, 0, 0.4)",
+    },
+    sheet: {
+      maxHeight: "90%",
+      backgroundColor: colors.background,
+      borderTopLeftRadius: 20,
+      borderTopRightRadius: 20,
+    },
+    header: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      padding: 16,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    title: { fontSize: 18, fontWeight: "800", color: colors.text },
+    content: { padding: 16 },
+    sectionTitle: {
+      fontSize: 14,
+      fontWeight: "700",
+      color: colors.text,
+      marginBottom: 6,
+    },
+    row: { flexDirection: "row", gap: 12 },
+    rowField: { flex: 1 },
+    error: {
+      color: colors.danger,
+      fontSize: 12,
+      marginTop: -8,
+      marginBottom: 16,
+    },
+    hint: { color: colors.textMuted, marginBottom: 12 },
+    status: { alignItems: "center", paddingVertical: 12, gap: 6 },
+    retry: { color: colors.primaryDark, fontWeight: "700" },
+    footer: {
+      flexDirection: "row",
+      gap: 12,
+      padding: 16,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+    },
+    button: {
+      flex: 1,
+      alignItems: "center",
+      paddingVertical: 14,
+      borderRadius: 14,
+    },
+    resetButton: { backgroundColor: colors.primarySoft },
+    resetText: { color: colors.primaryDark, fontWeight: "700" },
+    applyButton: { backgroundColor: colors.primary },
+    applyText: { color: colors.white, fontWeight: "700" },
+  });

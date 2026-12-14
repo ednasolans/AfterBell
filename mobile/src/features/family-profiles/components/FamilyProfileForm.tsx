@@ -16,7 +16,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { DateField } from "@/components/DateField";
 import { ACTIVITY_CATEGORIES } from "@/lib/activityCategories";
 import { toIsoDate } from "@/lib/dates";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import {
   EMPTY_FAMILY_PROFILE_FORM,
@@ -39,6 +41,8 @@ export function FamilyProfileForm({
   isSaving,
   saveError,
 }: Props) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const { label: categoryLabel } = useCategoryLabels();
   const [values, setValues] = useState<FamilyProfileFormValues>(initialValues);
@@ -161,71 +165,72 @@ export function FamilyProfileForm({
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    padding: 20,
-    gap: 12,
-    backgroundColor: colors.background,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: "800",
-    color: colors.text,
-  },
-  eyebrow: {
-    color: colors.primaryDark,
-    fontSize: 12,
-    fontWeight: "800",
-    letterSpacing: 1,
-  },
-  subtitle: { color: colors.textMuted, lineHeight: 21, marginBottom: 8 },
-  hint: { color: colors.textMuted, fontSize: 13, lineHeight: 18 },
-  label: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: colors.text,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    borderRadius: 14,
-    padding: 12,
-    color: colors.text,
-  },
-  options: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
-  },
-  option: {
-    padding: 10,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 12,
-    backgroundColor: colors.surface,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-  },
-  selected: {
-    borderColor: colors.primary,
-    backgroundColor: colors.primarySoft,
-  },
-  optionText: { color: colors.textMuted },
-  selectedText: { color: colors.primaryDark, fontWeight: "700" },
-  error: {
-    color: colors.danger,
-  },
-  button: {
-    marginTop: 16,
-    backgroundColor: colors.primary,
-    borderRadius: 14,
-    padding: 15,
-    alignItems: "center",
-  },
-  buttonText: {
-    color: colors.white,
-    fontWeight: "700",
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      padding: 20,
+      gap: 12,
+      backgroundColor: colors.background,
+    },
+    title: {
+      fontSize: 28,
+      fontWeight: "800",
+      color: colors.text,
+    },
+    eyebrow: {
+      color: colors.primaryDark,
+      fontSize: 12,
+      fontWeight: "800",
+      letterSpacing: 1,
+    },
+    subtitle: { color: colors.textMuted, lineHeight: 21, marginBottom: 8 },
+    hint: { color: colors.textMuted, fontSize: 13, lineHeight: 18 },
+    label: {
+      fontSize: 16,
+      fontWeight: "700",
+      color: colors.text,
+    },
+    input: {
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.surface,
+      borderRadius: 14,
+      padding: 12,
+      color: colors.text,
+    },
+    options: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: 8,
+    },
+    option: {
+      padding: 10,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 12,
+      backgroundColor: colors.surface,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 5,
+    },
+    selected: {
+      borderColor: colors.primary,
+      backgroundColor: colors.primarySoft,
+    },
+    optionText: { color: colors.textMuted },
+    selectedText: { color: colors.primaryDark, fontWeight: "700" },
+    error: {
+      color: colors.danger,
+    },
+    button: {
+      marginTop: 16,
+      backgroundColor: colors.primary,
+      borderRadius: 14,
+      padding: 15,
+      alignItems: "center",
+    },
+    buttonText: {
+      color: colors.white,
+      fontWeight: "700",
+    },
+  });

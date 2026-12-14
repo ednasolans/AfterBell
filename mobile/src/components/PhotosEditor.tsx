@@ -12,7 +12,9 @@ import {
 } from "react-native";
 
 import LoadingButton from "@/components/LoadingButton";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { pickFromLibrary, takePhoto, type PickResult } from "@/lib/photoPicker";
 import { photoUrl } from "@/lib/photoStorage";
@@ -49,6 +51,8 @@ export function PhotosEditor({
   error,
   removeBackground,
 }: Readonly<PhotosEditorProps>) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   // Why some photos were not added or edited (UI state, not part of the form)
   const [pickMessage, setPickMessage] = useState<string | null>(null);
@@ -199,38 +203,39 @@ export function PhotosEditor({
   );
 }
 
-const styles = StyleSheet.create({
-  container: { marginBottom: 16 },
-  title: { color: colors.text, fontSize: 19, fontWeight: "800" },
-  help: { color: colors.textMuted, marginTop: 2, marginBottom: 10 },
-  thumbnails: { gap: 10, paddingTop: 8, paddingRight: 8 },
-  thumbnail: { width: 88, height: 88 },
-  image: {
-    width: 88,
-    height: 88,
-    borderRadius: 12,
-    backgroundColor: colors.surfaceMuted,
-  },
-  remove: { position: "absolute", top: -8, right: -8 },
-  background: {
-    position: "absolute",
-    bottom: 4,
-    left: 4,
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.surface,
-  },
-  busy: {
-    ...StyleSheet.absoluteFill,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 12,
-    backgroundColor: colors.surfaceMuted,
-  },
-  buttons: { flexDirection: "row", gap: 10, marginTop: 12 },
-  button: { flex: 1 },
-  error: { color: colors.danger, fontSize: 12, marginTop: 6 },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: { marginBottom: 16 },
+    title: { color: colors.text, fontSize: 19, fontWeight: "800" },
+    help: { color: colors.textMuted, marginTop: 2, marginBottom: 10 },
+    thumbnails: { gap: 10, paddingTop: 8, paddingRight: 8 },
+    thumbnail: { width: 88, height: 88 },
+    image: {
+      width: 88,
+      height: 88,
+      borderRadius: 12,
+      backgroundColor: colors.surfaceMuted,
+    },
+    remove: { position: "absolute", top: -8, right: -8 },
+    background: {
+      position: "absolute",
+      bottom: 4,
+      left: 4,
+      width: 30,
+      height: 30,
+      borderRadius: 15,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.surface,
+    },
+    busy: {
+      ...StyleSheet.absoluteFill,
+      alignItems: "center",
+      justifyContent: "center",
+      borderRadius: 12,
+      backgroundColor: colors.surfaceMuted,
+    },
+    buttons: { flexDirection: "row", gap: 10, marginTop: 12 },
+    button: { flex: 1 },
+    error: { color: colors.danger, fontSize: 12, marginTop: 6 },
+  });

@@ -16,6 +16,7 @@ const FORM: ActivityForm = {
   description: "",
   category: "swimming",
   type: "whole_year",
+  eventType: null,
   startDate: null,
   endDate: null,
   targetAgeRanges: ["7-9", "10-12"],
@@ -70,6 +71,7 @@ describe("createActivity", () => {
       await createActivity({
         ...FORM,
         type: "event",
+        eventType: "cultural",
         startDate: "2027-07-01",
         endDate: "2027-07-15",
         schedule,
@@ -79,6 +81,7 @@ describe("createActivity", () => {
         p_languages: [],
         p_activity: expect.objectContaining({
           type: "event",
+          event_type: "cultural",
           start_date: "2027-07-01",
           end_date: "2027-07-15",
           schedule: schedule.length === 0 ? null : schedule,

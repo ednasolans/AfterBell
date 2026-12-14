@@ -4,7 +4,7 @@ import { type ReactNode } from "react";
 
 import AreaGuard from "@/features/auth/AreaGuard";
 import { FavouritesProfileProvider } from "@/features/catalog/favouritesProfile";
-import { STACK_HEADER_OPTIONS } from "@/theme/header";
+import { useStackHeaderOptions } from "@/theme/header";
 
 import {
   ActiveProfileProvider,
@@ -36,13 +36,14 @@ function ActiveProfileFavourites({ children }: { children: ReactNode }) {
 
 export default function GroupLayout() {
   const { t } = useTranslation();
+  const headerOptions = useStackHeaderOptions();
   return (
     <AreaGuard area="customer">
       <ActiveProfileProvider>
         <ActiveProfileFavourites>
           <Stack
             screenOptions={{
-              ...STACK_HEADER_OPTIONS,
+              ...headerOptions,
               headerShown: true,
               headerRight: CustomerHeaderRight,
             }}
@@ -86,14 +87,6 @@ export default function GroupLayout() {
               options={{ title: t("myItems") }}
             />
             <Stack.Screen
-              name="my-requests"
-              options={{ title: t("myRequests") }}
-            />
-            <Stack.Screen
-              name="favourites"
-              options={{ title: t("favourites") }}
-            />
-            <Stack.Screen
               name="recommendations"
               options={{ title: t("recommendedForYou") }}
             />
@@ -105,6 +98,7 @@ export default function GroupLayout() {
               name="family-profiles"
               options={{ title: t("familyProfiles") }}
             />
+            <Stack.Screen name="settings" options={{ title: t("settings") }} />
             <Stack.Screen
               name="family-profile-form"
               options={{ title: t("familyProfile") }}

@@ -1,3 +1,4 @@
+import { type EventType } from "@/lib/eventTypes";
 import { type TranslationKey } from "@/lib/i18n/i18n";
 import { type Activity, type LanguagePair } from "@/lib/activity";
 import { type AgeRange } from "@/lib/ages";
@@ -24,6 +25,7 @@ export interface ActivityForm {
   isTutor: boolean;
   languages: LanguagePair[];
   type: ActivityType;
+  eventType: EventType | null;
   // ISO dates (YYYY-MM-DD)
   startDate: string | null;
   endDate: string | null;
@@ -45,6 +47,7 @@ export const EMPTY_ACTIVITY_FORM: ActivityForm = {
   isTutor: false,
   languages: [],
   type: "whole_year",
+  eventType: null,
   startDate: null,
   endDate: null,
   targetAgeRanges: [],

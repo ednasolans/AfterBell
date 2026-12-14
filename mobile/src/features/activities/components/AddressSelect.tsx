@@ -5,6 +5,8 @@ import { Select, type SelectOption } from "@/components/Select";
 import { formatAddress } from "@/lib/addresses";
 
 import { useMyAddresses } from "../hooks/useMyAddresses";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 const LABEL = "place";
 
@@ -17,6 +19,7 @@ type AddressSelectProps = {
 // Chooses one of the addresses of the provider. Handles its own loading,
 // error and empty states so that the rest of the form can still be filled in.
 export function AddressSelect({ value, onChange, error }: AddressSelectProps) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const addresses = useMyAddresses();
 
@@ -68,6 +71,7 @@ type MessageProps = {
 
 // Same label as the Select, with a message instead of the options
 function Message({ text, error, children }: MessageProps) {
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.container}>
       <Text style={styles.label}>{LABEL}</Text>
@@ -78,10 +82,11 @@ function Message({ text, error, children }: MessageProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { marginBottom: 16 },
-  label: { fontSize: 14, fontWeight: "600", marginBottom: 4 },
-  message: { color: "#555" },
-  link: { color: "#2563eb", fontWeight: "600", marginTop: 4 },
-  error: { color: "red", fontSize: 12, marginTop: 4 },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: { marginBottom: 16 },
+    label: { fontSize: 14, fontWeight: "600", marginBottom: 4 },
+    message: { color: colors.textMuted },
+    link: { color: colors.primaryDark, fontWeight: "600", marginTop: 4 },
+    error: { color: "red", fontSize: 12, marginTop: 4 },
+  });
