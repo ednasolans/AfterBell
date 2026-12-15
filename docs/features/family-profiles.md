@@ -160,7 +160,7 @@ These values follow the current database decision, rather than the older categor
 
 ### Invitation link (issue #251)
 
-Another adult, such as the other parent, joins the family group with a link. Then both accounts see and manage the same family profiles and favourites.
+Another adult, such as the other parent, joins the family group with a link and brings their own family profiles. For example, a mother and her son are in a family; she sends the link to the father, who has his own profile, and then the family has the father, the mother and the son. Both accounts see and manage the same family profiles and favourites.
 
 1. In **Family profiles**, the card **Invite to your family** has the button **Share invitation link**. It creates an invitation (`create_family_invitation`) and opens the share menu of the phone (WhatsApp, email...) with the text "Join my family on AfterBell: <link>".
 2. The other adult opens the link on their phone. The app opens the screen `join-family/[token]`, which explains what is shared.
@@ -169,8 +169,9 @@ Another adult, such as the other parent, joins the family group with a link. The
 | Rule | Why |
 |---|---|
 | The link expires after **7 days** and can be used **once** (team decision). | It gives access to the data of the children, so a forwarded or old link must not work. |
-| An account whose family **already has profiles** cannot join (team decision). | It would lose access to them. A new account has an empty family, so it can join. |
-| The old family group is **deleted** when nobody is left in it. | It has no profiles, so nothing is lost. |
+| The profiles of the adult who joins **move to the family**, with their favourites and enrolment requests (they point to the profile). Their reviews move too; if both families reviewed the same activity, the review of the family joined is kept (one review per family). The town is kept when the family joined has none. | Each adult can create their own profile first, and nothing is lost when joining. |
+| An adult who **already shares a family** with another adult cannot join another one. | Its profiles belong to the other adults too, so they cannot be taken away. |
+| The old family group is **deleted**. | Nobody and nothing is left in it. |
 | Without a session, the area guard opens the **login**; after logging in, the link must be **opened again** (team decision). | Keeping the link during the sign-up would make the flow much bigger. |
 | Only **customer accounts** can create and use invitations. Nobody can read the `family_invitations` table: only the two functions use it. | Companies have no family. The tokens are secrets. |
 | Enrolment requests, chats and payments **stay with the account** that made them. | They belong to the account (`customer_id`), as before. |
@@ -183,7 +184,7 @@ The link is built with `Linking.createURL`: `afterbell://join-family/<token>` in
 | `This invitation has already been used` | This invitation has already been used. Ask for a new link. |
 | `This invitation has expired` | This invitation has expired. Ask for a new link. |
 | `You are already in this family` | You are already in this family. |
-| `Your family already has profiles` | Your family already has profiles, so you cannot join another family. |
+| `You already share a family with another adult` | You already share a family with another adult, so you cannot join another family. |
 | `Only family accounts can join a family` | Only family accounts can join a family. |
 | Any other failure | You could not join the family. Please try again. |
 
@@ -234,14 +235,14 @@ The migration provides:
 - `create_customer_family_group()`: automatic group creation for customer accounts.
 - `is_family_member(group_id)`: secure membership check used by the RLS policies.
 
-`…_create_family_invitations.sql` (#251) adds the `family_invitations` table and the functions `create_family_invitation()` and `accept_family_invitation(p_token)`.
+`…_create_family_invitations.sql` (#251) adds the `family_invitations` table and the functions `create_family_invitation()` and `accept_family_invitation(p_token)`. `…_move_profiles_when_joining_a_family.sql` changes `accept_family_invitation` so the adult who joins brings their own profiles.
 
 ### Database tests (`supabase/tests/`)
 
 | File | Content |
 |---|---|
 | `family_profiles_rls.sql` | Tests customer group creation, profile operations, isolation between customer accounts and restrictions on company accounts. |
-| `family_invitations.sql` | Invitation links (#251): creating and accepting, a link used twice, an expired or unknown link, a family with profiles, company and anonymous accounts. Every line must start with `ok`. |
+| `family_invitations.sql` | Invitation links (#251): creating and accepting, a link used twice, an expired or unknown link, a parent who brings his profile with its favourites, requests and reviews, an adult who already shares a family, company and anonymous accounts. Every line must start with `ok`. |
 | `family_profiles_constraints.sql` | Additional tests for invalid profile data, forbidden operations and database constraints, where implemented. |
 
 ### App: feature (`mobile/src/features/family-profiles/`)
