@@ -17,8 +17,8 @@ describe("toInvitationErrorMessage", () => {
     ],
     ["You are already in this family", "You are already in this family."],
     [
-      "Your family already has profiles",
-      "Your family already has profiles, so you cannot join another family.",
+      "You already share a family with another adult",
+      "You already share a family with another adult, so you cannot join another family.",
     ],
     [
       "Only family accounts can join a family",

@@ -61,7 +61,9 @@ describe("JoinFamily", () => {
     await waitFor(() => expect(onJoined).toHaveBeenCalled());
     expect(confirmAction).toHaveBeenCalledWith({
       title: "Join this family?",
-      message: expect.stringContaining("You will share the family profiles"),
+      message: expect.stringContaining(
+        "Your family profiles will move to this family",
+      ),
       confirmLabel: "Join",
       cancelLabel: "Cancel",
     });
