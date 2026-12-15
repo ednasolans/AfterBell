@@ -103,6 +103,10 @@ export default function GroupLayout() {
               name="family-profile-form"
               options={{ title: t("familyProfile") }}
             />
+            <Stack.Screen
+              name="join-family/[token]"
+              options={{ title: t("joinFamily"), headerRight: undefined }}
+            />
           </Stack>
           <NotifiedActivityOpener />
 
