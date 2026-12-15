@@ -339,6 +339,24 @@ Table family_group_members {
   '''
 }
 
+Table family_invitations {
+  token text [pk, default: `encode(gen_random_bytes(16), 'hex')`]
+  family_group_id uuid [not null, note: 'FK family_groups, ON DELETE CASCADE']
+  created_by uuid [not null, note: 'FK accounts, ON DELETE CASCADE']
+  created_at timestamptz [not null, default: `now()`]
+  expires_at timestamptz [not null, default: `now() + interval '7 days'`]
+  used_by uuid [note: 'FK accounts, ON DELETE SET NULL']
+  used_at timestamptz
+
+  Indexes {
+    family_group_id
+  }
+  Note: '''
+  Invitation links to a family group (#251). RLS without policies: only
+  create_family_invitation and accept_family_invitation use it.
+  '''
+}
+
 Table family_profiles {
   id uuid [pk, default: `gen_random_uuid()`]
   family_group_id uuid [not null, note: 'FK family_groups, ON DELETE CASCADE']
