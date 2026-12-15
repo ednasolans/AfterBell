@@ -6,7 +6,7 @@ const KNOWN_ERROR_KEYS = new Map<string, TranslationKey>([
   ["This invitation has already been used", "thisInvitationHasAlreadyBeenUsed"],
   ["This invitation has expired", "thisInvitationHasExpired"],
   ["You are already in this family", "youAreAlreadyInThisFamily"],
-  ["Your family already has profiles", "yourFamilyAlreadyHasProfiles"],
+  ["You already share a family with another adult", "youAlreadyShareAFamily"],
   [
     "Only family accounts can join a family",
     "onlyFamilyAccountsCanJoinAFamily",
