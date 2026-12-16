@@ -1,10 +1,13 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { NotificationDot } from "@/components/NotificationDot";
 import { type ThemeColors } from "@/theme/palettes";
 import { useThemedStyles } from "@/theme/useThemedStyles";
 
 type SegmentedControlProps<T extends string> = {
-  options: readonly { value: T; label: string }[];
+  // dotLabel shows a dot next to the label, and is read after it
+  // ("Enrolments, New enrolments")
+  options: readonly { value: T; label: string; dotLabel?: string }[];
   selected: T;
   onSelect: (value: T) => void;
   // Name of the group, read by screen readers
@@ -25,15 +28,19 @@ export function SegmentedControl<T extends string>({
       accessibilityRole="radiogroup"
       accessibilityLabel={accessibilityLabel}
     >
-      {options.map(({ value, label }) => (
+      {options.map(({ value, label, dotLabel }) => (
         <Pressable
           key={value}
           accessibilityRole="radio"
+          accessibilityLabel={dotLabel ? `${label}, ${dotLabel}` : undefined}
           accessibilityState={{ checked: selected === value }}
           onPress={() => onSelect(value)}
           style={[styles.option, selected === value && styles.selectedOption]}
         >
-          <Text style={styles.optionLabel}>{label}</Text>
+          <View style={styles.labelRow}>
+            <Text style={styles.optionLabel}>{label}</Text>
+            {dotLabel ? <NotificationDot /> : null}
+          </View>
         </Pressable>
       ))}
     </View>
@@ -59,5 +66,6 @@ const createStyles = (colors: ThemeColors) =>
       borderRadius: 12,
     },
     selectedOption: { backgroundColor: colors.primarySoft },
+    labelRow: { flexDirection: "row", alignItems: "center", gap: 6 },
     optionLabel: { color: colors.primaryDark, fontWeight: "700" },
   });

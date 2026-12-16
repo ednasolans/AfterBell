@@ -1,10 +1,12 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Text } from "react-native";
 
+import { NOTIFICATION_DOT_TEST_ID } from "@/components/NotificationDot";
+
 import { type ProfileTab } from "../profileTabs";
 import { ProfileTabs } from "./ProfileTabs";
 
-async function renderTabs(selected: ProfileTab) {
+async function renderTabs(selected: ProfileTab, enrolmentsDot?: boolean) {
   const onSelect = jest.fn();
   await render(
     <ProfileTabs
@@ -13,6 +15,7 @@ async function renderTabs(selected: ProfileTab) {
       favourites={<Text>Favourites content</Text>}
       requests={<Text>Requests content</Text>}
       enrolments={<Text>Enrolments content</Text>}
+      enrolmentsDot={enrolmentsDot}
     />,
   );
   return onSelect;
@@ -57,4 +60,19 @@ describe("ProfileTabs", () => {
       expect(onSelect).toHaveBeenCalledWith(expected);
     },
   );
+
+  it("shows a dot on Enrolments when there are new ones", async () => {
+    await renderTabs("favourites", true);
+
+    expect(
+      screen.getByRole("radio", { name: "Enrolments, New enrolments" }),
+    ).toBeOnTheScreen();
+    expect(screen.getByTestId(NOTIFICATION_DOT_TEST_ID)).toBeOnTheScreen();
+  });
+
+  it("shows no dot when every enrolment was seen", async () => {
+    await renderTabs("favourites");
+
+    expect(screen.queryByTestId(NOTIFICATION_DOT_TEST_ID)).toBeNull();
+  });
 });
