@@ -1,5 +1,3 @@
-import * as Linking from "expo-linking";
-
 import { supabase } from "@/lib/supabase";
 
 // Creates an invitation to the family group of the logged-in customer and
@@ -22,8 +20,13 @@ export async function acceptFamilyInvitation(token: string): Promise<void> {
   }
 }
 
-// The link that opens the join screen: afterbell://join-family/<token> in the
-// app, or exp://<ip>:8081/--/join-family/<token> in Expo Go
+// The link that is shared. Messaging apps only turn http(s) addresses into
+// links, so it opens the join-family Edge Function, which redirects to the
+// join screen of the app (afterbell://join-family/<token>, or Expo Go).
 export function familyInvitationLink(token: string): string {
-  return Linking.createURL(`join-family/${token}`);
+  const base = process.env.EXPO_PUBLIC_SUPABASE_URL;
+  if (!base) {
+    throw new Error("Missing EXPO_PUBLIC_SUPABASE_URL");
+  }
+  return `${base.replace(/\/+$/, "")}/functions/v1/join-family?token=${encodeURIComponent(token)}`;
 }
