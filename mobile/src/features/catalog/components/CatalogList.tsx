@@ -74,7 +74,7 @@ export function CatalogList({
       ListEmptyComponent={
         <Text style={styles.empty}>
           {mode === "events"
-            ? "There are no events available yet."
+            ? t("thereAreNoEventsAvailableYet")
             : t("thereAreNoActivitiesAvailableYet")}
         </Text>
       }

@@ -220,32 +220,39 @@ describe("CatalogSearch", () => {
       }),
     ]);
     const screen = await renderSearch();
-    expect(screen.queryByText("Event types")).toBeNull();
+    expect(screen.queryByRole("checkbox", { name: "Sport" })).toBeNull();
 
     await fireEvent.press(screen.getByRole("radio", { name: "Events" }));
-    await fireEvent.press(
-      screen.getByRole("button", { name: "Event types: Any event type" }),
-    );
+    expect(screen.queryByRole("checkbox", { name: "Football" })).toBeNull();
+    expect(screen.queryByText("Event types")).toBeNull();
     await fireEvent.press(screen.getByRole("checkbox", { name: "Sport" }));
-    await fireEvent.press(screen.getByRole("button", { name: "Done" }));
     expect(screen.queryByText("Museum tour")).toBeNull();
     expect(screen.getByText("Spring tournament")).toBeTruthy();
 
+    expect(screen.queryByText("Start date")).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Filters" }));
     await fireEvent.press(
-      screen.getByRole("button", { name: "Events from: Any start date" }),
+      screen.getByRole("button", { name: "Start date: Any start date" }),
     );
     const props = jest.mocked(DateTimePicker).mock.lastCall?.[0];
     expect(props).toBeDefined();
     await act(() => props?.onValueChange?.({} as never, new Date(2099, 6, 10)));
 
+    // Nothing changes until the filters are applied
+    expect(screen.getByText("Spring tournament")).toBeTruthy();
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Apply filters" }),
+    );
     expect(screen.getByText("Summer tournament")).toBeTruthy();
     expect(screen.queryByText("Spring tournament")).toBeNull();
 
+    await fireEvent.press(screen.getByRole("button", { name: /^Filters/ }));
+    await fireEvent.press(screen.getByRole("button", { name: "Reset" }));
     await fireEvent.press(
-      screen.getByRole("button", { name: "Clear event filters" }),
+      screen.getByRole("button", { name: "Apply filters" }),
     );
-    expect(screen.getByText("Museum tour")).toBeTruthy();
     expect(screen.getByText("Spring tournament")).toBeTruthy();
+    expect(screen.queryByText("Museum tour")).toBeNull();
   });
 
   it("searches once after a pause, not once per key", async () => {

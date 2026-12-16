@@ -146,7 +146,7 @@ export function validateActivity(
   const errors: ActivityErrors = {};
   validateDetails(form, errors);
   if (form.type === "event" && form.eventType === null) {
-    errors.eventType = "Choose an event type";
+    errors.eventType = tr("chooseAnEventType");
   }
   validateLanguages(form, isPublished, errors);
   validateAudience(form, errors);
