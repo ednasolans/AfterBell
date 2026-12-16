@@ -1,4 +1,4 @@
-import { act, renderHook } from "@testing-library/react-native";
+import { act, renderHook, waitFor } from "@testing-library/react-native";
 
 import {
   createQueryClientWrapper,
@@ -6,6 +6,7 @@ import {
 } from "@/test-utils/queryClientWrapper";
 
 import { answerEnrolmentRequest } from "../api/answerEnrolmentRequest";
+import { notifyEnrolmentAccepted } from "../api/notifyEnrolmentAccepted";
 import {
   type ActivityPlaces,
   type ReceivedEnrolmentRequest,
@@ -16,6 +17,9 @@ import { useAnswerEnrolmentRequest } from "./useAnswerEnrolmentRequest";
 
 jest.mock("../api/answerEnrolmentRequest", () => ({
   answerEnrolmentRequest: jest.fn(),
+}));
+jest.mock("../api/notifyEnrolmentAccepted", () => ({
+  notifyEnrolmentAccepted: jest.fn(),
 }));
 
 const REQUEST: ReceivedEnrolmentRequest = {
@@ -78,6 +82,7 @@ function statuses(
 
 beforeEach(() => {
   jest.clearAllMocks();
+  jest.mocked(notifyEnrolmentAccepted).mockResolvedValue();
 });
 
 describe("useAnswerEnrolmentRequest", () => {
@@ -125,6 +130,41 @@ describe("useAnswerEnrolmentRequest", () => {
 
     expect(statuses(queryClient, ALL)).toEqual(["rejected"]);
     expect(queryClient.getQueryData(enrolmentKeys.places())).toEqual(PLACES);
+    expect(notifyEnrolmentAccepted).not.toHaveBeenCalled();
+  });
+
+  it("accepts: sends the family a push", async () => {
+    jest.mocked(answerEnrolmentRequest).mockResolvedValue();
+    const { result } = await setup();
+
+    await act(async () => {
+      await result.current.mutateAsync({
+        requestId: "r1",
+        activityId: "a1",
+        answer: "accept",
+      });
+    });
+
+    expect(notifyEnrolmentAccepted).toHaveBeenCalledWith("r1");
+  });
+
+  it("accepts even when the push cannot be sent", async () => {
+    jest.mocked(answerEnrolmentRequest).mockResolvedValue();
+    jest
+      .mocked(notifyEnrolmentAccepted)
+      .mockRejectedValue(new Error("send_failed"));
+    const { queryClient, result } = await setup();
+
+    await act(async () => {
+      await result.current.mutateAsync({
+        requestId: "r1",
+        activityId: "a1",
+        answer: "accept",
+      });
+    });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(statuses(queryClient, ALL)).toEqual(["accepted"]);
   });
 
   it("reads everything again when the answer fails", async () => {
@@ -142,6 +182,7 @@ describe("useAnswerEnrolmentRequest", () => {
     });
 
     expect(statuses(queryClient, ALL)).toEqual(["pending"]);
+    expect(notifyEnrolmentAccepted).not.toHaveBeenCalled();
     expect(invalidate).toHaveBeenCalledWith({
       queryKey: enrolmentKeys.places(),
     });

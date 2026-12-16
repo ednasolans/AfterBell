@@ -9,6 +9,8 @@ export const enrolmentKeys = {
   receivedList: (filters: ReceivedRequestFilters) =>
     [...enrolmentKeys.received(), filters] as const,
   places: () => [...enrolmentKeys.all, "places"] as const,
+  // How many accepted requests the family has not seen (#260)
+  unseen: () => [...enrolmentKeys.all, "unseen"] as const,
 };
 
 // Family profiles belong to the family-profiles feature: this key starts with
