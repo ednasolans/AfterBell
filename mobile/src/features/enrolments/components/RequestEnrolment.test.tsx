@@ -43,6 +43,8 @@ const REQUEST: EnrolmentRequest = {
   activityAvailable: true,
   activityPrice: 30,
   activityPricePeriod: "per_month",
+  activityStartDate: null,
+  activityEndDate: null,
   familyProfileId: "anna",
   familyProfileName: "Anna",
   message: null,

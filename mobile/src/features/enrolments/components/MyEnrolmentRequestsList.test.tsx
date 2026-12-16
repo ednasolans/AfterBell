@@ -10,7 +10,7 @@ import { Alert } from "react-native";
 import { createPaymentIntent } from "@/features/payments/api/createPaymentIntent";
 import { PaymentError } from "@/features/payments/paymentErrors";
 import { openPaymentSheet } from "@/features/payments/paymentSheet";
-import { formatDate } from "@/lib/dates";
+import { formatDate, formatDateRange } from "@/lib/dates";
 import {
   createQueryClientWrapper,
   createTestQueryClient,
@@ -19,7 +19,10 @@ import {
 import { cancelEnrolmentRequest } from "../api/cancelEnrolmentRequest";
 import { fetchMyEnrolmentRequests } from "../api/fetchMyEnrolmentRequests";
 import { type EnrolmentRequest } from "../types";
-import { MyEnrolmentRequestsList } from "./MyEnrolmentRequestsList";
+import {
+  MyEnrolmentRequestsList,
+  type MyRequestsSection,
+} from "./MyEnrolmentRequestsList";
 
 const mockFocusEffect = jest.fn();
 
@@ -47,6 +50,8 @@ const REQUEST: EnrolmentRequest = {
   activityAvailable: true,
   activityPrice: 30,
   activityPricePeriod: "per_month",
+  activityStartDate: null,
+  activityEndDate: null,
   familyProfileId: "anna",
   familyProfileName: "Anna",
   message: "Hello",
@@ -55,9 +60,17 @@ const REQUEST: EnrolmentRequest = {
   paidAt: null,
 };
 
-async function renderList(onExplore = jest.fn(), onReview = jest.fn()) {
+async function renderList(
+  section: MyRequestsSection = "requests",
+  onReview = jest.fn(),
+) {
+  const onExplore = jest.fn();
   await render(
-    <MyEnrolmentRequestsList onExplore={onExplore} onReview={onReview} />,
+    <MyEnrolmentRequestsList
+      section={section}
+      onExplore={onExplore}
+      onReview={onReview}
+    />,
     { wrapper: createQueryClientWrapper(createTestQueryClient()) },
   );
   return onExplore;
@@ -189,7 +202,7 @@ describe("MyEnrolmentRequestsList", () => {
       .mocked(fetchMyEnrolmentRequests)
       .mockResolvedValue([{ ...REQUEST, status: "accepted" }]);
     const onReview = jest.fn();
-    await renderList(jest.fn(), onReview);
+    await renderList("enrolments", onReview);
 
     await fireEvent.press(
       await screen.findByRole("button", { name: "Review Swimming" }),
@@ -214,7 +227,7 @@ describe("MyEnrolmentRequestsList", () => {
       .mockResolvedValue([
         { ...REQUEST, status: "accepted", activityAvailable: false },
       ]);
-    await renderList();
+    await renderList("enrolments");
 
     expect(
       await screen.findByRole("button", { name: "Review Swimming" }),
@@ -295,7 +308,7 @@ describe("MyEnrolmentRequestsList", () => {
         .mockResolvedValueOnce([ACCEPTED])
         .mockResolvedValue([PAID]);
       jest.mocked(openPaymentSheet).mockResolvedValue("paid");
-      await renderList();
+      await renderList("enrolments");
 
       await fireEvent.press(
         await screen.findByRole("button", { name: PAY_BUTTON }),
@@ -329,7 +342,7 @@ describe("MyEnrolmentRequestsList", () => {
       jest.useFakeTimers();
       jest.mocked(fetchMyEnrolmentRequests).mockResolvedValue([ACCEPTED]);
       jest.mocked(openPaymentSheet).mockResolvedValue("paid");
-      await renderList();
+      await renderList("enrolments");
 
       await fireEvent.press(
         await screen.findByRole("button", { name: PAY_BUTTON }),
@@ -357,7 +370,7 @@ describe("MyEnrolmentRequestsList", () => {
     it("does nothing when the family closes the sheet", async () => {
       jest.mocked(fetchMyEnrolmentRequests).mockResolvedValue([ACCEPTED]);
       jest.mocked(openPaymentSheet).mockResolvedValue("cancelled");
-      await renderList();
+      await renderList("enrolments");
 
       await fireEvent.press(
         await screen.findByRole("button", { name: PAY_BUTTON }),
@@ -380,7 +393,7 @@ describe("MyEnrolmentRequestsList", () => {
       jest
         .mocked(createPaymentIntent)
         .mockRejectedValue(new PaymentError("already_paid"));
-      await renderList();
+      await renderList("enrolments");
 
       await fireEvent.press(
         await screen.findByRole("button", { name: PAY_BUTTON }),
@@ -397,7 +410,7 @@ describe("MyEnrolmentRequestsList", () => {
 
     it("shows a paid request without the Pay and Cancel buttons", async () => {
       jest.mocked(fetchMyEnrolmentRequests).mockResolvedValue([PAID]);
-      await renderList();
+      await renderList("enrolments");
 
       expect(
         await screen.findByText(`Paid on ${formatDate("2027-07-03")}`),
@@ -414,7 +427,7 @@ describe("MyEnrolmentRequestsList", () => {
       jest
         .mocked(fetchMyEnrolmentRequests)
         .mockResolvedValue([{ ...ACCEPTED, activityPrice: 0 }]);
-      await renderList();
+      await renderList("enrolments");
 
       expect(await screen.findByText("Free")).toBeOnTheScreen();
       expect(screen.queryByRole("button", { name: /^Pay/ })).toBeNull();
@@ -426,6 +439,102 @@ describe("MyEnrolmentRequestsList", () => {
 
       await screen.findByText("For Anna");
       expect(screen.queryByRole("button", { name: /^Pay/ })).toBeNull();
+    });
+  });
+
+  describe("sections", () => {
+    const ACCEPTED: EnrolmentRequest = {
+      ...REQUEST,
+      id: "r2",
+      activityTitle: "Chess",
+      status: "accepted",
+      activityStartDate: "2027-09-01",
+      activityEndDate: "2099-06-30",
+    };
+
+    it("leaves the accepted requests out of the requests", async () => {
+      jest
+        .mocked(fetchMyEnrolmentRequests)
+        .mockResolvedValue([REQUEST, ACCEPTED]);
+      await renderList("requests");
+
+      expect(await screen.findByText("Swimming")).toBeOnTheScreen();
+      expect(screen.queryByText("Chess")).not.toBeOnTheScreen();
+    });
+
+    it("only shows the accepted requests in the enrolments", async () => {
+      jest
+        .mocked(fetchMyEnrolmentRequests)
+        .mockResolvedValue([REQUEST, ACCEPTED]);
+      await renderList("enrolments");
+
+      expect(await screen.findByText("Chess")).toBeOnTheScreen();
+      expect(screen.queryByText("Swimming")).not.toBeOnTheScreen();
+    });
+
+    it("shows the dates and the price of an enrolment", async () => {
+      jest.mocked(fetchMyEnrolmentRequests).mockResolvedValue([ACCEPTED]);
+      await renderList("enrolments");
+
+      expect(
+        await screen.findByText(
+          formatDateRange("2027-09-01", "2099-06-30") ?? "",
+        ),
+      ).toBeOnTheScreen();
+      expect(screen.getByText("30 € per month")).toBeOnTheScreen();
+    });
+
+    it("says that a whole-year enrolment has no dates", async () => {
+      jest
+        .mocked(fetchMyEnrolmentRequests)
+        .mockResolvedValue([
+          { ...ACCEPTED, activityStartDate: null, activityEndDate: null },
+        ]);
+      await renderList("enrolments");
+
+      expect(await screen.findByText("All year round")).toBeOnTheScreen();
+    });
+
+    it.each([
+      ["not paid yet", ACCEPTED, "Pending payment"],
+      ["paid", { ...ACCEPTED, paidAt: "2027-07-03T10:00:00Z" }, "Active"],
+      ["free", { ...ACCEPTED, activityPrice: 0 }, "Active"],
+      [
+        "of an activity that has ended",
+        { ...ACCEPTED, activityEndDate: "2020-06-30" },
+        "Expired",
+      ],
+    ])("shows the state of an enrolment %s", async (_, enrolment, label) => {
+      jest.mocked(fetchMyEnrolmentRequests).mockResolvedValue([enrolment]);
+      await renderList("enrolments");
+
+      expect(await screen.findByText(label)).toBeOnTheScreen();
+    });
+
+    it("shows an empty state for the enrolments", async () => {
+      jest.mocked(fetchMyEnrolmentRequests).mockResolvedValue([REQUEST]);
+      const onExplore = await renderList("enrolments");
+
+      expect(
+        await screen.findByText(
+          "You have no enrolments yet. When a provider accepts one of your requests, it will appear here.",
+        ),
+      ).toBeOnTheScreen();
+      await fireEvent.press(
+        screen.getByRole("button", { name: "Explore activities" }),
+      );
+      expect(onExplore).toHaveBeenCalled();
+    });
+
+    it("shows an error for the enrolments", async () => {
+      jest
+        .mocked(fetchMyEnrolmentRequests)
+        .mockRejectedValue(new Error("boom"));
+      await renderList("enrolments");
+
+      expect(
+        await screen.findByText("Your enrolments could not be loaded."),
+      ).toBeOnTheScreen();
     });
   });
 });

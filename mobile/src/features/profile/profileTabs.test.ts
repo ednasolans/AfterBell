@@ -1,9 +1,12 @@
 import { toProfileTab } from "./profileTabs";
 
 describe("toProfileTab", () => {
-  it("opens the requests when the route asks for them", () => {
-    expect(toProfileTab("requests")).toBe("requests");
-  });
+  it.each(["requests", "enrolments"])(
+    "opens the %s when the route asks for them",
+    (tab) => {
+      expect(toProfileTab(tab)).toBe(tab);
+    },
+  );
 
   it.each([
     ["favourites", "favourites"],
