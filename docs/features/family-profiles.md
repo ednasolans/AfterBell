@@ -158,6 +158,57 @@ Interests reuse the application's activity categories:
 
 These values follow the current database decision, rather than the older categories specified in issue #19.
 
+### Invitation link (issue #251)
+
+Another adult, such as the other parent, joins the family group with a link and brings their own family profiles. For example, a mother and her son are in a family; she sends the link to the father, who has his own profile, and then the family has the father, the mother and the son. Both accounts see and manage the same family profiles and favourites.
+
+1. In **Family profiles**, the card **Invite to your family** has the button **Share invitation link**. It creates an invitation (`create_family_invitation`) and opens the share menu of the phone (WhatsApp, email...) with the text "Join my family on AfterBell: <link>".
+2. The other adult opens the link on their phone. The app opens the screen `join-family/[token]`, which explains what is shared.
+3. **Join family** asks for a confirmation and calls `accept_family_invitation`. The account moves to the family group and the app opens **Family profiles**. Every cached query is refreshed, because the profiles, the town, the favourites and the recommendations belong to the family.
+
+| Rule | Why |
+|---|---|
+| The link expires after **7 days** and can be used **once** (team decision). | It gives access to the data of the children, so a forwarded or old link must not work. |
+| The profiles of the adult who joins **move to the family**, with their favourites and enrolment requests (they point to the profile). Their reviews move too; if both families reviewed the same activity, the review of the family joined is kept (one review per family). The town is kept when the family joined has none. | Each adult can create their own profile first, and nothing is lost when joining. |
+| An adult who **already shares a family** with another adult cannot join another one. | Its profiles belong to the other adults too, so they cannot be taken away. |
+| The old family group is **deleted**. | Nobody and nothing is left in it. |
+| Without a session, the area guard opens the **login**; after logging in, the link must be **opened again** (team decision). | Keeping the link during the sign-up would make the flow much bigger. |
+| Only **customer accounts** can create and use invitations. Nobody can read the `family_invitations` table: only the two functions use it. | Companies have no family. The tokens are secrets. |
+| Enrolment requests, chats and payments **stay with the account** that made them. | They belong to the account (`customer_id`), as before. |
+
+#### The shared link: the `join-family` Edge Function
+
+Messaging apps (WhatsApp, email...) only turn `http(s)://` addresses into links, and the app opens with `afterbell://` (native build) or `exp://` (Expo Go). So the shared message has an `http(s)` link to the Edge Function `join-family`, and the function redirects the phone to the app:
+
+```
+https://<project>.supabase.co/functions/v1/join-family?token=<token>   (shared)
+  → 302 → afterbell://join-family/<token>                               (the join screen)
+```
+
+- The app builds the link from `EXPO_PUBLIC_SUPABASE_URL` (`familyInvitationLink`).
+- The function **builds the destination itself** from the token and the secret `APP_URL`. It never takes an address from the request, so nobody can use it to send people to another site (open redirect). `APP_URL` can only be `afterbell://` or `exp://<host>/--/`, and the token must have 32 hexadecimal characters; anything else is answered with an error and no redirect.
+- It has **no session** (`verify_jwt = false` in `config.toml`), because a link tapped in a chat opens the browser without one. It never reads the database: `accept_family_invitation` checks the token when the adult joins, as before.
+- The answer is not cached (`Cache-Control: no-store`) and does not send the token to other sites (`Referrer-Policy: no-referrer`). The token is still in the browser history and in the logs of the function, like any invitation link: it expires in 7 days and is used once.
+- The phone may ask once "Open with AfterBell / Expo Go?". Opening the app directly from an `https` link (App Links / Universal Links) needs a domain of our own and a new build: future work.
+
+| Where | `EXPO_PUBLIC_SUPABASE_URL` (`mobile/.env`) | `APP_URL` | Change the IP? |
+|---|---|---|---|
+| Local Supabase + Expo Go | `http://<ip of the laptop>:54321` | `exp://<ip of the laptop>:8081/--/` in `supabase/functions/.env` | Yes, both, when the laptop changes network |
+| Remote Supabase + native build | `https://<project>.supabase.co` | `afterbell://` in the secrets | No |
+| Remote Supabase + Expo Go | `https://<project>.supabase.co` | `exp://<ip of the laptop>:8081/--/` in the secrets | Only `APP_URL` |
+
+Expo Go loads the app from Metro, on the laptop, so its links always have the IP of the laptop. Run the function locally with `npx supabase functions serve --env-file supabase/functions/.env` (restart it after changing `APP_URL`). To deploy it: `npx supabase secrets set APP_URL=afterbell://` and `npx supabase functions deploy join-family --no-verify-jwt`.
+
+| Error of the database | Message in the app |
+|---|---|
+| `Invitation not found` | This invitation link is not valid. |
+| `This invitation has already been used` | This invitation has already been used. Ask for a new link. |
+| `This invitation has expired` | This invitation has expired. Ask for a new link. |
+| `You are already in this family` | You are already in this family. |
+| `You already share a family with another adult` | You already share a family with another adult, so you cannot join another family. |
+| `Only family accounts can join a family` | Only family accounts can join a family. |
+| Any other failure | You could not join the family. Please try again. |
+
 ## 2. Design decisions
 
 | Decision | Alternatives considered | Why |
@@ -205,11 +256,22 @@ The migration provides:
 - `create_customer_family_group()`: automatic group creation for customer accounts.
 - `is_family_member(group_id)`: secure membership check used by the RLS policies.
 
+`…_create_family_invitations.sql` (#251) adds the `family_invitations` table and the functions `create_family_invitation()` and `accept_family_invitation(p_token)`. `…_move_profiles_when_joining_a_family.sql` changes `accept_family_invitation` so the adult who joins brings their own profiles.
+
+### Edge Function (`supabase/functions/`)
+
+| File | Content |
+|---|---|
+| `join-family/handler.ts` | Checks the token and `APP_URL` and redirects to the join screen of the app (#251). |
+| `join-family/index.ts` | Entry point: reads `APP_URL` from the secrets. |
+| `tests/join_family.test.ts` | Deno tests: the redirect to the native app and to Expo Go, invalid tokens, a wrong or missing `APP_URL`, and other methods. |
+
 ### Database tests (`supabase/tests/`)
 
 | File | Content |
 |---|---|
 | `family_profiles_rls.sql` | Tests customer group creation, profile operations, isolation between customer accounts and restrictions on company accounts. |
+| `family_invitations.sql` | Invitation links (#251): creating and accepting, a link used twice, an expired or unknown link, a parent who brings his profile with its favourites, requests and reviews, an adult who already shares a family, company and anonymous accounts. Every line must start with `ok`. |
 | `family_profiles_constraints.sql` | Additional tests for invalid profile data, forbidden operations and database constraints, where implemented. |
 
 ### App: feature (`mobile/src/features/family-profiles/`)
@@ -227,6 +289,11 @@ The migration provides:
 | `components/FamilyProfilesList.tsx` | Displays loading, error and empty states, existing profiles, edit actions and the button for creating new profiles. |
 | `components/FamilyProfilesList.test.tsx` | Tests list rendering, empty state, loading, errors, retry and callbacks for creation and editing. |
 | `components/FamilyProfileForm.tsx` | Shared form for creating and editing profiles, including field state, validation, the date of birth field, interests multi-selection and save state. |
+| `api/familyInvitations.ts` | Creates and accepts invitations, and builds the `http(s)` link to the `join-family` Edge Function (#251). |
+| `invitationErrors.ts` | Translates the errors of `accept_family_invitation`. |
+| `hooks/useFamilyInvitation.ts` | `useInviteToFamily` (creates the link and opens the share menu) and `useJoinFamily` (joins and refreshes every query). |
+| `components/InviteToFamilyCard.tsx` | The **Invite to your family** card of the family profiles screen. |
+| `components/JoinFamily.tsx` | The screen opened by the link: explanation, confirmation and errors. |
 | `components/FamilyProfileForm.test.tsx` | Tests validation feedback, pre-filled values, interest selection and deselection, saving, disabled state and save errors. |
 
 The tests for the API, hooks and components are separate from the SQL tests. Jest uses mocked Supabase responses, while the SQL tests exercise database constraints and RLS.
@@ -237,6 +304,7 @@ The tests for the API, hooks and components are separate from the SQL tests. Jes
 |---|---|
 | `(tabs)/customer-home.tsx` | Customer home. *Family profiles* and *Log out* are reached from **Settings**, opened from the **Profile** tab (see [tab-bar.md](tab-bar.md) and [profile.md](profile.md)). |
 | `family-profiles.tsx` | Customer screen that renders the profile list and handles navigation to create/edit. |
+| `join-family/[token].tsx` | Opened by an invitation link (#251), through the `join-family` Edge Function; after joining it opens the family profiles. |
 | `family-profile-form.tsx` | Customer screen that chooses between creation and editing based on the profile ID, loads existing values and handles saving. |
 | `_layout.tsx` | Existing customer navigation layout; includes or automatically discovers the new routes, depending on its configuration. |
 
@@ -408,7 +476,7 @@ The main acceptance criterion of issue #19 is that **created and edited profiles
 - [ ] **Profile deletion (issue #20):** add a confirmation dialog and connect the DELETE operation to the interface.
 - [ ] **Active profile selection (issue #21):** allow customers to choose which family profile is active.
 - [ ] **Main/default profile behaviour:** the database does not have an `is_main` column. The older issue requirements must be reconciled with the accepted schema.
-- [ ] **Shared parenting and invitations:** implement a secure flow allowing a second customer account to join an existing family group.
+- [x] **Shared parenting and invitations (issue #251):** a second customer account joins an existing family group with an invitation link.
 - [ ] **Cross-account cache isolation:** verify that family profile data is cleared from memory when the authenticated account changes or signs out.
 - [ ] **Complete negative SQL coverage:** confirm forbidden inserts, immutable fields, invalid data and multi-member access where tests are not yet verified.
 - [ ] **Final end-to-end integration:** verify navigation, loading, creation, editing and refreshed profile data against the local Supabase instance.

@@ -391,6 +391,10 @@ deno_version = 2
 [functions.stripe-webhook]
 verify_jwt = false
 
+# #251: opened from a shared invitation, without a session; it only redirects to the app
+[functions.join-family]
+verify_jwt = false
+
 [analytics]
 enabled = true
 port = 54327

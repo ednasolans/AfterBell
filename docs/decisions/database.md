@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted. Every table in this document is implemented: `accounts`, `technical_sheets`, `addresses`, `activities`, `categories`, `languages`, `favourites`, `enrolment_requests`, `family_groups`, `family_group_members`, `family_profiles`, `provider_profiles`, `search_summary_cache`, `search_summary_requests`, `ai_recommendation_cache`, `ai_recommendation_requests`, `conversations`, `messages`, `activity_reviews`, `activity_review_photos`, `marketplace_items`, `push_tokens`, `search_interests`, `notification_log` and `payments`.
+Accepted. Every table in this document is implemented: `accounts`, `technical_sheets`, `addresses`, `activities`, `categories`, `languages`, `favourites`, `enrolment_requests`, `family_groups`, `family_group_members`, `family_profiles`, `provider_profiles`, `search_summary_cache`, `search_summary_requests`, `ai_recommendation_cache`, `ai_recommendation_requests`, `conversations`, `messages`, `activity_reviews`, `activity_review_photos`, `marketplace_items`, `push_tokens`, `search_interests`, `notification_log`, `payments` and `family_invitations`.
 New tables (events, enrollments, favourites…) are added to this document, its diagrams and `database.dbml` in the same pull request as their migration.
 
 ## Context
@@ -191,6 +191,7 @@ erDiagram
     ACCOUNTS ||--o| FAMILY_GROUP_MEMBERS : "account_id (one group per account)"
     FAMILY_GROUPS ||--|{ FAMILY_GROUP_MEMBERS : "family_group_id"
     FAMILY_GROUPS ||--o{ FAMILY_PROFILES : "family_group_id"
+    FAMILY_GROUPS ||--o{ FAMILY_INVITATIONS : "family_group_id"
     ACCOUNTS ||--o| PROVIDER_PROFILES : "provider_id (one per provider)"
 
     FAMILY_GROUPS {
@@ -211,6 +212,15 @@ erDiagram
         date date_of_birth "required, not in the future"
         text_array interests "activity categories"
         timestamptz created_at
+    }
+    FAMILY_INVITATIONS {
+        text token PK "32 random hex characters"
+        uuid family_group_id FK
+        uuid created_by FK "accounts"
+        timestamptz created_at
+        timestamptz expires_at "7 days after created_at"
+        uuid used_by FK "accounts, set when used"
+        timestamptz used_at "set when used"
     }
     PROVIDER_PROFILES {
         uuid id PK
@@ -398,12 +408,13 @@ The source of truth is always the migrations in `supabase/migrations/`. To see t
 | **`family_groups` + `family_group_members`** | Children linked directly to one account | Two parents (two accounts) must share the same children and see the same recommendations. |
 | **One account belongs to one family group** (`account_id` is the primary key of `family_group_members`) | Several groups per account | Team decision: it keeps "my family" unambiguous in every screen and policy. |
 | **Only `customer` accounts can be members** | Any account | Providers do not have families in the app. Checked in the trigger and in the policies (`NOT is_company()`). |
-| **A group is created automatically for every new customer account** (a new trigger on `accounts`) | The app creates it after sign-up | Every family screen can assume the group exists. Joining another parent's group (invitations) is a later feature. |
+| **A group is created automatically for every new customer account** (a new trigger on `accounts`) | The app creates it after sign-up | Every family screen can assume the group exists. Another adult joins an existing group with an invitation link (#251). |
 | **`family_profiles` store a first name, a date of birth and interests** | Full name / age as a number / age range | The children are minors: store the minimum. The date of birth was agreed with the client in C11, so the age is calculated and never goes out of date. #151 removed `age_range` and deleted the profiles without a date. Interests use the activity categories. |
 | **Family data is visible only to the members of the group** | Visible to providers | Nobody else needs it. When a family signs up for an activity, the enrollment will store what the provider needs. |
 | **Membership checks use a `SECURITY DEFINER` helper** (`is_family_member(group_id)`) | A subquery on `family_group_members` inside its own policy | A policy on `family_group_members` that reads `family_group_members` calls itself and fails with *infinite recursion*. The helper reads the table without RLS and returns only `true` or `false`. |
 | **The family location is a town and a point blurred to about 1-2 km, stored in `family_groups` and written only through `set_family_location`** (#139) | The exact position / a location per profile | Recommendations by distance need it, but a family's home must never be stored. See [`location.md`](../features/location.md). |
 | **Protect the first family profile from deletion** | Adding an `is_main` column or allowing every profile to be deleted | The first profile in a family group is considered the main profile, determined by `created_at ASC, id ASC`. The database does not store an `is_main` column. A `BEFORE DELETE` trigger prevents deleting this profile, ensuring that a family with at least one profile cannot become empty through profile deletion. |
+| **Another adult joins with an invitation link** (`family_invitations`, #251): the token expires in 7 days and is used once, and only `create_family_invitation` and `accept_family_invitation` use the table | A code typed by hand / a link that never expires | The link gives access to the data of minors, so a forwarded or old link must not work. Joining moves the account and its family profiles (with their favourites, requests and reviews) to the new group and deletes the old one. An adult who already shares a family cannot join another one: its profiles belong to the other adults too. |
 
 ### Reviews (C10)
 
