@@ -33,6 +33,7 @@ It returns one row per activity, so there are no duplicates:
 | `matched_profiles` | `[{ "id", "first_name" }]` of the profiles that fit it, to explain the suggestion |
 | `matched_count`    | How many profiles fit it                                                          |
 | `distance_meters`  | From the (blurred) point of the family to the activity. `NULL` without a point    |
+| `schedule_conflict`| `true` when its schedule overlaps an active enrolment of the family (#264)        |
 
 | Error                                 | SQLSTATE | When                                         |
 | ------------------------------------- | -------- | -------------------------------------------- |
@@ -63,7 +64,8 @@ page, and that function never returns more than 50 rows.
       "activity": { "id": "…", "title": "…", "…": "a row of `activities`" },
       "matched_profiles": [{ "id": "…", "first_name": "Marc" }],
       "matched_count": 1,
-      "distance_meters": 120
+      "distance_meters": 120,
+      "schedule_conflict": false
     }
   ],
   "pagination": { "limit": 20, "offset": 0, "has_more": false }
@@ -211,14 +213,42 @@ A profile **without interests** fits nothing, and the function says so with
 `recommendations_incomplete_profiles` when that leaves no usable profile. Every
 profile has a date of birth since #151 (the old `age_range` was removed).
 
+### Schedules of the family (#264)
+
+An activity whose weekly schedule overlaps an **active enrolment** of the family
+is not dropped: it goes **last** and is marked with `schedule_conflict`. It is
+decided with rules, in the database (no AI, no extra cost).
+
+- **Active enrolment:** `pending` or `accepted`, of any profile of the family,
+  in an activity that has not finished. Rejected, cancelled and finished ones
+  take no time. It counts the profile's own enrolments too, not only those of
+  the other members: nobody can be in two places at once, and the adult cannot
+  take two children to different places at the same time.
+- **Overlap:** one slot of each activity on the same day with overlapping times
+  (`17:00-18:00` and `18:00-19:00` do not overlap), **and** overlapping dates
+  (an empty date is open-ended, so a `whole_year` activity overlaps any dates).
+- **Not a conflict:** the activity the family is already enrolled in, and
+  activities without weekly slots (some events and temporary activities), which
+  cannot be compared by hour.
+- **Why ranked last and not dropped (decision):** a conflict can be solved (the
+  family can cancel, or choose which child goes), and a dropped activity could
+  not even be found again. The mark lets the apps tell it apart.
+- **Only the enrolments the account sent can be read** (RLS: `customer_id =
+  auth.uid()`), like "My requests". A second adult of the family does not see
+  the other adult's requests here.
+- **AI on top:** `ai-recommendations` reorders the activities with the LLM, but
+  keeps the ones with `schedule_conflict` after the others, in the order the AI
+  gave them. See [ai-recommendations.md](ai-recommendations.md).
+
 ## Order
 
-1. More profiles that fit it first (`matched_count`).
-2. Then the ones that fit the active profile (`p_profile_id`, #108). With Laia
+1. Activities without a schedule conflict first (#264).
+2. More profiles that fit it (`matched_count`).
+3. Then the ones that fit the active profile (`p_profile_id`, #108). With Laia
    active, an activity for Laia and Marc still goes first; among the ones for
    one profile, Laia's go before Marc's.
-3. Closest first. Activities without a point go last.
-4. Newest first, then `id`, so pages never repeat or skip rows.
+4. Closest first. Activities without a point go last.
+5. Newest first, then `id`, so pages never repeat or skip rows.
 
 The order is decided in the database, not in the app: the list is paginated, so
 reordering each page would mix pages.
@@ -235,6 +265,7 @@ No new index. The filters use the ones that exist: `activities_target_age_ranges
 | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | `supabase/migrations/20261120120000_recommend_activities_for_family.sql`              | `age_bracket()` and the new `recommend_activities()` (the first version had no callers) |
 | `supabase/migrations/20261120192014_prioritise_active_profile_in_recommendations.sql` | `p_profile_id`: the active profile first among activities that fit as many profiles     |
+| `supabase/migrations/20261216120000_recommendations_respect_schedules.sql`            | `schedule_conflict`: activities that overlap an enrolment of the family go last (#264)  |
 | `supabase/tests/recommendations.sql`                                                  | SQL tests (rolled back)                                                                 |
 | `supabase/functions/_shared/recommendationCandidates.ts` | Calls `recommend_activities`, reads the activities and joins them; shared with `ai-recommendations` |
 | `supabase/functions/recommendations/`                                                 | The Edge Function (`handler.ts` logic, `repository.ts` Supabase calls, `index.ts`)      |
@@ -252,6 +283,13 @@ No new index. The filters use the ones that exist: `activities_target_age_ranges
    change, interests, town (without case), finished and draft activities,
    providers without an approved profile, order, duplicates, pagination, the
    missing-data errors and that another family or a provider cannot use it.
+
+   The last section (#264) checks the overlaps: same day and times, touching
+   ends, dates that do and do not overlap, cancelled, rejected and finished
+   enrolments, the enrolled activity itself, and that conflicts go last.
+   The checks assume only the test data exists: if your local database has
+   other activities in the same town, some older checks fail even without
+   the changes, so run it after `db reset`.
 
 3. `npx supabase start`, and in another terminal `npx supabase functions serve`,
    then `bash supabase/tests/recommendations_endpoint.sh`. Every line must start
