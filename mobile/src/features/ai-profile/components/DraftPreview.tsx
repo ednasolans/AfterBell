@@ -3,7 +3,9 @@ import { StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
 import LoadingButton from "@/components/LoadingButton";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { confirmPublish } from "../confirmPublish";
 import { type ProviderProfile } from "../types";
@@ -27,6 +29,8 @@ export function DraftPreview({
   onEdit,
 }: DraftPreviewProps) {
   const { t } = useTranslation();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.card}>
       <View style={styles.statusRow}>
@@ -61,35 +65,37 @@ export function DraftPreview({
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 18,
-    marginTop: 8,
-    marginBottom: 12,
-  },
-  statusRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    marginBottom: 12,
-  },
-  hint: { color: colors.textMuted, lineHeight: 20, marginBottom: 16 },
-  headline: {
-    fontSize: 22,
-    fontWeight: "800",
-    color: colors.text,
-    marginBottom: 8,
-  },
-  description: {
-    fontSize: 16,
-    lineHeight: 23,
-    color: colors.textMuted,
-    marginBottom: 16,
-  },
-  actions: { gap: 8 },
-  error: { color: colors.danger, textAlign: "center", marginBottom: 8 },
-});
+// Themed, so it follows dark mode and the accent of the provider area (#263)
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    card: {
+      backgroundColor: colors.surface,
+      borderRadius: 20,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: 18,
+      marginTop: 8,
+      marginBottom: 12,
+    },
+    statusRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      marginBottom: 12,
+    },
+    hint: { color: colors.textMuted, lineHeight: 20, marginBottom: 16 },
+    headline: {
+      fontSize: 22,
+      fontWeight: "800",
+      color: colors.text,
+      marginBottom: 8,
+    },
+    description: {
+      fontSize: 16,
+      lineHeight: 23,
+      color: colors.textMuted,
+      marginBottom: 16,
+    },
+    actions: { gap: 8 },
+    error: { color: colors.danger, textAlign: "center", marginBottom: 8 },
+  });
