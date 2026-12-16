@@ -176,7 +176,28 @@ Another adult, such as the other parent, joins the family group with a link and 
 | Only **customer accounts** can create and use invitations. Nobody can read the `family_invitations` table: only the two functions use it. | Companies have no family. The tokens are secrets. |
 | Enrolment requests, chats and payments **stay with the account** that made them. | They belong to the account (`customer_id`), as before. |
 
-The link is built with `Linking.createURL`: `afterbell://join-family/<token>` in the app and `exp://<ip>:8081/--/join-family/<token>` in Expo Go, so it can be tested with Expo Go on the same network.
+#### The shared link: the `join-family` Edge Function
+
+Messaging apps (WhatsApp, email...) only turn `http(s)://` addresses into links, and the app opens with `afterbell://` (native build) or `exp://` (Expo Go). So the shared message has an `http(s)` link to the Edge Function `join-family`, and the function redirects the phone to the app:
+
+```
+https://<project>.supabase.co/functions/v1/join-family?token=<token>   (shared)
+  → 302 → afterbell://join-family/<token>                               (the join screen)
+```
+
+- The app builds the link from `EXPO_PUBLIC_SUPABASE_URL` (`familyInvitationLink`).
+- The function **builds the destination itself** from the token and the secret `APP_URL`. It never takes an address from the request, so nobody can use it to send people to another site (open redirect). `APP_URL` can only be `afterbell://` or `exp://<host>/--/`, and the token must have 32 hexadecimal characters; anything else is answered with an error and no redirect.
+- It has **no session** (`verify_jwt = false` in `config.toml`), because a link tapped in a chat opens the browser without one. It never reads the database: `accept_family_invitation` checks the token when the adult joins, as before.
+- The answer is not cached (`Cache-Control: no-store`) and does not send the token to other sites (`Referrer-Policy: no-referrer`). The token is still in the browser history and in the logs of the function, like any invitation link: it expires in 7 days and is used once.
+- The phone may ask once "Open with AfterBell / Expo Go?". Opening the app directly from an `https` link (App Links / Universal Links) needs a domain of our own and a new build: future work.
+
+| Where | `EXPO_PUBLIC_SUPABASE_URL` (`mobile/.env`) | `APP_URL` | Change the IP? |
+|---|---|---|---|
+| Local Supabase + Expo Go | `http://<ip of the laptop>:54321` | `exp://<ip of the laptop>:8081/--/` in `supabase/functions/.env` | Yes, both, when the laptop changes network |
+| Remote Supabase + native build | `https://<project>.supabase.co` | `afterbell://` in the secrets | No |
+| Remote Supabase + Expo Go | `https://<project>.supabase.co` | `exp://<ip of the laptop>:8081/--/` in the secrets | Only `APP_URL` |
+
+Expo Go loads the app from Metro, on the laptop, so its links always have the IP of the laptop. Run the function locally with `npx supabase functions serve --env-file supabase/functions/.env` (restart it after changing `APP_URL`). To deploy it: `npx supabase secrets set APP_URL=afterbell://` and `npx supabase functions deploy join-family --no-verify-jwt`.
 
 | Error of the database | Message in the app |
 |---|---|
@@ -237,6 +258,14 @@ The migration provides:
 
 `…_create_family_invitations.sql` (#251) adds the `family_invitations` table and the functions `create_family_invitation()` and `accept_family_invitation(p_token)`. `…_move_profiles_when_joining_a_family.sql` changes `accept_family_invitation` so the adult who joins brings their own profiles.
 
+### Edge Function (`supabase/functions/`)
+
+| File | Content |
+|---|---|
+| `join-family/handler.ts` | Checks the token and `APP_URL` and redirects to the join screen of the app (#251). |
+| `join-family/index.ts` | Entry point: reads `APP_URL` from the secrets. |
+| `tests/join_family.test.ts` | Deno tests: the redirect to the native app and to Expo Go, invalid tokens, a wrong or missing `APP_URL`, and other methods. |
+
 ### Database tests (`supabase/tests/`)
 
 | File | Content |
@@ -260,7 +289,7 @@ The migration provides:
 | `components/FamilyProfilesList.tsx` | Displays loading, error and empty states, existing profiles, edit actions and the button for creating new profiles. |
 | `components/FamilyProfilesList.test.tsx` | Tests list rendering, empty state, loading, errors, retry and callbacks for creation and editing. |
 | `components/FamilyProfileForm.tsx` | Shared form for creating and editing profiles, including field state, validation, the date of birth field, interests multi-selection and save state. |
-| `api/familyInvitations.ts` | Creates and accepts invitations, and builds the link (#251). |
+| `api/familyInvitations.ts` | Creates and accepts invitations, and builds the `http(s)` link to the `join-family` Edge Function (#251). |
 | `invitationErrors.ts` | Translates the errors of `accept_family_invitation`. |
 | `hooks/useFamilyInvitation.ts` | `useInviteToFamily` (creates the link and opens the share menu) and `useJoinFamily` (joins and refreshes every query). |
 | `components/InviteToFamilyCard.tsx` | The **Invite to your family** card of the family profiles screen. |
@@ -275,7 +304,7 @@ The tests for the API, hooks and components are separate from the SQL tests. Jes
 |---|---|
 | `(tabs)/customer-home.tsx` | Customer home. *Family profiles* and *Log out* are reached from **Settings**, opened from the **Profile** tab (see [tab-bar.md](tab-bar.md) and [profile.md](profile.md)). |
 | `family-profiles.tsx` | Customer screen that renders the profile list and handles navigation to create/edit. |
-| `join-family/[token].tsx` | Opened by an invitation link (#251); after joining it opens the family profiles. |
+| `join-family/[token].tsx` | Opened by an invitation link (#251), through the `join-family` Edge Function; after joining it opens the family profiles. |
 | `family-profile-form.tsx` | Customer screen that chooses between creation and editing based on the profile ID, loads existing values and handles saving. |
 | `_layout.tsx` | Existing customer navigation layout; includes or automatically discovers the new routes, depending on its configuration. |
 
