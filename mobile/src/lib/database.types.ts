@@ -478,6 +478,33 @@ export type Database = {
           },
         ];
       };
+      enrolment_acceptance_notices: {
+        Row: {
+          enrolment_request_id: string;
+          notified_at: string | null;
+          seen_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          enrolment_request_id: string;
+          notified_at?: string | null;
+          seen_at?: string | null;
+        };
+        Update: {
+          enrolment_request_id?: string;
+          notified_at?: string | null;
+          seen_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "enrolment_acceptance_notices_enrolment_request_id_fkey";
+            columns: ["enrolment_request_id"];
+            isOneToOne: true;
+            referencedRelation: "enrolment_requests";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       enrolment_requests: {
         Row: {
           activity_id: string;
@@ -1329,6 +1356,14 @@ export type Database = {
         Args: { p_request_id: string };
         Returns: undefined;
       };
+      claim_enrolment_acceptance_notification: {
+        Args: { p_provider_id: string; p_request_id: string };
+        Returns: {
+          activity_title: string;
+          language: string;
+          token: string;
+        }[];
+      };
       claim_notifications: {
         Args: {
           p_account_ids: string[];
@@ -1403,6 +1438,10 @@ export type Database = {
           rating: number;
           updated_at: string;
         }[];
+      };
+      mark_enrolments_seen: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
       };
       mark_payment_succeeded: {
         Args: {
@@ -1747,6 +1786,10 @@ export type Database = {
       start_marketplace_conversation: {
         Args: { p_item_id: string };
         Returns: string;
+      };
+      unseen_enrolments_count: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
       };
     };
     Enums: {
