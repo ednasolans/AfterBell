@@ -1,3 +1,4 @@
+import { EDGE_RESPONSE_HEADERS, json } from "../_shared/http.ts";
 // recommendations (#107): the recommended activities of the logged-in customer,
 // one page at a time. The calculation lives in the recommend_activities() SQL
 // function (#106); this function adds the activity data, the pagination and a
@@ -58,25 +59,12 @@ export interface Deps {
   log?: (event: RecommendationsLogEvent) => void;
 }
 
-export const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-
 /** An error that becomes an HTTP response with a code. */
 export class HttpError extends Error {
   constructor(public readonly status: number, public readonly code: string, message: string) {
     super(message);
     this.name = "HttpError";
   }
-}
-
-function json(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
-  });
 }
 
 function optionalInteger(value: unknown, field: string, min: number, max: number): number | null {
@@ -130,7 +118,7 @@ function defaultLog(event: RecommendationsLogEvent): void {
 }
 
 export async function handleRequest(req: Request, deps: Deps): Promise<Response> {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS_HEADERS });
+  if (req.method === "OPTIONS") return new Response("ok", { headers: EDGE_RESPONSE_HEADERS });
   if (req.method !== "POST") {
     return json(405, { error: { code: "method_not_allowed", message: "Use POST" } });
   }

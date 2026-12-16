@@ -1,3 +1,4 @@
+import { EDGE_RESPONSE_HEADERS, json } from "../_shared/http.ts";
 // generate-listing-from-photo (#187): photo of an item -> AI suggestion for
 // the sale form (title, type, sport and description). It never saves or
 // publishes anything: the app pre-fills the empty fields and the seller
@@ -85,25 +86,12 @@ export interface Deps {
   log?: (event: ListingLogEvent) => void;
 }
 
-export const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-
 /** An error that becomes an HTTP response with a code. */
 export class HttpError extends Error {
   constructor(public readonly status: number, public readonly code: string, message: string) {
     super(message);
     this.name = "HttpError";
   }
-}
-
-function json(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
-  });
 }
 
 /** The body is { image, mimeType, locale }. */
@@ -166,7 +154,7 @@ async function generate(deps: Deps, request: ListingRequest, categories: string[
 }
 
 export async function handleRequest(req: Request, deps: Deps): Promise<Response> {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS_HEADERS });
+  if (req.method === "OPTIONS") return new Response("ok", { headers: EDGE_RESPONSE_HEADERS });
   if (req.method !== "POST") {
     return json(405, { error: { code: "method_not_allowed", message: "Use POST" } });
   }
