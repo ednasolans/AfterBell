@@ -129,7 +129,29 @@ The provider part also lives in `features/enrolments/`. The list of activities (
 - **No limit of participants** is a switch next to the maximum. When it is on, the field is hidden and the activity is saved with `unlimited_participants = true` and no maximum. A saved activity without maximum opens with the switch on.
 - The maximum cannot be lower than the accepted participants: the trigger `activities_participant_limit_above_accepted` rejects it with `There are already N accepted participants`, and the form shows that message.
 
-## 7. Pending
+## 7. Accepted requests: push and dot (#260)
+
+When the provider accepts a request, the family gets a push *Your request for X was accepted* once, and a red dot on the **Profile** icon of the bottom bar and on the **Enrolments** tab of the profile. The dot clears when the family opens *Enrolments*; tapping the push opens it.
+
+- **What the family was told and has seen** is in `enrolment_acceptance_notices` (`notified_at`, `seen_at`, one row per request), not in `enrolment_requests`: updating that table would move its `updated_at` through the trigger `enrolment_touch_updated_at`. The table has no privileges for the app and RLS without policies; only the functions below use it. Requests accepted before #260 got a row with both dates, so they show no dot and send no push.
+- `unseen_enrolments_count()` (family): accepted requests without `seen_at`. `useUnseenEnrolments` reads it every minute and when the app returns to the foreground.
+- `mark_enrolments_seen()` (family): called by `useMarkEnrolmentsSeen` while *Enrolments* is selected and the profile is on screen (`useIsFocused`). It also reloads the list, so the new enrolment is there. If it fails it is not retried in a loop.
+- `claim_enrolment_acceptance_notification(request, provider)` (secret key only): sets `notified_at` with `INSERT … ON CONFLICT DO UPDATE … WHERE notified_at IS NULL` and returns the devices of the family only the first time. The push is sent once even if the provider's app calls the function twice. It returns nothing when the request is not accepted or not of that provider.
+- **`notify-enrolment-accepted`** (Edge Function): checks the session, claims the push with the caller as provider, writes the text in the language of each device (ca, es or en, English when unknown; titles over 80 characters are cut) and sends it with `sendExpoPush`. Tokens of uninstalled apps are deleted. The data of the push is `{ type: "enrolment_accepted", requestId, url }`.
+- The provider's app calls it from `useAnswerEnrolmentRequest` after accepting, without waiting: a failed push never fails the answer. `notifyEnrolmentAccepted` lives in this feature, so it does not import from `notifications`.
+- The dot is `components/NotificationDot.tsx`. `SegmentedControl` options take a `dotLabel`, which is also read by screen readers (*Enrolments, New enrolments*); the Profile tab gets the same text in its accessibility label.
+
+| File | Content |
+|---|---|
+| `supabase/migrations/…_track_accepted_enrolment_requests.sql` | The table and the three functions. |
+| `supabase/functions/notify-enrolment-accepted/` | `handler.ts` (logic, tested with fakes), `repository.ts`, `index.ts`. |
+| `api/notifyEnrolmentAccepted.ts`, `api/unseenEnrolments.ts` | Calls to the function and to the two RPCs. |
+| `hooks/useUnseenEnrolments.ts`, `hooks/useMarkEnrolmentsSeen.ts` | The count and clearing it. |
+| `features/notifications/hooks/useOpenNotification.ts` | Opens *Enrolments* when the push is tapped (renamed from `useOpenNotifiedActivity`). |
+
+Tests: `supabase/tests/enrolment_acceptance_notices.sql` (17 checks), `supabase/functions/tests/notify_enrolment_accepted.test.ts` (Deno), and the Jest tests next to each file.
+
+## 8. Pending
 
 - The photo of the activity in the enrolment cards depends on the activity photos (C16, Carlos): activities have no photo column yet.
 - `provider_enrolled_family_profiles` (C11) returns only accepted profiles; `provider_enrolment_requests` covers every status.

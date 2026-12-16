@@ -86,6 +86,21 @@ The Android build needs `google-services.json` (Firebase). It is never
 committed: EAS gets it from the file environment variable
 `GOOGLE_SERVICES_JSON`.
 
+## Accepted requests (#260)
+
+When a provider accepts an enrolment request, the family gets a push and a
+red dot. The full design is in [enrolments.md](enrolments.md#7-accepted-requests-push-and-dot-260).
+
+- `useAnswerEnrolmentRequest` calls the `notify-enrolment-accepted` Edge
+  Function after accepting, without waiting for it, like the publication.
+- The text is a fixed template in the language of the family's app (no LLM):
+  *La teva sol·licitud per a X s'ha acceptat.*
+- It reuses `push_tokens`, `sendExpoPush` and `preferred_language`, but not
+  `notification_log`: that table allows one notification per day, and an
+  acceptance must never be dropped because a new activity was announced.
+- Tapping it opens **Profile → Enrolments** (`useOpenNotification`, which
+  also opens the activity of a new-activity notification).
+
 ## How to test locally
 
 Push notifications need a real phone with a development build (not Expo Go
@@ -102,8 +117,9 @@ and not an emulator).
    publish it. The notification should arrive on the phone.
 
 Automated tests: `deno test --allow-env` in `supabase/functions`,
-`supabase/tests/notifications.sql`, `supabase/tests/notify_new_activity.sql`
-and the Jest tests in `mobile/src/features/notifications`.
+`supabase/tests/notifications.sql`, `supabase/tests/notify_new_activity.sql`,
+`supabase/tests/enrolment_acceptance_notices.sql` and the Jest tests in
+`mobile/src/features/notifications`.
 
 ## Pending
 
