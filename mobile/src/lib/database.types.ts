@@ -590,6 +590,59 @@ export type Database = {
         };
         Relationships: [];
       };
+      family_invitations: {
+        Row: {
+          created_at: string;
+          created_by: string;
+          expires_at: string;
+          family_group_id: string;
+          token: string;
+          used_at: string | null;
+          used_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by: string;
+          expires_at?: string;
+          family_group_id: string;
+          token?: string;
+          used_at?: string | null;
+          used_by?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string;
+          expires_at?: string;
+          family_group_id?: string;
+          token?: string;
+          used_at?: string | null;
+          used_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "family_invitations_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "family_invitations_family_group_id_fkey";
+            columns: ["family_group_id"];
+            isOneToOne: false;
+            referencedRelation: "family_groups";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "family_invitations_used_by_fkey";
+            columns: ["used_by"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       family_profiles: {
         Row: {
           created_at: string;
@@ -1210,6 +1263,7 @@ export type Database = {
         Args: { p_request_id: string };
         Returns: undefined;
       };
+      accept_family_invitation: { Args: { p_token: string }; Returns: string };
       activities_in_bbox: {
         Args: {
           p_age_max?: number;
@@ -1298,6 +1352,10 @@ export type Database = {
           p_query?: string;
         };
         Returns: number;
+      };
+      create_family_invitation: {
+        Args: Record<PropertyKey, never>;
+        Returns: string;
       };
       discard_profile_changes: {
         Args: Record<PropertyKey, never>;
