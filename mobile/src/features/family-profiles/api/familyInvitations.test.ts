@@ -1,5 +1,3 @@
-import * as Linking from "expo-linking";
-
 import { supabase } from "@/lib/supabase";
 
 import {
@@ -10,9 +8,6 @@ import {
 
 jest.mock("@/lib/supabase", () => ({
   supabase: { rpc: jest.fn() },
-}));
-jest.mock("expo-linking", () => ({
-  createURL: jest.fn((path: string) => `afterbell://${path}`),
 }));
 
 function mockRpc(data: unknown, error: { message: string } | null) {
@@ -64,10 +59,32 @@ describe("acceptFamilyInvitation", () => {
 });
 
 describe("familyInvitationLink", () => {
-  it("opens the join screen with the token", () => {
+  const original = process.env.EXPO_PUBLIC_SUPABASE_URL;
+  afterEach(() => {
+    process.env.EXPO_PUBLIC_SUPABASE_URL = original;
+  });
+
+  it("is an http link to the join-family function, so chats show it as a link", () => {
+    process.env.EXPO_PUBLIC_SUPABASE_URL = "http://192.168.1.58:54321";
+
     expect(familyInvitationLink("abc123")).toBe(
-      "afterbell://join-family/abc123",
+      "http://192.168.1.58:54321/functions/v1/join-family?token=abc123",
     );
-    expect(Linking.createURL).toHaveBeenCalledWith("join-family/abc123");
+  });
+
+  it("fails without the address of Supabase", () => {
+    delete process.env.EXPO_PUBLIC_SUPABASE_URL;
+
+    expect(() => familyInvitationLink("abc123")).toThrow(
+      "Missing EXPO_PUBLIC_SUPABASE_URL",
+    );
+  });
+
+  it("works with the remote project and a final slash", () => {
+    process.env.EXPO_PUBLIC_SUPABASE_URL = "https://project.supabase.co/";
+
+    expect(familyInvitationLink("abc123")).toBe(
+      "https://project.supabase.co/functions/v1/join-family?token=abc123",
+    );
   });
 });

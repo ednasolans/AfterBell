@@ -12,7 +12,8 @@ import { InviteToFamilyCard } from "./InviteToFamilyCard";
 jest.mock("../api/familyInvitations", () => ({
   createFamilyInvitation: jest.fn(),
   acceptFamilyInvitation: jest.fn(),
-  familyInvitationLink: (token: string) => `afterbell://join-family/${token}`,
+  familyInvitationLink: (token: string) =>
+    `http://localhost:54321/functions/v1/join-family?token=${token}`,
 }));
 
 async function renderCard() {
@@ -49,7 +50,8 @@ describe("InviteToFamilyCard", () => {
 
     await screen.findByRole("button", { name: "Share invitation link" });
     expect(Share.share).toHaveBeenCalledWith({
-      message: "Join my family on AfterBell: afterbell://join-family/abc123",
+      message:
+        "Join my family on AfterBell: http://localhost:54321/functions/v1/join-family?token=abc123",
     });
   });
 
