@@ -478,6 +478,7 @@
   "profileFieldRequired": "Camp obligatori: {{label}}.",
   "profileGenerationFailed": "No s’ha pogut generar el teu perfil. Torna-ho a provar.",
   "profileSections": "Seccions del perfil",
+  "providerArea": "Àrea de proveïdor",
   "profilesUnavailable": "Perfils no disponibles",
   "provider": "Proveïdor",
   "providerSpace": "ESPAI DE PROVEÏDORS",
