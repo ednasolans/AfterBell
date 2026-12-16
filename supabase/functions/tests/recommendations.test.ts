@@ -14,7 +14,7 @@ import {
 const ana = { id: "profile-1", first_name: "Ana" };
 
 function row(n: number): RecommendationRow {
-  return { activity_id: `a${n}`, matched_profiles: [ana], matched_count: 1, distance_meters: n * 100 };
+  return { activity_id: `a${n}`, matched_profiles: [ana], matched_count: 1, distance_meters: n * 100, schedule_conflict: false };
 }
 
 function activity(n: number): ActivityRow {
@@ -80,10 +80,16 @@ Deno.test("returns the first page with the activities, the matched profiles and 
   assertEquals(status, 200);
   assertEquals(body.status, "OK");
   assertEquals(body.activities, [
-    { activity: activity(1), matched_profiles: [ana], matched_count: 1, distance_meters: 100 },
-    { activity: activity(2), matched_profiles: [ana], matched_count: 1, distance_meters: 200 },
+    { activity: activity(1), matched_profiles: [ana], matched_count: 1, distance_meters: 100, schedule_conflict: false },
+    { activity: activity(2), matched_profiles: [ana], matched_count: 1, distance_meters: 200, schedule_conflict: false },
   ]);
   assertEquals(body.pagination, { limit: DEFAULT_LIMIT, offset: 0, has_more: false });
+});
+
+Deno.test("passes on which activities overlap an enrolment of the family (#264)", async () => {
+  const rows = [row(1), { ...row(2), schedule_conflict: true }];
+  const { body } = await call(new Fakes({ outcome: { kind: "rows", rows } }), request());
+  assertEquals(body.activities.map((item: { schedule_conflict: boolean }) => item.schedule_conflict), [false, true]);
 });
 
 Deno.test("accepts an empty body and a body without fields", async () => {
