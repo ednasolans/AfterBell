@@ -67,6 +67,7 @@ export type Database = {
           id: string;
           is_tutor: boolean;
           max_participants: number | null;
+          photo_path: string | null;
           price: number;
           price_period: string;
           provider_id: string;
@@ -91,6 +92,7 @@ export type Database = {
           id?: string;
           is_tutor?: boolean;
           max_participants?: number | null;
+          photo_path?: string | null;
           price: number;
           price_period: string;
           provider_id?: string;
@@ -114,6 +116,7 @@ export type Database = {
           id?: string;
           is_tutor?: boolean;
           max_participants?: number | null;
+          photo_path?: string | null;
           price?: number;
           price_period?: string;
           provider_id?: string;
@@ -1288,6 +1291,7 @@ export type Database = {
           id: string;
           latitude: number;
           longitude: number;
+          photo_path: string;
           price: number;
           price_period: string;
           start_date: string;
@@ -1386,6 +1390,10 @@ export type Database = {
       };
       is_my_review_folder: { Args: { p_name: string }; Returns: boolean };
       is_review_author: { Args: { p_review_id: string }; Returns: boolean };
+      is_valid_activity_photo: {
+        Args: { p_path: string; p_provider_id: string };
+        Returns: boolean;
+      };
       is_valid_marketplace_photos: {
         Args: { p_photos: string[]; p_seller_id: string };
         Returns: boolean;
@@ -1475,6 +1483,7 @@ export type Database = {
           category: string;
           created_at: string;
           end_date: string;
+          photo_path: string;
           price: number;
           price_period: string;
           provider_name: string;
@@ -1657,6 +1666,7 @@ export type Database = {
           id: string;
           is_tutor: boolean;
           max_participants: number | null;
+          photo_path: string | null;
           price: number;
           price_period: string;
           provider_id: string;
