@@ -1,3 +1,5 @@
+import { type TranslationKey } from "@/lib/i18n/i18n";
+
 export const EVENT_TYPES = [
   "sport",
   "cultural",
@@ -6,14 +8,9 @@ export const EVENT_TYPES = [
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 
-const LABELS: Record<EventType, string> = {
-  sport: "Sport",
-  cultural: "Cultural",
-  leisure: "Leisure",
-  gastronomy: "Gastronomy",
+export const EVENT_TYPE_LABEL_KEYS: Record<EventType, TranslationKey> = {
+  sport: "sport",
+  cultural: "cultural",
+  leisure: "leisure",
+  gastronomy: "gastronomy",
 };
-
-export const EVENT_TYPE_OPTIONS = EVENT_TYPES.map((value) => ({
-  value,
-  label: LABELS[value],
-}));

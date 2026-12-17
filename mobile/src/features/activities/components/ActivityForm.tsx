@@ -1,4 +1,4 @@
-import { EVENT_TYPE_OPTIONS } from "@/lib/eventTypes";
+import { EVENT_TYPE_LABEL_KEYS, EVENT_TYPES } from "@/lib/eventTypes";
 import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 import { type ReactNode } from "react";
@@ -125,9 +125,12 @@ export function ActivityForm({
 
       {form.type === "event" ? (
         <Select
-          label="Event type"
-          placeholder="Choose an event type"
-          options={EVENT_TYPE_OPTIONS}
+          label={t("eventType")}
+          placeholder={t("chooseAnEventType")}
+          options={EVENT_TYPES.map((value) => ({
+            value,
+            label: t(EVENT_TYPE_LABEL_KEYS[value]),
+          }))}
           value={form.eventType}
           onChange={(value) => updateField("eventType", value)}
           error={errors.eventType}
