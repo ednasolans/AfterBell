@@ -32,6 +32,7 @@ export interface MapActivity {
   endDate: string | null;
   price: number;
   pricePeriod: PricePeriod;
+  photoPath: string | null;
   coordinates: Coordinates;
 }
 

@@ -7,7 +7,10 @@ import {
   View,
 } from "react-native";
 
-import { colors } from "@/theme/colors";
+import { cardStyle } from "@/theme/card";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { useMyActivityReview } from "../hooks/useMyActivityReview";
 import { StarRating } from "./StarRating";
@@ -22,6 +25,7 @@ function LinkButton({
   label,
   onPress,
 }: Readonly<{ label: string; onPress: () => void }>) {
+  const styles = useThemedStyles(createStyles);
   return (
     <Pressable accessibilityRole="button" onPress={onPress} hitSlop={8}>
       <Text style={styles.link}>{label}</Text>
@@ -36,6 +40,8 @@ export function MyActivityReviewSection({
   onOpenReview,
 }: Readonly<MyActivityReviewSectionProps>) {
   const { t } = useTranslation();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const query = useMyActivityReview(activityId);
 
   function renderContent() {
@@ -96,17 +102,18 @@ export function MyActivityReviewSection({
   );
 }
 
-const styles = StyleSheet.create({
-  container: { marginTop: 16, gap: 10 },
-  title: { fontSize: 20, fontWeight: "800", color: colors.text },
-  text: { color: colors.textMuted, lineHeight: 21 },
-  body: { color: colors.text, lineHeight: 21 },
-  link: { color: colors.primaryDark, fontWeight: "700", marginTop: 4 },
-  button: {
-    paddingVertical: 14,
-    borderRadius: 14,
-    alignItems: "center",
-    backgroundColor: colors.primary,
-  },
-  buttonText: { color: colors.white, fontSize: 16, fontWeight: "600" },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: { ...cardStyle(colors), marginTop: 16, gap: 10 },
+    title: { fontSize: 17, fontWeight: "800", color: colors.text },
+    text: { color: colors.textMuted, lineHeight: 21 },
+    body: { color: colors.text, lineHeight: 21 },
+    link: { color: colors.primaryDark, fontWeight: "700", marginTop: 4 },
+    button: {
+      paddingVertical: 14,
+      borderRadius: 14,
+      alignItems: "center",
+      backgroundColor: colors.primary,
+    },
+    buttonText: { color: colors.white, fontSize: 16, fontWeight: "600" },
+  });
