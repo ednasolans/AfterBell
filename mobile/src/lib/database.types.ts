@@ -1637,6 +1637,7 @@ export type Database = {
           distance_meters: number;
           matched_count: number;
           matched_profiles: Json;
+          schedule_conflict: boolean;
         }[];
       };
       register_ai_recommendation_request: {
