@@ -25,6 +25,8 @@
   "activityFormEditEvent": "Edit an event",
   "activityPublishForbidden": "The activity does not exist or you cannot publish it",
   "activitySaveFailed": "The activity could not be saved. Please try again.",
+  "activityPhoto": "Photo",
+  "activityPhotoHelp": "Optional. Families see it at the top of the activity. Without a photo, they see an image of the category.",
   "activitySetup": "ACTIVITY SETUP",
   "activityTitleMaxLength": "The title can have up to {{max}} characters",
   "activityType": "Activity type",

@@ -25,6 +25,8 @@
   "activityFormEditEvent": "Edita un esdeveniment",
   "activityPublishForbidden": "L’activitat no existeix o no la pots publicar",
   "activitySaveFailed": "No s’ha pogut desar l’activitat. Torna-ho a provar.",
+  "activityPhoto": "Foto",
+  "activityPhotoHelp": "Opcional. Les famílies la veuen a dalt de l’activitat. Sense foto, veuen una imatge de la categoria.",
   "activitySetup": "CONFIGURACIÓ DE L’ACTIVITAT",
   "activityTitleMaxLength": "El títol pot tenir com a màxim {{max}} caràcters",
   "activityType": "Tipus d’activitat",

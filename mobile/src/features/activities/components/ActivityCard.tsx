@@ -14,7 +14,7 @@ import { type ThemeColors } from "@/theme/palettes";
 import { useTheme } from "@/theme/ThemeProvider";
 import { useThemedStyles } from "@/theme/useThemedStyles";
 import { ACTIVITY_STATUS_LABEL_KEYS } from "@/lib/activityStatus";
-import { activityImage } from "@/lib/activityVisuals";
+import { activityPhoto } from "@/lib/activityPhoto";
 import { Image } from "expo-image";
 
 import { ACTIVITY_TYPE_LABEL_KEYS } from "@/lib/activityTypes";
@@ -55,7 +55,7 @@ export function ActivityCard({
     <View style={styles.card}>
       <View style={styles.imageWrap}>
         <Image
-          source={activityImage(activity.category)}
+          source={activityPhoto(activity)}
           style={styles.image}
           contentFit="cover"
         />
