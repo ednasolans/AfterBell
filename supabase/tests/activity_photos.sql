@@ -1,5 +1,5 @@
--- #258: the photo of an activity, the photo bucket and the functions that
--- return it. Run on the local database; everything is rolled back:
+-- #258 and #259: the photo of an activity, the photo bucket and the functions
+-- that return it, also the lists of enrolment requests. Run on the local database; everything is rolled back:
 --   docker exec -i supabase_db_AfterBell psql -U postgres -d postgres < supabase/tests/activity_photos.sql
 -- Every line of the result must start with "ok".
 
@@ -197,6 +197,49 @@ SELECT pg_temp.check('anonymous users still cannot use them',
     (has_function_privilege('anon',
         'public.activities_in_bbox(double precision, double precision, double precision, double precision, text, text[], text[], text, text, integer, integer, numeric, numeric, text, integer)', 'EXECUTE')
      OR has_function_privilege('anon', 'public.my_favourites(uuid, integer, integer)', 'EXECUTE'))::text,
+    'false');
+
+-- ----------------------------------------------------------------- the enrolment requests (#259)
+RESET ROLE;
+UPDATE public.activities SET photo_path = 'ac000000-0000-0000-0000-00000000000a/photo-1.jpg'
+WHERE title = 'Photo workshop';
+INSERT INTO public.family_profiles (id, family_group_id, first_name, date_of_birth)
+SELECT 'ae000000-0000-0000-0000-00000000000c', m.family_group_id, 'Pol', '2016-09-04'
+FROM public.family_group_members m WHERE m.account_id = 'ac000000-0000-0000-0000-00000000000c';
+INSERT INTO public.enrolment_requests (activity_id, customer_id, family_profile_id)
+SELECT id, 'ac000000-0000-0000-0000-00000000000c', 'ae000000-0000-0000-0000-00000000000c'
+FROM public.activities WHERE title = 'Photo workshop';
+
+DO $$ BEGIN PERFORM pg_temp.login('ac000000-0000-0000-0000-00000000000c'); END $$;
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.check('the family sees the category and the photo in its requests',
+    (SELECT activity_category || ' ' || activity_photo_path FROM public.my_enrolment_requests()),
+    'art ac000000-0000-0000-0000-00000000000a/photo-1.jpg');
+
+RESET ROLE;
+DO $$ BEGIN PERFORM pg_temp.login('ac000000-0000-0000-0000-00000000000a'); END $$;
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.check('the provider sees the category and the photo in the requests it received',
+    (SELECT activity_category || ' ' || activity_photo_path FROM public.provider_enrolment_requests()),
+    'art ac000000-0000-0000-0000-00000000000a/photo-1.jpg');
+
+RESET ROLE;
+UPDATE public.activities SET photo_path = NULL WHERE title = 'Photo workshop';
+DO $$ BEGIN PERFORM pg_temp.login('ac000000-0000-0000-0000-00000000000c'); END $$;
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.check('a request of an activity without a photo has only the category',
+    (SELECT activity_category || ' ' || coalesce(activity_photo_path, 'no photo')
+     FROM public.my_enrolment_requests()),
+    'art no photo');
+
+RESET ROLE;
+SELECT pg_temp.check('logged-in users can still read their requests',
+    (has_function_privilege('authenticated', 'public.my_enrolment_requests(integer, integer)', 'EXECUTE')
+     AND has_function_privilege('authenticated', 'public.provider_enrolment_requests(uuid, text, integer, integer)', 'EXECUTE'))::text,
+    'true');
+SELECT pg_temp.check('anonymous users still cannot read requests',
+    (has_function_privilege('anon', 'public.my_enrolment_requests(integer, integer)', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.provider_enrolment_requests(uuid, text, integer, integer)', 'EXECUTE'))::text,
     'false');
 
 ROLLBACK;

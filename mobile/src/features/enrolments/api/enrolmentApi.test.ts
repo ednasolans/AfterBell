@@ -29,6 +29,8 @@ const ROW: EnrolmentRequestRow = {
   id: "r1",
   activity_id: "a1",
   activity_title: "Swimming",
+  activity_category: "football",
+  activity_photo_path: "provider-1/photo.jpg",
   activity_available: true,
   activity_price: 30,
   activity_price_period: "per_month",
@@ -86,6 +88,8 @@ describe("fetchMyEnrolmentRequests", () => {
         id: "r1",
         activityId: "a1",
         activityTitle: "Swimming",
+        activityCategory: "football",
+        activityPhotoPath: "provider-1/photo.jpg",
         activityAvailable: true,
         activityPrice: 30,
         activityPricePeriod: "per_month",
@@ -129,6 +133,17 @@ describe("fetchMyEnrolmentRequests", () => {
     const [request] = await fetchMyEnrolmentRequests();
     expect(request.activityStartDate).toBeNull();
     expect(request.activityEndDate).toBeNull();
+  });
+
+  it("maps an activity without a photo", async () => {
+    mockRpc({
+      data: [{ ...ROW, activity_photo_path: null as unknown as string }],
+      error: null,
+    });
+
+    const [request] = await fetchMyEnrolmentRequests();
+    expect(request.activityPhotoPath).toBeNull();
+    expect(request.activityCategory).toBe("football");
   });
 
   it("throws when the function fails", async () => {

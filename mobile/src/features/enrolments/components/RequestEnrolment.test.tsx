@@ -40,6 +40,8 @@ const REQUEST: EnrolmentRequest = {
   id: "r1",
   activityId: "a1",
   activityTitle: "Swimming",
+  activityCategory: "football",
+  activityPhotoPath: null,
   activityAvailable: true,
   activityPrice: 30,
   activityPricePeriod: "per_month",
