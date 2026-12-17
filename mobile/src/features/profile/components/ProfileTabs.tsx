@@ -13,6 +13,7 @@ type ProfileTabsProps = {
   onSelect: (tab: ProfileTab) => void;
   favourites: ReactNode;
   requests: ReactNode;
+  enrolments: ReactNode;
 };
 
 const SLIDE_DURATION_MS = 250;
@@ -24,6 +25,7 @@ export function ProfileTabs({
   onSelect,
   favourites,
   requests,
+  enrolments,
 }: Readonly<ProfileTabsProps>) {
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
@@ -40,14 +42,19 @@ export function ProfileTabs({
     }).start();
   }, [index, width, translateX]);
 
-  const panels: Record<ProfileTab, ReactNode> = { favourites, requests };
+  const panels: Record<ProfileTab, ReactNode> = {
+    favourites,
+    requests,
+    enrolments,
+  };
 
   return (
     <View style={styles.container}>
       <SegmentedControl
         options={[
           { value: "favourites", label: t("favourites") },
-          { value: "requests", label: t("myRequests") },
+          { value: "requests", label: t("requests") },
+          { value: "enrolments", label: t("enrolments") },
         ]}
         selected={selected}
         onSelect={onSelect}

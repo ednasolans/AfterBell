@@ -32,6 +32,8 @@ const ROW: EnrolmentRequestRow = {
   activity_available: true,
   activity_price: 30,
   activity_price_period: "per_month",
+  activity_start_date: "2027-09-01",
+  activity_end_date: "2028-06-30",
   family_profile_id: "anna",
   family_profile_name: "Anna",
   message: "Hello",
@@ -87,6 +89,8 @@ describe("fetchMyEnrolmentRequests", () => {
         activityAvailable: true,
         activityPrice: 30,
         activityPricePeriod: "per_month",
+        activityStartDate: "2027-09-01",
+        activityEndDate: "2028-06-30",
         familyProfileId: "anna",
         familyProfileName: "Anna",
         message: "Hello",
@@ -108,6 +112,23 @@ describe("fetchMyEnrolmentRequests", () => {
 
     const [request] = await fetchMyEnrolmentRequests();
     expect(request.paidAt).toBeNull();
+  });
+
+  it("maps a whole-year activity without dates", async () => {
+    mockRpc({
+      data: [
+        {
+          ...ROW,
+          activity_start_date: null as unknown as string,
+          activity_end_date: null as unknown as string,
+        },
+      ],
+      error: null,
+    });
+
+    const [request] = await fetchMyEnrolmentRequests();
+    expect(request.activityStartDate).toBeNull();
+    expect(request.activityEndDate).toBeNull();
   });
 
   it("throws when the function fails", async () => {
