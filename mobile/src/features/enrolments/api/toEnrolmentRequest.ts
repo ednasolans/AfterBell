@@ -11,6 +11,9 @@ export function toEnrolmentRequest(row: EnrolmentRequestRow): EnrolmentRequest {
     id: row.id,
     activityId: row.activity_id,
     activityTitle: row.activity_title,
+    activityCategory: row.activity_category,
+    // The generated types say string, but it is null without a photo
+    activityPhotoPath: (row.activity_photo_path as string | null) ?? null,
     activityAvailable: row.activity_available,
     activityPrice: row.activity_price,
     // The CHECK constraint of activities guarantees a valid period
