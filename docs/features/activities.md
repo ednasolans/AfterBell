@@ -262,7 +262,7 @@ Since C16 the provider can choose **one photo** for each activity, in the create
 
 | File | Content |
 |---|---|
-| `supabase/migrations/20261216120000_add_activity_photos.sql` | `photo_path` column and its check, `save_activity_with_languages()` with the photo, bucket `activity-photos` and its policies, `activities_in_bbox()` and `my_favourites()` with the photo |
+| `supabase/migrations/20261216140000_add_activity_photos.sql` | `photo_path` column and its check, `save_activity_with_languages()` with the photo, bucket `activity-photos` and its policies, `activities_in_bbox()` and `my_favourites()` with the photo |
 | `mobile/src/lib/activityPhoto.ts` | Bucket name and `activityPhoto()`: the photo of the activity or the image of its category |
 | `mobile/src/features/activities/api/saveActivity.ts`, `updateActivity.ts`, `deleteActivity.ts` | Upload, save and delete the photo |
 | `mobile/src/features/activities/components/ActivityForm.tsx` | The photo field |
