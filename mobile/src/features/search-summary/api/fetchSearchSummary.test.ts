@@ -30,13 +30,14 @@ beforeEach(() => {
 describe("fetchSearchSummary", () => {
   it("sends the filters and the signal to summarize-search", async () => {
     invokeReturns({
-      data: { status: "READY", summary: "Two activities." },
+      data: { status: "READY", summary: "Two activities.", activityCount: 2 },
       error: null,
     });
     const signal = new AbortController().signal;
     await expect(fetchSearchSummary(FILTERS, "ca", signal)).resolves.toEqual({
       status: "READY",
       summary: "Two activities.",
+      activityCount: 2,
     });
     expect(supabase.functions.invoke).toHaveBeenCalledWith("summarize-search", {
       body: { ...FILTERS, locale: "ca" },
@@ -55,11 +56,32 @@ describe("fetchSearchSummary", () => {
 describe("toSearchSummaryResult", () => {
   it("trims the summary", () => {
     expect(
-      toSearchSummaryResult({ status: "READY", summary: " Text. " }),
+      toSearchSummaryResult({
+        status: "READY",
+        summary: " Text. ",
+        activityCount: 4,
+      }),
     ).toEqual({
       status: "READY",
       summary: "Text.",
+      activityCount: 4,
     });
+  });
+
+  it.each([
+    ["missing", undefined],
+    ["zero", 0],
+    ["negative", -1],
+    ["not whole", 2.5],
+    ["text", "4"],
+  ])("leaves out a count that is %s", (_name, activityCount) => {
+    expect(
+      toSearchSummaryResult({
+        status: "READY",
+        summary: "Text.",
+        activityCount,
+      }),
+    ).toEqual({ status: "READY", summary: "Text.", activityCount: null });
   });
 
   it.each(["NO_RESULTS", "UNAVAILABLE", "RATE_LIMITED"] as const)(

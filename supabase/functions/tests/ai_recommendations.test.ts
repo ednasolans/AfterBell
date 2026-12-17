@@ -22,7 +22,7 @@ function activityId(n: number): string {
 }
 
 function row(n: number): RecommendationRow {
-  return { activity_id: activityId(n), matched_profiles: [ANA], matched_count: 1, distance_meters: n * 100 };
+  return { activity_id: activityId(n), matched_profiles: [ANA], matched_count: 1, distance_meters: n * 100, schedule_conflict: false };
 }
 
 const SIGNALS: FamilySignals = {
@@ -166,6 +166,16 @@ Deno.test("returns the order of the LLM with its reasons and caches it", async (
   assertEquals(fakes.cacheWrites.length, 1);
   assertEquals(fakes.cacheWrites[0].userId, "user-1");
   assertEquals(fakes.cacheWrites[0].expiresAt.getTime(), NOW.getTime() + CACHE_TTL_MS);
+});
+
+Deno.test("keeps the activities that overlap an enrolment last, whatever the LLM says (#264)", async () => {
+  // The LLM puts 3 first, but 3 overlaps an enrolment of the family
+  const rows = [row(1), row(2), { ...row(3), schedule_conflict: true }];
+  const fakes = new Fakes({ outcome: { kind: "rows", rows }, llm: () => Promise.resolve(answer([3, 2, 1])) });
+  const { body } = await call(fakes);
+  assertEquals(body.source, "ai");
+  assertEquals(ids(body), [activityId(2), activityId(1), activityId(3)]);
+  assertEquals(body.activities[2].schedule_conflict, true);
 });
 
 Deno.test("asks for the candidates of the rules and passes the active profile", async () => {

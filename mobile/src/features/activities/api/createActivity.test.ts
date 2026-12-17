@@ -26,6 +26,7 @@ const FORM: ActivityForm = {
   maxParticipants: 12,
   unlimitedParticipants: false,
   addressId: "address-1",
+  photos: [],
 };
 
 const rpc = jest.mocked(supabase.rpc);
@@ -49,7 +50,7 @@ describe("createActivity", () => {
     await createActivity(form);
 
     expect(rpc).toHaveBeenCalledWith("save_activity_with_languages", {
-      p_activity: toActivityInsert(form),
+      p_activity: { ...toActivityInsert(form), photo_path: null },
       p_languages: [{ language: "English", level: "B1" }],
     });
   });

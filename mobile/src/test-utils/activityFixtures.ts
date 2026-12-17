@@ -12,6 +12,7 @@ export const ACTIVITY: Activity = {
   languages: [],
   type: "whole_year",
   eventType: null,
+  photoPath: null,
   startDate: null,
   endDate: null,
   targetAgeRanges: ["7-9", "10-12"],

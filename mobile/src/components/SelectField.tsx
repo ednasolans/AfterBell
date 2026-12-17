@@ -11,6 +11,8 @@ interface SelectFieldProps {
   placeholder: string;
   onPress: () => void;
   error?: string;
+  // Highlights the field while its choices are open (e.g. a calendar)
+  isActive?: boolean;
 }
 
 // The closed part of a select: label, field with the current choice and arrow, and error message
@@ -20,6 +22,7 @@ export function SelectField({
   placeholder,
   onPress,
   error,
+  isActive = false,
 }: SelectFieldProps) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
@@ -30,7 +33,11 @@ export function SelectField({
       <Text style={styles.label}>{label}</Text>
 
       <Pressable
-        style={[styles.field, error ? styles.fieldError : null]}
+        style={[
+          styles.field,
+          isActive ? styles.fieldActive : null,
+          error ? styles.fieldError : null,
+        ]}
         onPress={onPress}
         accessibilityRole="button"
         accessibilityLabel={`${label}: ${hasValue ? text : placeholder}`}
@@ -70,6 +77,7 @@ const createStyles = (colors: ThemeColors) =>
       paddingVertical: 10,
       backgroundColor: colors.surface,
     },
+    fieldActive: { backgroundColor: colors.primarySoft },
     fieldError: { borderColor: colors.danger },
     text: { flex: 1, fontSize: 16, color: colors.text },
     placeholder: { color: colors.textMuted },

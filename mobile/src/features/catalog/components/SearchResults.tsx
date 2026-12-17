@@ -43,12 +43,12 @@ function countLabel(total: number): string {
     : tr("countActivitiesFound", { count: total });
 }
 
-// Texts shown when nothing matches. The event texts are not translated yet.
+// Texts shown when nothing matches
 function emptyTitle(mode: CatalogMode, query: string): string {
   if (mode === "events") {
     return query === ""
-      ? "No events match these filters."
-      : `No events match "${query}".`;
+      ? tr("noEventsMatchTheseFilters")
+      : tr("noEventsMatchSearch", { query });
   }
   return query === ""
     ? tr("noActivitiesMatchTheseFilters")
@@ -58,8 +58,8 @@ function emptyTitle(mode: CatalogMode, query: string): string {
 function emptyHint(mode: CatalogMode, query: string): string {
   if (mode === "events") {
     return query === ""
-      ? "Remove some filters to see more events."
-      : "Try other words, check the spelling or clear the search to see more results.";
+      ? tr("removeSomeFiltersToSeeMoreEvents")
+      : tr("tryOtherWordsCheckTheSpellingOr");
   }
   return query === ""
     ? tr("removeSomeFiltersToSeeMoreActivities")
@@ -135,7 +135,7 @@ export function SearchResults({
           {allResults.length > 0 ? (
             <>
               <Text style={styles.scope}>
-                Search overview · Activities and events
+                {t("searchOverviewActivitiesAndEvents")}
               </Text>
               {/* The AI summary only starts once there are results to summarize */}
               <SearchSummary

@@ -29,6 +29,7 @@ const ROW: Tables<"activities"> = {
   start_date: null,
   end_date: null,
   event_type: null,
+  photo_path: null,
   target_age_ranges: ["7-9"],
   schedule: [{ day: "monday", startTime: "17:00", endTime: "18:00" }],
   price: 20,

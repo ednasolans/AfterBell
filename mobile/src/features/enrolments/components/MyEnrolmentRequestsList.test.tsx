@@ -10,6 +10,7 @@ import { Alert } from "react-native";
 import { createPaymentIntent } from "@/features/payments/api/createPaymentIntent";
 import { PaymentError } from "@/features/payments/paymentErrors";
 import { openPaymentSheet } from "@/features/payments/paymentSheet";
+import { ACTIVITY_IMAGES } from "@/lib/activityVisuals";
 import { formatDate, formatDateRange } from "@/lib/dates";
 import {
   createQueryClientWrapper,
@@ -47,6 +48,8 @@ const REQUEST: EnrolmentRequest = {
   id: "r1",
   activityId: "a1",
   activityTitle: "Swimming",
+  activityCategory: "football",
+  activityPhotoPath: null,
   activityAvailable: true,
   activityPrice: 30,
   activityPricePeriod: "per_month",
@@ -98,6 +101,25 @@ describe("MyEnrolmentRequestsList", () => {
     expect(screen.getByText("Pending")).toBeOnTheScreen();
     expect(screen.getByText("Rejected")).toBeOnTheScreen();
     expect(screen.getAllByText("Hello")).toHaveLength(2);
+  });
+
+  it("shows the photo of each activity, grey when it is no longer available", async () => {
+    jest.mocked(fetchMyEnrolmentRequests).mockResolvedValue([
+      { ...REQUEST, activityPhotoPath: "provider-1/photo.jpg" },
+      { ...REQUEST, id: "r2", activityAvailable: false },
+    ]);
+    await renderList();
+
+    await screen.findByText("No longer available");
+    const [available, unavailable] =
+      screen.getAllByTestId("activity-thumbnail");
+    const [{ uri }] = available.props.source;
+    expect(uri).toContain("activity-photos/provider-1/photo.jpg");
+    expect(available.parent).not.toHaveStyle({ filter: [{ grayscale: 1 }] });
+    expect(unavailable.props.source).toEqual([
+      { uri: ACTIVITY_IMAGES.football },
+    ]);
+    expect(unavailable.parent).toHaveStyle({ filter: [{ grayscale: 1 }] });
   });
 
   it("only lets cancel active requests", async () => {

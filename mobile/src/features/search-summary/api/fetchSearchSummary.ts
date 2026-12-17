@@ -4,19 +4,35 @@ import { supabase } from "@/lib/supabase";
 
 import { type SearchSummaryFilters, type SearchSummaryResult } from "../types";
 
-const HIDDEN_STATUSES = ["NO_RESULTS", "UNAVAILABLE", "RATE_LIMITED"] as const;
+const OTHER_STATUSES = ["NO_RESULTS", "UNAVAILABLE", "RATE_LIMITED"] as const;
 
-// Anything the app does not understand is treated as UNAVAILABLE (hidden)
+// A positive whole number, or null: "Based on N activities" is only shown
+// when the function says how many results it used
+function toActivityCount(value: unknown): number | null {
+  return typeof value === "number" && Number.isInteger(value) && value > 0
+    ? value
+    : null;
+}
+
+// Anything the app does not understand is treated as UNAVAILABLE
 export function toSearchSummaryResult(data: unknown): SearchSummaryResult {
-  const body = (data ?? {}) as { status?: unknown; summary?: unknown };
+  const body = (data ?? {}) as {
+    status?: unknown;
+    summary?: unknown;
+    activityCount?: unknown;
+  };
   if (body.status === "READY" && typeof body.summary === "string") {
     const summary = body.summary.trim();
     if (summary !== "") {
-      return { status: "READY", summary };
+      return {
+        status: "READY",
+        summary,
+        activityCount: toActivityCount(body.activityCount),
+      };
     }
   }
-  const hidden = HIDDEN_STATUSES.find((status) => status === body.status);
-  return { status: hidden ?? "UNAVAILABLE" };
+  const other = OTHER_STATUSES.find((status) => status === body.status);
+  return { status: other ?? "UNAVAILABLE" };
 }
 
 // Asks the Edge Function for an AI summary of the search. The LLM key never

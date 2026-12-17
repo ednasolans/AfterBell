@@ -15,6 +15,7 @@ import { fetchProviderTranslation } from "../api/fetchProviderTranslation";
 import { type CatalogActivityDetail as Detail } from "../types";
 import { CatalogActivityDetail } from "./CatalogActivityDetail";
 import { fetchActivityRatings } from "@/lib/activityRatings";
+import { ACTIVITY_IMAGES } from "@/lib/activityVisuals";
 
 const mockFetch = jest.fn();
 
@@ -389,5 +390,85 @@ describe("CatalogActivityDetail", () => {
     );
 
     expect(await findByText("4,3 · 12 reviews")).toBeTruthy();
+  });
+  it("shows the photo of the category at the top, with the category", async () => {
+    mockFetch.mockResolvedValue(
+      makeDetail({ activity: makeActivity({ category: "music" }) }),
+    );
+
+    const { findByText, getByTestId } = await renderWithQuery(
+      <CatalogActivityDetail id="a1" />,
+    );
+
+    expect(await findByText("Music")).toBeTruthy();
+    expect(getByTestId("activity-photo").props.source).toEqual([
+      { uri: ACTIVITY_IMAGES.music },
+    ]);
+  });
+
+  it("shows the photo chosen by the provider instead of the category image", async () => {
+    mockFetch.mockResolvedValue(
+      makeDetail({
+        activity: makeActivity({
+          category: "music",
+          photoPath: "p1/photo-1.jpg",
+        }),
+      }),
+    );
+
+    const { findByText, getByTestId } = await renderWithQuery(
+      <CatalogActivityDetail id="a1" />,
+    );
+
+    expect(await findByText("Music")).toBeTruthy();
+    const [{ uri }] = getByTestId("activity-photo").props.source;
+    expect(uri).toContain("activity-photos/p1/photo-1.jpg");
+  });
+
+  it("uses the default photo for a category added later", async () => {
+    mockFetch.mockResolvedValue(
+      makeDetail({ activity: makeActivity({ category: "board_games" }) }),
+    );
+
+    const { findByText, getByTestId } = await renderWithQuery(
+      <CatalogActivityDetail id="a1" />,
+    );
+
+    expect(await findByText("Board games")).toBeTruthy();
+    expect(getByTestId("activity-photo").props.source).toEqual([
+      { uri: ACTIVITY_IMAGES.other },
+    ]);
+  });
+
+  it("marks an event with a tag", async () => {
+    mockFetch.mockResolvedValue(
+      makeDetail({
+        activity: makeActivity({
+          type: "event",
+          startDate: "2099-07-01",
+          endDate: "2099-07-01",
+          schedule: [],
+        }),
+      }),
+    );
+
+    const { findByText } = await renderWithQuery(
+      <CatalogActivityDetail id="a1" />,
+    );
+
+    expect(await findByText("Event")).toBeTruthy();
+  });
+
+  it("shows no tags on a whole-year activity that is still open", async () => {
+    mockFetch.mockResolvedValue(makeDetail());
+
+    const { findByText, queryByText } = await renderWithQuery(
+      <CatalogActivityDetail id="a1" />,
+    );
+
+    expect(await findByText("Saturday workshop")).toBeTruthy();
+    expect(queryByText("Event")).toBeNull();
+    expect(queryByText("Private tutoring")).toBeNull();
+    expect(queryByText("This activity has finished")).toBeNull();
   });
 });

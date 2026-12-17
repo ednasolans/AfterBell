@@ -26,6 +26,8 @@ const REQUEST: ReceivedEnrolmentRequest = {
   id: "r1",
   activityId: "a1",
   activityTitle: "Swimming",
+  activityCategory: "football",
+  activityPhotoPath: null,
   familyProfileName: "Anna",
   familyProfileAge: 8,
   customerEmail: "family@test.com",

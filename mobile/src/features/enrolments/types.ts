@@ -45,6 +45,9 @@ export interface EnrolmentRequest {
   id: string;
   activityId: string;
   activityTitle: string;
+  // Without a photo, the card shows the image of the category (#259)
+  activityCategory: string;
+  activityPhotoPath: string | null;
   // False when the activity has been unpublished or has finished
   activityAvailable: boolean;
   // One period of this price is paid; 0 when the activity is free
@@ -85,6 +88,8 @@ export interface ReceivedEnrolmentRequest {
   id: string;
   activityId: string;
   activityTitle: string;
+  activityCategory: string;
+  activityPhotoPath: string | null;
   familyProfileName: string;
   // Calculated from the date of birth, which every profile has
   familyProfileAge: number;

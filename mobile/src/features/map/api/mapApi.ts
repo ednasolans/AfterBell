@@ -31,7 +31,8 @@ export function mapErrorMessage(code: string): string {
   return searchFilterErrorMessage(code) ?? tr("mapLoadError");
 }
 
-// whole_year activities have no dates: the generated types do not say so
+// whole_year activities have no dates and many activities have no photo:
+// the generated types do not say so
 function toMapActivity(row: AreaRow): MapActivity {
   return {
     id: row.id,
@@ -42,6 +43,7 @@ function toMapActivity(row: AreaRow): MapActivity {
     endDate: row.end_date ?? null,
     price: row.price,
     pricePeriod: row.price_period as PricePeriod,
+    photoPath: (row.photo_path as string | null) ?? null,
     coordinates: { latitude: row.latitude, longitude: row.longitude },
   };
 }
