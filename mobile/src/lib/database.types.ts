@@ -1448,9 +1448,11 @@ export type Database = {
         Args: { p_limit?: number; p_offset?: number };
         Returns: {
           activity_available: boolean;
+          activity_end_date: string;
           activity_id: string;
           activity_price: number;
           activity_price_period: string;
+          activity_start_date: string;
           activity_title: string;
           created_at: string;
           family_profile_id: string;

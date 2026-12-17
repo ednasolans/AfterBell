@@ -15,6 +15,9 @@ export function toEnrolmentRequest(row: EnrolmentRequestRow): EnrolmentRequest {
     activityPrice: row.activity_price,
     // The CHECK constraint of activities guarantees a valid period
     activityPricePeriod: row.activity_price_period as PricePeriod,
+    // The generated types say string, but they are null for whole-year activities
+    activityStartDate: (row.activity_start_date as string | null) ?? null,
+    activityEndDate: (row.activity_end_date as string | null) ?? null,
     familyProfileId: row.family_profile_id,
     familyProfileName: row.family_profile_name,
     message: row.message,

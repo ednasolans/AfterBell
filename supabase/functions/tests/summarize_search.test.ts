@@ -1,7 +1,7 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { LlmError, type LlmResult } from "../_shared/llm.ts";
 import type { ChatMessage } from "../_shared/prompts.ts";
-import type { SearchFilters } from "../_shared/searchSummary.ts";
+import { type SearchFilters, SUMMARY_MAX_RESULTS } from "../_shared/searchSummary.ts";
 import {
   CACHE_TTL_MS,
   cacheKey,
@@ -113,10 +113,24 @@ Deno.test("returns a READY summary of the results and caches it", async () => {
   const fakes = new Fakes();
   const { status, body } = await call(fakes);
   assertEquals(status, 200);
-  assertEquals(body, { status: "READY", summary: SUMMARY });
+  assertEquals(body, { status: "READY", summary: SUMMARY, activityCount: 1 });
   assertEquals(fakes.llmCalls.length, 1);
   assertEquals(fakes.cacheWrites.length, 1);
   assertEquals(fakes.cacheWrites[0].expiresAt.getTime(), NOW.getTime() + CACHE_TTL_MS);
+});
+
+Deno.test("says how many results the summary was written from, at most the ones sent", async () => {
+  const many = Array.from({ length: SUMMARY_MAX_RESULTS + 2 }, (_, i) => ({ ...RESULT, id: `r${i}` }));
+  const fakes = new Fakes({ results: many });
+  const first = await call(fakes);
+  assertEquals(first.body.activityCount, SUMMARY_MAX_RESULTS);
+
+  const cached = await call(fakes);
+  assertEquals(fakes.logs.at(-1)?.outcome, "cache_hit");
+  assertEquals(cached.body.activityCount, SUMMARY_MAX_RESULTS);
+
+  const few = await call(new Fakes({ results: [RESULT, { ...RESULT, id: "other" }] }));
+  assertEquals(few.body.activityCount, 2);
 });
 
 Deno.test("runs the same search as the app with the first results only", async () => {
@@ -158,7 +172,7 @@ Deno.test("an identical search reuses the cached summary", async () => {
   const fakes = new Fakes();
   await call(fakes);
   const { body } = await call(fakes, { query: "SWIMMING  ", city: "lleida" });
-  assertEquals(body, { status: "READY", summary: SUMMARY });
+  assertEquals(body, { status: "READY", summary: SUMMARY, activityCount: 1 });
   assertEquals(fakes.llmCalls.length, 1);
   assertEquals(fakes.limiterCalls.length, 1);
   assertEquals(fakes.logs.map((log) => log.outcome), ["ready", "cache_hit"]);
@@ -227,7 +241,7 @@ Deno.test("an injected instruction that reaches the answer is discarded", async 
 Deno.test("a failed cache write still returns the summary", async () => {
   const fakes = new Fakes({ cacheWriteFails: true });
   const { body } = await call(fakes);
-  assertEquals(body, { status: "READY", summary: SUMMARY });
+  assertEquals(body, { status: "READY", summary: SUMMARY, activityCount: 1 });
 });
 
 // ---------- requests ----------
@@ -310,7 +324,7 @@ Deno.test("the same search gets separate cached summaries for Catalan and Spanis
   const query = { query: "swimming", city: "Lleida" };
 
   for (const [locale, summary] of [["ca", catalan], ["es", spanish], ["ca", catalan]]) {
-    assertEquals((await call(fakes, { ...query, locale })).body, { status: "READY", summary });
+    assertEquals((await call(fakes, { ...query, locale })).body, { status: "READY", summary, activityCount: 1 });
   }
   assert(fakes.llmCalls[0].messages[0].content.includes("Write in Catalan"));
   assert(fakes.llmCalls[1].messages[0].content.includes("Write in Spanish"));

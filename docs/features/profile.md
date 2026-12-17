@@ -12,6 +12,12 @@ Issue #219 (C12.5) changes the **Profile** tab of the customer area. It now show
 - **Removed routes:** `/favourites` and `/my-requests`. Their screens were only the lists that are now tabs.
 - The tabs are only in the customer's own Profile. There are no profiles of other users in the app and providers have their own home, so there is no `isOwnProfile` switch.
 
+### Enrolments tab (#257)
+
+- The selector has three tabs: *Favourites* | *Requests* | *Enrolments*. The second one is now called *Requests* (it was *My requests*) so the three labels fit.
+- `/profile?tab=enrolments` opens *Enrolments* (`toProfileTab` accepts every name of `PROFILE_TABS`).
+- *Requests* and *Enrolments* are the same `MyEnrolmentRequestsList` with `section="requests"` or `section="enrolments"`: a request moves to *Enrolments* when the provider accepts it. The colours of each enrolment are explained in [enrolments.md](enrolments.md).
+
 ## 2. Decisions
 
 - **`SegmentedControl` is shared** (`components/SegmentedControl.tsx`). The selector was inline in `CatalogSearch`; it is now used by the catalogue and by the profile, with the same roles (`radiogroup` and `radio`) and the same texts, so the catalogue tests did not change.
@@ -47,3 +53,4 @@ Tests: `SegmentedControl.test.tsx`, `profileTabs.test.ts`, `ProfileTabs.test.tsx
 6. Tap the cog: Settings opens with *Family profiles*, language, appearance, notifications and *Log out*, and they work as before.
 7. Open an activity where a request was sent and tap *See my requests*: Profile opens with *My requests* selected.
 8. Check light and dark mode. Providers do not see any of this.
+9. Send a request and accept it as the provider: it leaves *Requests* and appears in *Enrolments* in amber (*Pending payment*). Pay it: it turns green (*Active*). An enrolment of an activity whose end date has passed is grey (*Expired*).
