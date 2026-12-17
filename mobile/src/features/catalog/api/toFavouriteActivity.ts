@@ -9,7 +9,7 @@ export type FavouriteRow =
   Database["public"]["Functions"]["my_favourites"]["Returns"][number];
 
 // The generated types say every column of a function is set, but the dates
-// and the provider name can be null
+// and the provider name and the photo can be null
 export function toFavouriteActivity(row: FavouriteRow): FavouriteActivity {
   return {
     activity: {
@@ -22,6 +22,7 @@ export function toFavouriteActivity(row: FavouriteRow): FavouriteActivity {
       targetAgeRanges: row.target_age_ranges as AgeRange[],
       price: row.price,
       pricePeriod: row.price_period as PricePeriod,
+      photoPath: (row.photo_path as string | null) ?? null,
     },
     providerName: (row.provider_name as string | null) ?? null,
     available: row.available,

@@ -29,9 +29,13 @@ const ROW: EnrolmentRequestRow = {
   id: "r1",
   activity_id: "a1",
   activity_title: "Swimming",
+  activity_category: "football",
+  activity_photo_path: "provider-1/photo.jpg",
   activity_available: true,
   activity_price: 30,
   activity_price_period: "per_month",
+  activity_start_date: "2027-09-01",
+  activity_end_date: "2028-06-30",
   family_profile_id: "anna",
   family_profile_name: "Anna",
   message: "Hello",
@@ -84,9 +88,13 @@ describe("fetchMyEnrolmentRequests", () => {
         id: "r1",
         activityId: "a1",
         activityTitle: "Swimming",
+        activityCategory: "football",
+        activityPhotoPath: "provider-1/photo.jpg",
         activityAvailable: true,
         activityPrice: 30,
         activityPricePeriod: "per_month",
+        activityStartDate: "2027-09-01",
+        activityEndDate: "2028-06-30",
         familyProfileId: "anna",
         familyProfileName: "Anna",
         message: "Hello",
@@ -108,6 +116,34 @@ describe("fetchMyEnrolmentRequests", () => {
 
     const [request] = await fetchMyEnrolmentRequests();
     expect(request.paidAt).toBeNull();
+  });
+
+  it("maps a whole-year activity without dates", async () => {
+    mockRpc({
+      data: [
+        {
+          ...ROW,
+          activity_start_date: null as unknown as string,
+          activity_end_date: null as unknown as string,
+        },
+      ],
+      error: null,
+    });
+
+    const [request] = await fetchMyEnrolmentRequests();
+    expect(request.activityStartDate).toBeNull();
+    expect(request.activityEndDate).toBeNull();
+  });
+
+  it("maps an activity without a photo", async () => {
+    mockRpc({
+      data: [{ ...ROW, activity_photo_path: null as unknown as string }],
+      error: null,
+    });
+
+    const [request] = await fetchMyEnrolmentRequests();
+    expect(request.activityPhotoPath).toBeNull();
+    expect(request.activityCategory).toBe("football");
   });
 
   it("throws when the function fails", async () => {

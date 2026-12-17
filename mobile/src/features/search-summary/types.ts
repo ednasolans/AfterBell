@@ -6,9 +6,10 @@ export type SearchSummaryFilters = SearchFilters & {
   query: string | null;
 };
 
-// READY: there is a summary. The other statuses hide the block.
+// READY: there is a summary, written from activityCount results (null if the
+// function did not say). The other statuses show a message instead (#262).
 export type SearchSummaryResult =
-  | { status: "READY"; summary: string }
+  | { status: "READY"; summary: string; activityCount: number | null }
   | { status: "NO_RESULTS" | "UNAVAILABLE" | "RATE_LIMITED" };
 
 // Same search -> same filters: no case, no extra spaces, empty text is null

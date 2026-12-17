@@ -4,8 +4,10 @@ import {
   formatPlaces,
   formatProfileAge,
   getAvailability,
+  getEnrolmentState,
   getPaymentState,
   isActiveStatus,
+  isEnrolment,
   isFullActivity,
   profilesThatCanAsk,
 } from "./enrolmentRules";
@@ -18,9 +20,13 @@ const REQUEST: EnrolmentRequest = {
   id: "r1",
   activityId: "a1",
   activityTitle: "Swimming",
+  activityCategory: "football",
+  activityPhotoPath: null,
   activityAvailable: true,
   activityPrice: 30,
   activityPricePeriod: "per_month",
+  activityStartDate: null,
+  activityEndDate: null,
   familyProfileId: "anna",
   familyProfileName: "Anna",
   message: null,
@@ -157,5 +163,51 @@ describe("getPaymentState", () => {
     ],
   ])("%s", (_, request, state) => {
     expect(getPaymentState(request)).toBe(state);
+  });
+});
+
+describe("isEnrolment", () => {
+  it.each([
+    ["accepted", true],
+    ["pending", false],
+    ["rejected", false],
+    ["cancelled", false],
+  ] as const)("a %s request is an enrolment: %s", (status, expected) => {
+    expect(isEnrolment({ status })).toBe(expected);
+  });
+});
+
+describe("getEnrolmentState", () => {
+  const ENROLMENT = { ...REQUEST, status: "accepted" as const };
+  const PAID = { ...ENROLMENT, paidAt: "2027-07-03T10:00:00Z" };
+
+  it.each([
+    ["an accepted request that is not paid", ENROLMENT, "pending_payment"],
+    ["a paid enrolment", PAID, "active"],
+    ["a free activity", { ...ENROLMENT, activityPrice: 0 }, "active"],
+    [
+      "a paid enrolment that ends today",
+      { ...PAID, activityEndDate: TODAY },
+      "active",
+    ],
+    [
+      "a paid enrolment that ended yesterday",
+      { ...PAID, activityEndDate: "2027-07-14" },
+      "expired",
+    ],
+    [
+      "an unpaid enrolment of an activity that has ended",
+      { ...ENROLMENT, activityEndDate: "2027-07-14" },
+      "expired",
+    ],
+    ["a whole-year activity", { ...PAID, activityEndDate: null }, "active"],
+  ])("%s", (_, request, state) => {
+    expect(getEnrolmentState(request, TODAY)).toBe(state);
+  });
+
+  it("does not change the request", () => {
+    const request = { ...PAID };
+    getEnrolmentState(request, TODAY);
+    expect(request).toEqual(PAID);
   });
 });

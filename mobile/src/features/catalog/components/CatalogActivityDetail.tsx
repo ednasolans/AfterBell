@@ -2,15 +2,21 @@ import { useProviderTranslation } from "../hooks/useProviderTranslation";
 import { useCategoryLabels } from "@/lib/useCategoryLabels";
 import { formatTimeSlot } from "@/lib/schedule";
 import { useTranslation } from "react-i18next";
-import { type ReactNode } from "react";
+import { Ionicons } from "@expo/vector-icons";
+import { Image } from "expo-image";
+import { type ComponentProps, type ReactNode } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { ErrorView } from "@/components/ErrorView";
 import { LoadingView } from "@/components/LoadingView";
 import { RatingSummary } from "@/components/RatingSummary";
 import { isFinished } from "@/lib/activity";
+import { ACTIVITY_TYPE_LABEL_KEYS } from "@/lib/activityTypes";
+import { activityPhoto } from "@/lib/activityPhoto";
 import { ratingOf, useActivityRatings } from "@/lib/useActivityRatings";
+import { cardStyle } from "@/theme/card";
 import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
 import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import {
@@ -22,14 +28,23 @@ import { useCatalogActivity } from "../hooks/useCatalogActivity";
 import { type CatalogActivityDetail as Detail } from "../types";
 import { FavouriteButton } from "./FavouriteButton";
 
-type DetailRowProps = { label: string; value: string };
+type IconName = ComponentProps<typeof Ionicons>["name"];
 
-function DetailRow({ label, value }: Readonly<DetailRowProps>) {
+type DetailRowProps = { icon: IconName; label: string; value: string };
+
+// One fact of the activity: an icon, a small label and its value
+function DetailRow({ icon, label, value }: Readonly<DetailRowProps>) {
+  const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.row}>
-      <Text style={styles.label}>{label}</Text>
-      <Text style={styles.value}>{value}</Text>
+      <View style={styles.rowIcon}>
+        <Ionicons name={icon} size={18} color={colors.primaryDark} />
+      </View>
+      <View style={styles.rowText}>
+        <Text style={styles.label}>{label}</Text>
+        <Text style={styles.value}>{value}</Text>
+      </View>
     </View>
   );
 }
@@ -72,84 +87,153 @@ export function CatalogActivityDetail({
 
   const { activity, isFavourite } = query.data;
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <View style={styles.titleRow}>
+    <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
+      <ActivityHero
+        activity={activity}
+        accessory={
+          <FavouriteButton
+            activityId={activity.id}
+            activityTitle={activity.title}
+            isFavourite={isFavourite}
+          />
+        }
+      />
+      <View style={styles.body}>
         <Text style={styles.title}>{activity.title}</Text>
-        <FavouriteButton
-          activityId={activity.id}
-          activityTitle={activity.title}
-          isFavourite={isFavourite}
-        />
+        <RatingSummary variant="full" rating={ratingOf(ratings, id)} />
+        <ActivityTags activity={activity} />
+        <Text style={styles.price}>
+          {formatActivityPrice(activity.price, activity.pricePeriod)}
+        </Text>
+        {activity.description ? (
+          <Text style={styles.description}>{activity.description}</Text>
+        ) : null}
+
+        <ActivityFacts detail={query.data} />
+        <ProviderSection provider={query.data.provider} />
+
+        {renderFooter?.(query.data)}
       </View>
-      <RatingSummary variant="full" rating={ratingOf(ratings, id)} />
-      {activity.description ? (
-        <Text style={styles.description}>{activity.description}</Text>
-      ) : null}
-
-      <ActivityFacts detail={query.data} />
-      <ProviderSection provider={query.data.provider} />
-
-      {renderFooter?.(query.data)}
     </ScrollView>
   );
 }
 
-// Type, dates, ages, schedule, price, category, address and places
+type ActivityHeroProps = {
+  activity: Detail["activity"];
+  // A button drawn over the photo: the favourite heart
+  accessory: ReactNode;
+};
+
+// The photo of the activity at the top (or the image of its category), with
+// the category over it
+function ActivityHero({ activity, accessory }: Readonly<ActivityHeroProps>) {
+  const styles = useThemedStyles(createStyles);
+  const { label: categoryLabel } = useCategoryLabels();
+  return (
+    <View style={styles.hero}>
+      <Image
+        testID="activity-photo"
+        source={activityPhoto(activity)}
+        style={styles.heroImage}
+        contentFit="cover"
+        transition={180}
+        accessibilityIgnoresInvertColors
+      />
+      <View style={styles.categoryBadge}>
+        <Text style={styles.categoryText}>
+          {categoryLabel(activity.category)}
+        </Text>
+      </View>
+      <View style={styles.accessory}>{accessory}</View>
+    </View>
+  );
+}
+
+// Event, temporary activity, private tutoring and finished, as small tags
+function ActivityTags({
+  activity,
+}: Readonly<{ activity: Detail["activity"] }>) {
+  const styles = useThemedStyles(createStyles);
+  const { t } = useTranslation();
+  const tags: string[] = [];
+  if (activity.type === "event") {
+    tags.push(t(ACTIVITY_TYPE_LABEL_KEYS.event));
+  }
+  if (activity.type === "temporary") {
+    tags.push(t("temporaryActivity"));
+  }
+  if (activity.isTutor) {
+    tags.push(t("privateTutoring"));
+  }
+  const finished = isFinished(activity);
+  if (tags.length === 0 && !finished) {
+    return null;
+  }
+  return (
+    <View style={styles.tags}>
+      {tags.map((tag) => (
+        <Text key={tag} style={[styles.tag, styles.typeTag]}>
+          {tag}
+        </Text>
+      ))}
+      {finished ? (
+        <Text style={[styles.tag, styles.finishedTag]}>
+          {t("thisActivityHasFinished")}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+// Dates, ages, schedule, languages, address and places, in one card
 function ActivityFacts({ detail }: Readonly<{ detail: Detail }>) {
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
-  const { label: categoryLabel } = useCategoryLabels();
   const { activity, address, enrolledCount } = detail;
   const dates = formatDateRange(activity.startDate, activity.endDate);
   return (
-    <>
-      {activity.type === "temporary" ? (
-        <Text style={styles.typeLabel}>{t("temporaryActivity")}</Text>
+    <View style={styles.card}>
+      <Text style={styles.cardTitle}>{t("details")}</Text>
+      {dates ? (
+        <DetailRow icon="calendar-outline" label={t("dates")} value={dates} />
       ) : null}
-      {activity.isTutor ? (
-        <Text style={styles.typeLabel}>{t("privateTutoring")}</Text>
-      ) : null}
-      {isFinished(activity) ? (
-        <Text style={styles.finished}>{t("thisActivityHasFinished")}</Text>
-      ) : null}
-      {dates ? <DetailRow label={t("dates")} value={dates} /> : null}
-
       <DetailRow
+        icon="people-outline"
         label={t("ages")}
         value={formatAgeRanges(activity.targetAgeRanges)}
       />
       {activity.schedule.length > 0 ? (
         <DetailRow
+          icon="time-outline"
           label={t("schedule")}
           value={activity.schedule
             .map((slot) => formatTimeSlot(slot))
             .join(", ")}
         />
       ) : null}
-      <DetailRow
-        label={t("price")}
-        value={formatActivityPrice(activity.price, activity.pricePeriod)}
-      />
-      <DetailRow
-        label={t("category")}
-        value={categoryLabel(activity.category)}
-      />
       {activity.category === "language" && activity.languages.length > 0 ? (
         <DetailRow
+          icon="language-outline"
           label={t("languages")}
           value={activity.languages
             .map(({ language, level }) => `${language} (${level})`)
             .join(", ")}
         />
       ) : null}
-      {address ? <DetailRow label={t("address")} value={address} /> : null}
+      {address ? (
+        <DetailRow
+          icon="location-outline"
+          label={t("address")}
+          value={address}
+        />
+      ) : null}
       {enrolledCount === null ? null : (
         <EnrolmentRows
           enrolledCount={enrolledCount}
           maxParticipants={activity.maxParticipants}
         />
       )}
-    </>
+    </View>
   );
 }
 
@@ -167,6 +251,7 @@ function EnrolmentRows({
   if (maxParticipants === null) {
     return (
       <DetailRow
+        icon="person-add-outline"
         label={t("enrolled")}
         value={t("countNoLimit", { count: enrolledCount })}
       />
@@ -175,6 +260,7 @@ function EnrolmentRows({
   return (
     <>
       <DetailRow
+        icon="person-add-outline"
         label={t("enrolled")}
         value={t("countOfTotal", {
           count: enrolledCount,
@@ -182,6 +268,7 @@ function EnrolmentRows({
         })}
       />
       <DetailRow
+        icon="ticket-outline"
         label={t("placesLeft")}
         value={String(Math.max(0, maxParticipants - enrolledCount))}
       />
@@ -189,7 +276,7 @@ function EnrolmentRows({
   );
 }
 
-// The approved profile of the provider and its contact details
+// The approved profile of the provider and its contact details, in one card
 function ProviderSection({
   provider,
 }: Readonly<{ provider: Detail["provider"] }>) {
@@ -198,54 +285,102 @@ function ProviderSection({
   const { contact } = provider;
   const translation = useProviderTranslation(provider);
   return (
-    <>
-      <Text style={styles.sectionTitle}>{t("provider")}</Text>
+    <View style={styles.card}>
+      <Text style={styles.cardTitle}>{t("provider")}</Text>
       {contact ? <Text style={styles.providerName}>{contact.name}</Text> : null}
       <Text style={styles.headline}>{provider.headline}</Text>
       <Text style={styles.description}>
         {translation.data ?? provider.description}
       </Text>
       {contact?.email ? (
-        <DetailRow label={t("email")} value={contact.email} />
+        <DetailRow
+          icon="mail-outline"
+          label={t("email")}
+          value={contact.email}
+        />
       ) : null}
       {contact?.phoneNumber ? (
-        <DetailRow label={t("phone")} value={contact.phoneNumber} />
+        <DetailRow
+          icon="call-outline"
+          label={t("phone")}
+          value={contact.phoneNumber}
+        />
       ) : null}
       {contact?.website ? (
-        <DetailRow label={t("website")} value={contact.website} />
+        <DetailRow
+          icon="globe-outline"
+          label={t("website")}
+          value={contact.website}
+        />
       ) : null}
-    </>
+    </View>
   );
 }
 
 const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
-    container: { padding: 16, gap: 8, backgroundColor: colors.background },
-    titleRow: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
-    title: { flex: 1, fontSize: 26, fontWeight: "800", color: colors.text },
-    description: { color: colors.textMuted, marginBottom: 8, lineHeight: 22 },
-    row: {
-      flexDirection: "row",
-      gap: 8,
-      paddingVertical: 11,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.border,
+    screen: { backgroundColor: colors.background },
+    container: { paddingBottom: 32 },
+    hero: { height: 220, position: "relative" },
+    heroImage: { width: "100%", height: "100%" },
+    categoryBadge: {
+      position: "absolute",
+      left: 16,
+      bottom: 36,
+      backgroundColor: colors.white,
+      paddingHorizontal: 10,
+      paddingVertical: 6,
+      borderRadius: 10,
     },
-    typeLabel: { fontWeight: "700", color: colors.primaryDark },
-    finished: { fontWeight: "700", color: colors.danger },
-    label: { width: 90, fontWeight: "700", color: colors.text },
-    value: { flex: 1, color: colors.textMuted },
-    sectionTitle: {
-      fontSize: 20,
+    categoryText: {
+      color: colors.primaryDark,
+      fontSize: 12,
       fontWeight: "800",
-      color: colors.text,
-      marginTop: 16,
     },
+    accessory: { position: "absolute", right: 16, top: 16 },
+    // Rounded sheet over the bottom of the photo
+    body: {
+      marginTop: -24,
+      padding: 16,
+      paddingTop: 20,
+      gap: 10,
+      borderTopLeftRadius: 24,
+      borderTopRightRadius: 24,
+      backgroundColor: colors.background,
+    },
+    title: { fontSize: 26, fontWeight: "800", color: colors.text },
+    tags: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    tag: {
+      borderRadius: 8,
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+      fontSize: 12,
+      fontWeight: "700",
+      overflow: "hidden",
+    },
+    typeTag: { backgroundColor: colors.primarySoft, color: colors.primaryDark },
+    finishedTag: { backgroundColor: colors.dangerSoft, color: colors.danger },
+    price: { fontSize: 20, fontWeight: "800", color: colors.primaryDark },
+    description: { color: colors.textMuted, lineHeight: 22 },
+    card: { ...cardStyle(colors), gap: 12, marginTop: 6 },
+    cardTitle: { fontSize: 17, fontWeight: "800", color: colors.text },
+    row: { flexDirection: "row", alignItems: "center", gap: 12 },
+    rowIcon: {
+      width: 36,
+      height: 36,
+      borderRadius: 12,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.primarySoft,
+    },
+    rowText: { flex: 1, gap: 2 },
+    label: { fontSize: 12, fontWeight: "700", color: colors.textMuted },
+    value: { fontSize: 15, color: colors.text },
     providerName: {
       fontSize: 16,
       fontWeight: "700",
       color: colors.primaryDark,
     },
-    headline: { fontWeight: "700", color: colors.primaryDark },
+    headline: { fontWeight: "700", color: colors.text },
     notFound: { textAlign: "center", color: colors.textMuted, marginTop: 24 },
   });

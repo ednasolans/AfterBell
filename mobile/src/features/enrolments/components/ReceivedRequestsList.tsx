@@ -12,6 +12,7 @@ import {
   View,
 } from "react-native";
 
+import { ActivityThumbnail } from "@/components/ActivityThumbnail";
 import { ErrorView } from "@/components/ErrorView";
 import { LoadingView } from "@/components/LoadingView";
 import { formatDate } from "@/lib/dates";
@@ -245,24 +246,32 @@ export function ReceivedRequestsList({
 
         return (
           <View style={styles.card}>
-            <View style={styles.row}>
-              <Text style={styles.title}>
-                {`${item.familyProfileName} · ${formatProfileAge(item)}`}
-              </Text>
-              <EnrolmentStatusBadge status={item.status} />
+            <View style={styles.summaryRow}>
+              <ActivityThumbnail
+                category={item.activityCategory}
+                photoPath={item.activityPhotoPath}
+              />
+              <View style={styles.summaryDetails}>
+                <View style={styles.row}>
+                  <Text style={styles.title}>
+                    {`${item.familyProfileName} · ${formatProfileAge(item)}`}
+                  </Text>
+                  <EnrolmentStatusBadge status={item.status} />
+                </View>
+                {item.paidAt ? <PaidBadge paidAt={item.paidAt} /> : null}
+                <Text style={styles.activity}>
+                  {activityPlaces
+                    ? `${item.activityTitle} · ${formatPlaces(activityPlaces)}`
+                    : item.activityTitle}
+                </Text>
+                <Text style={styles.text}>{item.customerEmail}</Text>
+                <Text style={styles.text}>
+                  {t("receivedOnDate", {
+                    date: formatDate(item.createdAt.slice(0, 10)),
+                  })}
+                </Text>
+              </View>
             </View>
-            {item.paidAt ? <PaidBadge paidAt={item.paidAt} /> : null}
-            <Text style={styles.activity}>
-              {activityPlaces
-                ? `${item.activityTitle} · ${formatPlaces(activityPlaces)}`
-                : item.activityTitle}
-            </Text>
-            <Text style={styles.text}>{item.customerEmail}</Text>
-            <Text style={styles.text}>
-              {t("receivedOnDate", {
-                date: formatDate(item.createdAt.slice(0, 10)),
-              })}
-            </Text>
             {item.message ? (
               <Text style={styles.message}>{item.message}</Text>
             ) : null}
@@ -343,6 +352,9 @@ const createStyles = (colors: ThemeColors) =>
     chipText: { color: colors.text, fontWeight: "600" },
     chipTextSelected: { color: colors.primaryDark, fontWeight: "800" },
     summary: { color: colors.text, fontWeight: "800", marginTop: 4 },
+    // The thumbnail on the left and the main details next to it (#259)
+    summaryRow: { flexDirection: "row", gap: 12 },
+    summaryDetails: { flex: 1, gap: 4 },
     card: {
       backgroundColor: colors.surface,
       borderWidth: 1,

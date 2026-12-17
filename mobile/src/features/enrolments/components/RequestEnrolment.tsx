@@ -11,6 +11,7 @@ import {
 import { type Activity } from "@/lib/activity";
 import { type ThemeColors } from "@/theme/palettes";
 import { useTheme } from "@/theme/ThemeProvider";
+import { cardStyle } from "@/theme/card";
 import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import {
@@ -174,8 +175,8 @@ export function RequestEnrolment({
 
 const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
-    container: { marginTop: 16, gap: 10 },
-    title: { fontSize: 20, fontWeight: "800", color: colors.text },
+    container: { ...cardStyle(colors), marginTop: 16, gap: 10 },
+    title: { fontSize: 17, fontWeight: "800", color: colors.text },
     text: { color: colors.textMuted, lineHeight: 21 },
     confirmation: { color: colors.primaryDark, fontWeight: "700" },
     requests: { gap: 6 },
