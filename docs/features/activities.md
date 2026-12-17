@@ -236,7 +236,7 @@ Search (`search_activities`) also returns finished activities, so its results ne
 
 ## 7. Activity photo and detail screen (#258)
 
-Since C16 the provider can choose **one photo** for each activity, in the create and edit form, under the description. It is optional. Families see it at the top of the activity detail, in the catalog cards, in the map preview and in the favourites. Without a photo, the app shows the image of the category (`activityImage()`), as before.
+Since C16 the provider can choose **one photo** for each activity, in the create and edit form, under the description. It is optional. Families see it at the top of the activity detail, in the catalog cards, in the map preview, in the favourites and in their enrolment requests; providers also see it in the requests they receive (#259). Without a photo, the app shows the image of the category (`activityImage()`), as before.
 
 ### How it works
 
