@@ -22,6 +22,7 @@ describe("toActivityForm", () => {
       maxParticipants: ACTIVITY.maxParticipants,
       unlimitedParticipants: false,
       addressId: ACTIVITY.addressId,
+      photos: [],
     });
   });
 

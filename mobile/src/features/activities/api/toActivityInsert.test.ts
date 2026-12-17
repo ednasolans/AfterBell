@@ -18,6 +18,7 @@ const VALID_FORM: ActivityForm = {
   maxParticipants: 12,
   unlimitedParticipants: false,
   addressId: "address-1",
+  photos: [],
 };
 
 describe("toActivityInsert", () => {

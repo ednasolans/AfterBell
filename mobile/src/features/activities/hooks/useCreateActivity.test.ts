@@ -33,6 +33,7 @@ const FORM: ActivityForm = {
   maxParticipants: 12,
   unlimitedParticipants: false,
   addressId: "address-1",
+  photos: [],
 };
 
 beforeEach(() => {
