@@ -110,6 +110,7 @@ Table activities {
   price_period text [not null, note: 'per_hour | per_day | per_week | per_month | per_term | per_year']
   max_participants integer [note: '1 to 1000; empty only when unlimited_participants; never below the accepted participants (trigger)']
   unlimited_participants boolean [not null, default: false, note: 'no limit, only on purpose']
+  photo_path text [note: 'optional; <provider_id>/<name>.<jpg|jpeg|png|webp> in the bucket activity-photos, checked by is_valid_activity_photo() (#258)']
   search_normalized text [not null, default: `''`, note: 'set by a trigger']
   created_at timestamptz [not null, default: `now()`]
   updated_at timestamptz [not null, default: `now()`, note: 'set by a trigger']
@@ -125,6 +126,7 @@ Table activities {
   Note: '''
   RLS: logged-in users read published activities, the owner also its drafts; companies create their own; the owner updates and deletes (permanent).
   The number of enrolled people is not stored: activity_capacity() counts the accepted requests.
+  Photo: public Storage bucket activity-photos (5 MB, jpeg/png/webp); each company uploads and deletes only in its own folder. The app deletes the file when the photo changes or the activity is deleted.
   '''
 }
 

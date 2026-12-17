@@ -233,3 +233,43 @@ Customers see the dates on the catalog card and in the detail, formatted in the 
 | **If the counter cannot be read it is hidden** | Failing the whole screen / showing 0 | It is not essential for the detail, and a wrong 0 would be misleading. |
 
 Search (`search_activities`) also returns finished activities, so its results need the same mark (C6).
+
+## 7. Activity photo and detail screen (#258)
+
+Since C16 the provider can choose **one photo** for each activity, in the create and edit form, under the description. It is optional. Families see it at the top of the activity detail, in the catalog cards, in the map preview and in the favourites. Without a photo, the app shows the image of the category (`activityImage()`), as before.
+
+### How it works
+
+| Step | Where |
+|---|---|
+| The provider picks a photo from the gallery or the camera (5 MB at most, jpeg, png or webp) | `PhotosEditor` with `max = 1`, the same component as the marketplace |
+| When saving, a new photo is uploaded first to `activity-photos/<provider_id>/<random name>` | `saveActivity.ts` with `uploadNewPhotos()` of `lib/photoStorage.ts` |
+| The activity is saved with the path in `photo_path` | `save_activity_with_languages()` |
+| If saving fails, the photo just uploaded is deleted. If it works and the photo was changed or removed, the old file is deleted | `saveActivity.ts` |
+| Deleting an activity also deletes its photo (best effort) | `deleteActivity.ts` |
+| The app shows the photo with its public URL, or the image of the category | `activityPhoto()` in `lib/activityPhoto.ts` |
+
+### Design decisions
+
+| Decision | Alternatives considered | Why |
+|---|---|---|
+| **One photo, not a list** | Up to 5 photos like the marketplace | The detail and the cards show one image. A list can be added later without changing the bucket. |
+| **The image of the category is the default** | A grey placeholder | Older activities and activities without a photo still look like the rest of the app. |
+| **An update without `photo_path` keeps the saved photo** | Clearing it | An older version of the app does not send the field, and it must not delete the photo. The current app always sends it (`null` removes it). |
+| **The detail screen uses the style of the cards** | The old list of rows | Team feedback: the detail had a lot of text and no boxes. It now has the photo at the top, tags (event, temporary, tutoring, finished), the price, and rounded boxes for the details, the provider, the enrolment request and the reviews. The box style is shared in `theme/card.ts`. |
+
+### Files
+
+| File | Content |
+|---|---|
+| `supabase/migrations/20261216120000_add_activity_photos.sql` | `photo_path` column and its check, `save_activity_with_languages()` with the photo, bucket `activity-photos` and its policies, `activities_in_bbox()` and `my_favourites()` with the photo |
+| `mobile/src/lib/activityPhoto.ts` | Bucket name and `activityPhoto()`: the photo of the activity or the image of its category |
+| `mobile/src/features/activities/api/saveActivity.ts`, `updateActivity.ts`, `deleteActivity.ts` | Upload, save and delete the photo |
+| `mobile/src/features/activities/components/ActivityForm.tsx` | The photo field |
+| `mobile/src/features/catalog/components/CatalogActivityDetail.tsx` | The detail screen: photo, tags, price and boxes |
+| `mobile/src/theme/card.ts` | The style of the rounded boxes |
+
+### Tests
+
+- SQL: `supabase/tests/activity_photos.sql` (saving, keeping, changing and removing the photo; paths of another provider or not images are rejected; the bucket and its policies; the map and the favourites return the photo). Run it as its header explains; it rolls everything back.
+- Jest: `saveActivity.test.ts` (upload, cleanup when saving fails, old photo deleted, delete with photo), `activityPhoto.test.ts`, `ActivityForm.test.tsx` (photo field), `CatalogActivityDetail.test.tsx` (photo of the provider, image of the category, tags) and `card.test.ts`.

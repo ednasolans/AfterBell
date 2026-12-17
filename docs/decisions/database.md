@@ -99,6 +99,7 @@ erDiagram
         text price_period
         int max_participants "1 to 1000, empty only with no limit"
         bool unlimited_participants "true only on purpose"
+        text photo_path "optional, in the bucket activity-photos"
         text search_normalized "set by a trigger"
         timestamptz created_at
         timestamptz updated_at "set by a trigger"
@@ -340,6 +341,7 @@ The source of truth is always the migrations in `supabase/migrations/`. To see t
 | **A past start date is rejected only when the start date is being set** (on insert, or when `start_date` or `type` changes) | Always | A provider must be able to edit an activity that has already started, for example to extend its end date. |
 | **An already published activity is checked for publication again only if a checked field really changes** | Checking on every update | The app sends every field on each save, so activities with an older address could not be edited at all. |
 | **The number of enrolled people is not stored** | An `enrolled_count` column | A stored counter can drift from reality. `activity_capacity()` counts the accepted requests in `enrolment_requests`. |
+| **One optional photo per activity, as a path** (`photo_path`, checked by `is_valid_activity_photo()`), in the **public bucket `activity-photos`, folder per provider** (#258) | A list of photos like the marketplace / always the image of the category | The detail and the cards show one image. Without a photo the app shows the image of the category, so older activities still work. Same bucket rules as the marketplace: only companies upload, each one only in its own folder; the app deletes the old file when the photo changes or the activity is deleted. `activities_in_bbox` and `my_favourites` were created again to return the photo. |
 | **Activities point to the provider (`provider_id`), not to its profile** | `provider_profile_id` in activities | The profile is generated text that can be regenerated or replaced; the provider is the stable owner of the activity. |
 
 ### Sprint 2 tables (C11)
