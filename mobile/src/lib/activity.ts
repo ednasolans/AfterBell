@@ -30,6 +30,8 @@ export interface Activity {
   // Null only when the provider chose "no limit"
   maxParticipants: number | null;
   status: ActivityStatus; // Only published activities are visible to customers
+  // Path in the activity-photos bucket; null shows the image of the category
+  photoPath: string | null;
   createdAt: string;
 }
 
@@ -64,6 +66,7 @@ export function toActivity(
     pricePeriod: row.price_period as PricePeriod,
     maxParticipants: row.max_participants,
     status: row.status as ActivityStatus,
+    photoPath: row.photo_path,
     createdAt: row.created_at,
   };
 }

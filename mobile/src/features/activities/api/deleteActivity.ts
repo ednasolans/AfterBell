@@ -1,3 +1,5 @@
+import { ACTIVITY_PHOTOS_BUCKET } from "@/lib/activityPhoto";
+import { removePhotos } from "@/lib/photoStorage";
 import { supabase } from "@/lib/supabase";
 
 export async function deleteActivity(id: string): Promise<void> {
@@ -5,7 +7,7 @@ export async function deleteActivity(id: string): Promise<void> {
     .from("activities")
     .delete()
     .eq("id", id)
-    .select("id");
+    .select("id, photo_path");
   if (error) {
     throw new Error(error.message);
   }
@@ -13,4 +15,9 @@ export async function deleteActivity(id: string): Promise<void> {
   if (data.length === 0) {
     throw new Error("The activity does not exist or you cannot delete it");
   }
+  // Best effort, once the activity is gone (#258)
+  const photos = data.flatMap(({ photo_path }) =>
+    photo_path ? [photo_path] : [],
+  );
+  await removePhotos(ACTIVITY_PHOTOS_BUCKET, photos);
 }

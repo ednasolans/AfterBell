@@ -21,5 +21,8 @@ export function toActivityForm(activity: Activity): ActivityForm {
     // The database only allows an empty maximum when it is "no limit"
     unlimitedParticipants: activity.maxParticipants === null,
     addressId: activity.addressId,
+    photos: activity.photoPath
+      ? [{ kind: "saved", path: activity.photoPath }]
+      : [],
   };
 }

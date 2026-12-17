@@ -11,6 +11,7 @@ import {
   View,
 } from "react-native";
 
+import { ActivityThumbnail } from "@/components/ActivityThumbnail";
 import { ErrorView } from "@/components/ErrorView";
 import { LoadingView } from "@/components/LoadingView";
 import { formatDate, formatDateRange } from "@/lib/dates";
@@ -173,26 +174,37 @@ export function MyEnrolmentRequestsList({
               },
             ]}
           >
-            <View style={styles.row}>
-              <Text style={styles.title}>{item.activityTitle}</Text>
-              {state ? (
-                <EnrolmentStateBadge state={state} />
-              ) : (
-                <EnrolmentStatusBadge status={item.status} />
-              )}
+            <View style={styles.summaryRow}>
+              <ActivityThumbnail
+                category={item.activityCategory}
+                photoPath={item.activityPhotoPath}
+                greyed={!item.activityAvailable}
+              />
+              <View style={styles.summary}>
+                <View style={styles.row}>
+                  <Text style={styles.title}>{item.activityTitle}</Text>
+                  {state ? (
+                    <EnrolmentStateBadge state={state} />
+                  ) : (
+                    <EnrolmentStatusBadge status={item.status} />
+                  )}
+                </View>
+                {item.activityAvailable ? null : (
+                  <Text style={styles.unavailable}>
+                    {t("noLongerAvailable")}
+                  </Text>
+                )}
+                <Text style={styles.text}>
+                  {t("forName", { name: item.familyProfileName })}
+                </Text>
+                {showEnrolments ? <EnrolmentFacts request={item} /> : null}
+                <Text style={styles.text}>
+                  {t("sentOnDate", {
+                    date: formatDate(item.createdAt.slice(0, 10)),
+                  })}
+                </Text>
+              </View>
             </View>
-            {item.activityAvailable ? null : (
-              <Text style={styles.unavailable}>{t("noLongerAvailable")}</Text>
-            )}
-            <Text style={styles.text}>
-              {t("forName", { name: item.familyProfileName })}
-            </Text>
-            {showEnrolments ? <EnrolmentFacts request={item} /> : null}
-            <Text style={styles.text}>
-              {t("sentOnDate", {
-                date: formatDate(item.createdAt.slice(0, 10)),
-              })}
-            </Text>
             {item.message ? (
               <Text style={styles.message}>{item.message}</Text>
             ) : null}
@@ -250,6 +262,9 @@ const createStyles = (colors: ThemeColors) =>
       padding: 14,
       gap: 6,
     },
+    // The thumbnail on the left and the main details next to it (#259)
+    summaryRow: { flexDirection: "row", gap: 12 },
+    summary: { flex: 1, gap: 4 },
     row: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
     title: { flex: 1, fontSize: 16, fontWeight: "800", color: colors.text },
     text: { color: colors.textMuted },

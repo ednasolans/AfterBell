@@ -85,6 +85,7 @@ describe("EditActivity", () => {
       {
         id: "activity-1",
         form: { ...toActivityForm(ACTIVITY), title: "Swimming for teens" },
+        previousPhotoPath: null,
       },
       expect.anything(),
     );

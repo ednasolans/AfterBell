@@ -7,6 +7,7 @@ import { ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import { DateField } from "@/components/DateField";
 import { FormSubmit } from "@/components/FormSubmit";
 import { MultiSelect } from "@/components/MultiSelect";
+import { PhotosEditor } from "@/components/PhotosEditor";
 import { NumberField } from "@/components/NumberField";
 import { Select, type SelectOption } from "@/components/Select";
 import { ScheduleEditor } from "@/components/ScheduleEditor";
@@ -21,6 +22,7 @@ import {
   type PricePeriod,
 } from "@/lib/price";
 import { parseInteger } from "@/lib/numbers";
+import { ACTIVITY_PHOTOS_BUCKET } from "@/lib/activityPhoto";
 import { hasErrors } from "@/lib/validation";
 
 import { useActivityForm } from "../hooks/useActivityForm";
@@ -28,6 +30,7 @@ import { toSaveErrorMessage } from "../saveErrors";
 
 import {
   ACTIVITY_TYPE_LABEL_KEYS,
+  MAX_ACTIVITY_PHOTOS,
   SELECTABLE_ACTIVITY_TYPES,
   type ActivityForm as ActivityFormValues,
   type ActivityType,
@@ -156,6 +159,14 @@ export function ActivityForm({
         onChangeText={(text) => updateField("description", text)}
         error={errors.description}
         multiline
+      />
+      <PhotosEditor
+        photos={form.photos}
+        onChange={(photos) => updateField("photos", photos)}
+        title={t("activityPhoto")}
+        help={t("activityPhotoHelp")}
+        max={MAX_ACTIVITY_PHOTOS}
+        bucket={ACTIVITY_PHOTOS_BUCKET}
       />
 
       <Select

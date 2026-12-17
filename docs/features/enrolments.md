@@ -25,10 +25,10 @@ Requests cannot be written directly: every change goes through these functions, 
 |---|---|---|
 | `send_enrolment_request(p_activity_id, p_family_profile_id, p_message?)` | Family | Creates a pending request and returns its id. The message is optional (max 1000). |
 | `cancel_enrolment_request(p_request_id)` | Family | Cancels a pending or accepted request. |
-| `my_enrolment_requests(p_limit?, p_offset?)` | Family | Its requests, newest first, with the activity title, whether it is still available, its price and period, its start and end dates (`NULL` for whole-year activities, #257), the profile name, the status and when it was paid (`paid_at`, #176). |
+| `my_enrolment_requests(p_limit?, p_offset?)` | Family | Its requests, newest first, with the activity title, its category and photo (#259), whether it is still available, its price and period, its start and end dates (`NULL` for whole-year activities, #257), the profile name, the status and when it was paid (`paid_at`, #176). |
 | `accept_enrolment_request(p_request_id)` | Provider | Accepts a pending request if there are places. |
 | `reject_enrolment_request(p_request_id)` | Provider | Rejects a pending request. |
-| `provider_enrolment_requests(p_activity_id?, p_status?, p_limit?, p_offset?)` | Provider | Requests for its activities, pending first, optionally for one activity or one status, with when each one was paid (`paid_at`, #176). |
+| `provider_enrolment_requests(p_activity_id?, p_status?, p_limit?, p_offset?)` | Provider | Requests for its activities, pending first, optionally for one activity or one status, with when each one was paid (`paid_at`, #176) and the category and photo of the activity (#259). |
 | `activity_capacity(p_activity_id)` | Anyone | `max_participants`, `taken_places` and `available_places` (both limits empty when there is no limit). |
 | `provider_activity_capacities()` | Provider | The same for every activity of the provider, with its title, in one call (#119). |
 
@@ -62,6 +62,7 @@ Lists return 20 rows by default and 100 at most.
 | `…_make_participant_limit_explicit.sql` | `unlimited_participants` and the explicit limit. |
 | `…_enrolment_request_rules.sql` | The rules above and the clear messages. |
 | `…_list_enrolment_requests.sql` | `my_enrolment_requests` and `provider_enrolment_requests`. |
+| `…_enrolment_requests_with_activity_photo.sql` | Both lists also return `activity_category` and `activity_photo_path` (#259). |
 | `…_provider_capacities_and_limit_check.sql` | `provider_activity_capacities` and the trigger that keeps the maximum above the accepted participants (#119). |
 | `…_add_dates_to_my_enrolment_requests.sql` | `my_enrolment_requests` also returns the dates of the activity (#257). |
 
@@ -128,6 +129,18 @@ The provider part also lives in `features/enrolments/`. The list of activities (
 
 - **No limit of participants** is a switch next to the maximum. When it is on, the field is hidden and the activity is saved with `unlimited_participants = true` and no maximum. A saved activity without maximum opens with the switch on.
 - The maximum cannot be lower than the accepted participants: the trigger `activities_participant_limit_above_accepted` rejects it with `There are already N accepted participants`, and the form shows that message.
+
+### Activity photo in the cards (#259)
+
+Every request card, for the family and for the provider, shows a small photo of the activity on the left (`ActivityThumbnail`, 64 × 64). It is the photo chosen by the provider (#258) or, without one, the image of the category. The rest of the card is next to it.
+
+| Decision | Alternatives considered | Why |
+|---|---|---|
+| **A small photo on the left** | A wide photo on top, like the activity cards | These are lists to manage requests, not to discover activities: a provider with many requests would have to scroll much more. |
+| **Grey photo when the activity is no longer available** (family side) | The same photo | Team decision: together with the red text, the family sees at once which requests are about activities that have finished or were unpublished. It uses the `grayscale` filter of React Native (iOS, Android and web). |
+| **The lists return the category and the photo** | Reading the activities in another query | The family cannot read activities that are no longer published, and one query keeps the list fast. |
+
+Tests: `supabase/tests/activity_photos.sql` (both lists return the category and the photo; permissions unchanged), `ActivityThumbnail.test.tsx`, `MyEnrolmentRequestsList.test.tsx`, `ReceivedRequestsList.test.tsx` and the API tests (`activityPhotoPath` is `null` without a photo).
 
 ## 7. Pending
 

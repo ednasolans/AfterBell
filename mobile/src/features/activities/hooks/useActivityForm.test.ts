@@ -20,6 +20,7 @@ const VALID_ACTIVITY: ActivityForm = {
   maxParticipants: 12,
   unlimitedParticipants: false,
   addressId: "address-1",
+  photos: [],
 };
 
 describe("useActivityForm", () => {
