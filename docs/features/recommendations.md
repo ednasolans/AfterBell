@@ -265,7 +265,7 @@ No new index. The filters use the ones that exist: `activities_target_age_ranges
 | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | `supabase/migrations/20261120120000_recommend_activities_for_family.sql`              | `age_bracket()` and the new `recommend_activities()` (the first version had no callers) |
 | `supabase/migrations/20261120192014_prioritise_active_profile_in_recommendations.sql` | `p_profile_id`: the active profile first among activities that fit as many profiles     |
-| `supabase/migrations/20261216120000_recommendations_respect_schedules.sql`            | `schedule_conflict`: activities that overlap an enrolment of the family go last (#264)  |
+| `supabase/migrations/20261216130000_recommendations_respect_schedules.sql`            | `schedule_conflict`: activities that overlap an enrolment of the family go last (#264)  |
 | `supabase/tests/recommendations.sql`                                                  | SQL tests (rolled back)                                                                 |
 | `supabase/functions/_shared/recommendationCandidates.ts` | Calls `recommend_activities`, reads the activities and joins them; shared with `ai-recommendations` |
 | `supabase/functions/recommendations/`                                                 | The Edge Function (`handler.ts` logic, `repository.ts` Supabase calls, `index.ts`)      |
