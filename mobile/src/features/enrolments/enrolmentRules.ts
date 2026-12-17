@@ -5,6 +5,7 @@ import {
   type ActivityPlaces,
   type EnrolmentProfile,
   type EnrolmentRequest,
+  type EnrolmentState,
   type EnrolmentStatus,
   type ReceivedEnrolmentRequest,
 } from "./types";
@@ -95,6 +96,27 @@ export function getPaymentState(
   if (request.status !== "accepted") return "none";
   if (request.activityPrice === 0) return "free";
   return request.activityAvailable ? "payable" : "none";
+}
+
+// An accepted request moves from the Enrolment requests tab to the Enrolments one
+export function isEnrolment({
+  status,
+}: Pick<EnrolmentRequest, "status">): boolean {
+  return status === "accepted";
+}
+
+// The colour of an enrolment in the Enrolments tab. An ended activity is
+// expired even if it was never paid: there is nothing left to pay.
+export function getEnrolmentState(
+  request: Pick<
+    EnrolmentRequest,
+    "activityEndDate" | "paidAt" | "activityPrice"
+  >,
+  today?: string,
+): EnrolmentState {
+  if (isFinished({ endDate: request.activityEndDate }, today)) return "expired";
+  if (request.paidAt || request.activityPrice === 0) return "active";
+  return "pending_payment";
 }
 
 // "8 / 12" or "3 (no limit)"

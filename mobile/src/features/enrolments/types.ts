@@ -19,6 +19,27 @@ export const ENROLMENT_STATUS_LABEL_KEYS: Record<
   cancelled: "cancelled",
 };
 
+// An accepted request is an enrolment. Its state, shown with a colour in the
+// Enrolments tab of the profile:
+//   pending_payment  accepted, not paid yet
+//   active           paid (or free) and the activity has not ended
+//   expired          the end date of the activity has passed
+export const ENROLMENT_STATES = [
+  "pending_payment",
+  "active",
+  "expired",
+] as const;
+export type EnrolmentState = (typeof ENROLMENT_STATES)[number];
+
+export const ENROLMENT_STATE_LABEL_KEYS: Record<
+  EnrolmentState,
+  TranslationKey
+> = {
+  pending_payment: "pendingPayment",
+  active: "activeEnrolment",
+  expired: "expiredEnrolment",
+};
+
 // A request of the logged-in family, as the app uses it
 export interface EnrolmentRequest {
   id: string;
@@ -29,6 +50,9 @@ export interface EnrolmentRequest {
   // One period of this price is paid; 0 when the activity is free
   activityPrice: number;
   activityPricePeriod: PricePeriod;
+  // "YYYY-MM-DD"; null for whole-year activities
+  activityStartDate: string | null;
+  activityEndDate: string | null;
   familyProfileId: string;
   familyProfileName: string;
   message: string | null;
