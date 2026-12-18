@@ -59,7 +59,7 @@ SECOND=$(request_of 'Race two')
 # Each session accepts one request and keeps its transaction open for a moment,
 # so the second one starts while the first has not committed yet.
 accept() {
-  "${DB[@]}" <<SQL 2>&1 | grep -v -E '^(t|f|)$' || true
+  "${DB[@]}" <<SQL 2>&1 | grep -v -E '^([tf])?$' || true
 BEGIN;
 SELECT set_config('request.jwt.claims', '{"sub":"$PROVIDER","role":"authenticated"}', true) IS NULL;
 SET LOCAL ROLE authenticated;
