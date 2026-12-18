@@ -514,6 +514,7 @@
   "profileFieldRequired": "Campo obligatorio: {{label}}.",
   "profileGenerationFailed": "No se ha podido generar tu perfil. Inténtalo de nuevo.",
   "profileSections": "Secciones del perfil",
+  "providerArea": "Área de proveedor",
   "profilesUnavailable": "Perfiles no disponibles",
   "provider": "Proveedor",
   "providerSpace": "ESPACIO DE PROVEEDORES",

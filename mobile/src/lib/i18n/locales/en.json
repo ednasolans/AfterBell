@@ -514,6 +514,7 @@
   "profileFieldRequired": "{{label}} is required.",
   "profileGenerationFailed": "Your profile could not be generated. Please try again.",
   "profileSections": "Profile sections",
+  "providerArea": "Provider area",
   "profilesUnavailable": "Profiles unavailable",
   "provider": "Provider",
   "providerSpace": "PROVIDER SPACE",
