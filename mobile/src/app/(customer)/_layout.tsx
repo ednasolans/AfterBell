@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Stack } from "expo-router";
 import { type ReactNode } from "react";
+import { Platform } from "react-native";
 
 import AreaGuard from "@/features/auth/AreaGuard";
 import { FavouritesProfileProvider } from "@/features/catalog/favouritesProfile";
@@ -108,7 +109,7 @@ export default function GroupLayout() {
               options={{ title: t("joinFamily"), headerRight: undefined }}
             />
           </Stack>
-          <NotifiedActivityOpener />
+          {Platform.OS !== "web" && <NotifiedActivityOpener />}
 
         </ActiveProfileFavourites>
 

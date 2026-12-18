@@ -40,8 +40,9 @@ async function ensurePermission(): Promise<boolean> {
 
 /** Asks for permission and returns the Expo push token of this device. */
 export async function registerForPushNotifications(): Promise<PushRegistration> {
-  // Emulators and simulators cannot receive push notifications.
-  if (!Device.isDevice) return { status: "unsupported" };
+  if (Platform.OS === "web" || !Device.isDevice) {
+    return { status: "unsupported" };
+  }
 
   // Android 13+ only shows the permission dialog once a channel exists.
   if (Platform.OS === "android") {
@@ -59,10 +60,10 @@ export async function registerForPushNotifications(): Promise<PushRegistration> 
 
 /**
  * Push token of this device if the user already granted permission, without
- * asking again. Null on emulators or without permission.
+ * asking again. Null on web, on emulators, or without permission.
  */
 export async function getGrantedPushToken(): Promise<string | null> {
-  if (!Device.isDevice) return null;
+  if (Platform.OS === "web" || !Device.isDevice) return null;
   const current = await getPermissionsAsync();
   if (!current.granted) return null;
   const { data } = await getExpoPushTokenAsync({ projectId: getProjectId() });
