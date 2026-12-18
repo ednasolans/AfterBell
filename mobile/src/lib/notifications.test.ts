@@ -1,6 +1,7 @@
 import Constants from "expo-constants";
 import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
+import { Platform } from "react-native";
 
 import {
   getGrantedPushToken,
@@ -93,6 +94,19 @@ it("returns unsupported on an emulator", async () => {
     status: "unsupported",
   });
   expect(mocked.getPermissionsAsync).not.toHaveBeenCalled();
+});
+
+it("keeps native notification calls off the web", async () => {
+  const platform = jest.replaceProperty(Platform, "OS", "web");
+  try {
+    await expect(registerForPushNotifications()).resolves.toEqual({
+      status: "unsupported",
+    });
+    await expect(getGrantedPushToken()).resolves.toBeNull();
+    expect(mocked.getPermissionsAsync).not.toHaveBeenCalled();
+  } finally {
+    platform.restore();
+  }
 });
 
 it("fails clearly when the EAS project id is missing", async () => {

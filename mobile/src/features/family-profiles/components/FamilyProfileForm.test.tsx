@@ -1,3 +1,4 @@
+import { EMPTY_FAMILY_PROFILE_FORM } from "../types";
 
 import DateTimePicker from "@react-native-community/datetimepicker";
 import {
@@ -44,6 +45,7 @@ describe("FamilyProfileForm", () => {
     await render(
       <FamilyProfileForm
         initialValues={{
+          ...EMPTY_FAMILY_PROFILE_FORM,
           firstName: "Anna",
           dateOfBirth: "2018-03-01",
           interests: ["music"],
@@ -74,6 +76,7 @@ describe("FamilyProfileForm", () => {
     await render(
       <FamilyProfileForm
         initialValues={{
+          ...EMPTY_FAMILY_PROFILE_FORM,
           firstName: "Anna",
           dateOfBirth: "2018-03-01",
           interests: ["music"],
@@ -89,6 +92,7 @@ describe("FamilyProfileForm", () => {
 
     await waitFor(() => {
       expect(onSave).toHaveBeenCalledWith({
+        ...EMPTY_FAMILY_PROFILE_FORM,
         firstName: "Anna",
         dateOfBirth: "2018-03-01",
         interests: ["music"],
@@ -102,6 +106,7 @@ describe("FamilyProfileForm", () => {
     await render(
       <FamilyProfileForm
         initialValues={{
+          ...EMPTY_FAMILY_PROFILE_FORM,
           firstName: "Anna",
           dateOfBirth: "2018-03-01",
           interests: ["music"],
@@ -132,6 +137,7 @@ describe("FamilyProfileForm", () => {
     await render(
       <FamilyProfileForm
         initialValues={{
+          ...EMPTY_FAMILY_PROFILE_FORM,
           firstName: "Anna",
           dateOfBirth: "2018-03-01",
           interests: ["music", "swimming"],
@@ -169,6 +175,7 @@ describe("FamilyProfileForm", () => {
     await render(
       <FamilyProfileForm
         initialValues={{
+          ...EMPTY_FAMILY_PROFILE_FORM,
           firstName: "Anna",
           dateOfBirth: null,
           interests: [],
@@ -196,6 +203,7 @@ describe("FamilyProfileForm", () => {
 
     await waitFor(() => {
       expect(onSave).toHaveBeenCalledWith({
+        ...EMPTY_FAMILY_PROFILE_FORM,
         firstName: "Anna",
         dateOfBirth: "2019-05-06",
         interests: [],
@@ -208,6 +216,7 @@ describe("FamilyProfileForm", () => {
     await render(
       <FamilyProfileForm
         initialValues={{
+          ...EMPTY_FAMILY_PROFILE_FORM,
           firstName: "Anna",
           dateOfBirth: null,
           interests: ["music"],

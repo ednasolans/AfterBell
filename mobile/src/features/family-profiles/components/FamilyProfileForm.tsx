@@ -27,9 +27,12 @@ import {
 } from "../types";
 
 import { hasFamilyProfileErrors, validateFamilyProfile } from "../validation";
+import { FamilyAvatarField } from "./FamilyAvatarField";
 
 type Props = Readonly<{
   initialValues?: FamilyProfileFormValues;
+  savedPhoto?: string | null;
+  allowPhoto?: boolean;
   onSave: (values: FamilyProfileFormValues) => Promise<void>;
   isSaving: boolean;
   saveError?: string;
@@ -37,6 +40,8 @@ type Props = Readonly<{
 
 export function FamilyProfileForm({
   initialValues = EMPTY_FAMILY_PROFILE_FORM,
+  savedPhoto,
+  allowPhoto = false,
   onSave,
   isSaving,
   saveError,
@@ -114,6 +119,13 @@ export function FamilyProfileForm({
         error={errors.dateOfBirth}
       />
       <Text style={styles.hint}>{t("weUseItToKeepTheAge")}</Text>
+
+      <FamilyAvatarField
+        values={values}
+        savedPhoto={savedPhoto}
+        allowPhoto={allowPhoto}
+        onChange={(changes) => setValues((previous) => ({ ...previous, ...changes }))}
+      />
 
       <Text style={styles.label}>{t("interestsOptional")}</Text>
 

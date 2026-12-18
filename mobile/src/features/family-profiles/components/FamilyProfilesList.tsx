@@ -12,6 +12,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { type ReactNode } from "react";
 
 import { useFamilyProfiles } from "../hooks/useFamilyProfiles";
+import { ROLE_HAIRSTYLES } from "../avatars";
+import { FAMILY_ROLE_LABELS } from "../types";
+import { FamilyAvatar } from "./FamilyAvatar";
 import { profileAgeLabel } from "../profileAge";
 import { type ThemeColors } from "@/theme/palettes";
 import { useTheme } from "@/theme/ThemeProvider";
@@ -131,15 +134,18 @@ export function FamilyProfilesList({
             return (
               <View key={profile.id} style={styles.card}>
                 <View style={styles.cardHeader}>
-                  <View style={styles.avatar}>
-                    <Ionicons
-                      name="person-outline"
-                      size={25}
-                      color={colors.primaryDark}
-                    />
-                  </View>
+                  <FamilyAvatar
+                    hairstyle={profile.avatar_hairstyle ?? ROLE_HAIRSTYLES[profile.role]}
+                    hairColor={profile.avatar_hair_color}
+                    background={profile.avatar_background}
+                    skinTone={profile.avatar_skin_tone}
+                    shirtColor={profile.avatar_shirt_color}
+                    photo={profile.avatar_photo}
+                    size={50}
+                  />
                   <View style={styles.nameBlock}>
                     <Text style={styles.name}>{profile.first_name}</Text>
+                    <Text style={styles.age}>{t(FAMILY_ROLE_LABELS[profile.role])}</Text>
                     {isMain ? (
                       <Text style={styles.mainLabel}>{t("mainProfile")}</Text>
                     ) : null}
@@ -260,14 +266,6 @@ const createStyles = (colors: ThemeColors) =>
       marginBottom: 4,
     },
     cardHeader: { flexDirection: "row", alignItems: "center", gap: 12 },
-    avatar: {
-      width: 50,
-      height: 50,
-      borderRadius: 18,
-      backgroundColor: colors.primarySoft,
-      alignItems: "center",
-      justifyContent: "center",
-    },
     nameBlock: { flex: 1, gap: 3 },
     name: {
       fontSize: 18,

@@ -1,3 +1,4 @@
+import { familyAvatarDefaults } from "@/test-utils/familyAvatarDefaults";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
@@ -51,6 +52,7 @@ const mockedSetItem = jest.mocked(AsyncStorage.setItem);
 const USER_ID = "customer-test-123";
 
 const PAU = {
+  ...familyAvatarDefaults,
   id: "10000000-0000-4000-8000-000000000001",
   family_group_id: "20000000-0000-4000-8000-000000000001",
   first_name: "Pau",
@@ -60,6 +62,7 @@ const PAU = {
 } as FamilyProfile;
 
 const LAIA = {
+  ...familyAvatarDefaults,
   id: "10000000-0000-4000-8000-000000000002",
   family_group_id: PAU.family_group_id,
   first_name: "Laia",
