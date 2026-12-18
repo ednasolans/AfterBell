@@ -645,29 +645,50 @@ export type Database = {
       };
       family_profiles: {
         Row: {
+          avatar_background: Database["public"]["Enums"]["family_avatar_background"];
+          avatar_hair_color: Database["public"]["Enums"]["family_avatar_hair_color"];
+          avatar_hairstyle: Database["public"]["Enums"]["family_avatar_hairstyle"] | null;
+          avatar_photo: string | null;
+          avatar_shirt_color: Database["public"]["Enums"]["family_avatar_shirt_color"];
+          avatar_skin_tone: Database["public"]["Enums"]["family_avatar_skin_tone"];
           created_at: string;
           date_of_birth: string;
           family_group_id: string;
           first_name: string;
           id: string;
           interests: string[];
+          role: Database["public"]["Enums"]["family_profile_role"];
         };
         ComputedFields: never;
         Insert: {
+          avatar_background?: Database["public"]["Enums"]["family_avatar_background"];
+          avatar_hair_color?: Database["public"]["Enums"]["family_avatar_hair_color"];
+          avatar_hairstyle?: Database["public"]["Enums"]["family_avatar_hairstyle"] | null;
+          avatar_photo?: string | null;
+          avatar_shirt_color?: Database["public"]["Enums"]["family_avatar_shirt_color"];
+          avatar_skin_tone?: Database["public"]["Enums"]["family_avatar_skin_tone"];
           created_at?: string;
           date_of_birth: string;
           family_group_id: string;
           first_name: string;
           id?: string;
           interests?: string[];
+          role?: Database["public"]["Enums"]["family_profile_role"];
         };
         Update: {
+          avatar_background?: Database["public"]["Enums"]["family_avatar_background"];
+          avatar_hair_color?: Database["public"]["Enums"]["family_avatar_hair_color"];
+          avatar_hairstyle?: Database["public"]["Enums"]["family_avatar_hairstyle"] | null;
+          avatar_photo?: string | null;
+          avatar_shirt_color?: Database["public"]["Enums"]["family_avatar_shirt_color"];
+          avatar_skin_tone?: Database["public"]["Enums"]["family_avatar_skin_tone"];
           created_at?: string;
           date_of_birth?: string;
           family_group_id?: string;
           first_name?: string;
           id?: string;
           interests?: string[];
+          role?: Database["public"]["Enums"]["family_profile_role"];
         };
         Relationships: [
           {
@@ -1748,7 +1769,12 @@ export type Database = {
       };
     };
     Enums: {
-      [_ in never]: never;
+      family_avatar_background: "lavender" | "blue" | "green" | "peach" | "pink" | "yellow";
+      family_avatar_hair_color: "black" | "brown" | "blonde" | "red" | "gray";
+      family_avatar_hairstyle: "short" | "side_part" | "bob" | "long" | "curly" | "bun" | "ponytail" | "braids" | "mohawk" | "shaved";
+      family_avatar_shirt_color: "turquoise" | "purple" | "blue" | "green" | "pink" | "red" | "yellow";
+      family_avatar_skin_tone: "very_light" | "light" | "medium_light" | "medium" | "medium_dark" | "dark";
+      family_profile_role: "father" | "mother" | "son" | "daughter" | "other";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -1878,6 +1904,13 @@ export const Constants = {
     Enums: {},
   },
   public: {
-    Enums: {},
+    Enums: {
+      family_avatar_background: ["lavender", "blue", "green", "peach", "pink", "yellow"],
+      family_avatar_hair_color: ["black", "brown", "blonde", "red", "gray"],
+      family_avatar_hairstyle: ["short", "side_part", "bob", "long", "curly", "bun", "ponytail", "braids", "mohawk", "shaved"],
+      family_avatar_shirt_color: ["turquoise", "purple", "blue", "green", "pink", "red", "yellow"],
+      family_avatar_skin_tone: ["very_light", "light", "medium_light", "medium", "medium_dark", "dark"],
+      family_profile_role: ["father", "mother", "son", "daughter", "other"],
+    },
   },
 } as const;

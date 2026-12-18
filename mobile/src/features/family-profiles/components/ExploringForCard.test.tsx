@@ -1,3 +1,4 @@
+import { familyAvatarDefaults } from "@/test-utils/familyAvatarDefaults";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 
 import { useActiveProfile } from "../context/ActiveProfileProvider";
@@ -14,6 +15,7 @@ const mockSetActiveProfile = jest.fn<Promise<void>, [string]>();
 const TEN_YEARS_AGO = `${new Date().getFullYear() - 10}-01-01`;
 
 const MARC = {
+  ...familyAvatarDefaults,
   id: "p1",
   family_group_id: "g1",
   first_name: "Marc",
