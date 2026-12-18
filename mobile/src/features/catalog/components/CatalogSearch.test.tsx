@@ -1,3 +1,4 @@
+import DateTimePicker from "@react-native-community/datetimepicker";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { createRef } from "react";
 import { Text, TextInput } from "react-native";
@@ -109,6 +110,149 @@ describe("CatalogSearch", () => {
     expect(screen.getByLabelText("Search activities")).toBeTruthy();
     expect(screen.queryByLabelText("Clear search")).toBeNull();
     expect(mockSearch).not.toHaveBeenCalled();
+  });
+
+  it("switches between activities and events and opens the selected event", async () => {
+    mockList.mockResolvedValue([
+      FULL_LIST,
+      makeCatalogActivity({
+        activity: makeActivity({
+          id: "course-1",
+          title: "Short course",
+          type: "temporary",
+        }),
+      }),
+      makeCatalogActivity({
+        activity: makeActivity({
+          id: "event-1",
+          title: "Summer event",
+          type: "event",
+        }),
+      }),
+    ]);
+    const onOpen = jest.fn();
+    const screen = await renderSearch(onOpen);
+
+    expect(
+      screen.getByRole("radio", { name: "Activities", checked: true }),
+    ).toBeTruthy();
+    expect(screen.getByText("Short course")).toBeTruthy();
+    expect(screen.queryByText("Summer event")).toBeNull();
+
+    await fireEvent.press(screen.getByRole("radio", { name: "Events" }));
+    expect(
+      screen.getByRole("radio", { name: "Events", checked: true }),
+    ).toBeTruthy();
+    expect(screen.queryByText("Every activity")).toBeNull();
+    expect(screen.queryByText("Short course")).toBeNull();
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Open Summer event" }),
+    );
+    expect(onOpen).toHaveBeenCalledWith("event-1");
+
+    await fireEvent.press(screen.getByRole("radio", { name: "Activities" }));
+    expect(screen.getByText("Every activity")).toBeTruthy();
+    expect(screen.queryByText("Summer event")).toBeNull();
+  });
+
+  it("keeps the active search when switching and can find events on a later page", async () => {
+    const firstPage = Array.from({ length: SEARCH_PAGE_SIZE }, (_, index) =>
+      result(`r${index}`, `Result ${index}`),
+    );
+    mockSearch.mockImplementation(async (_query, _filters, page) =>
+      page === 0
+        ? firstPage
+        : [
+            makeCatalogActivity({
+              activity: makeActivity({
+                id: "event-2",
+                title: "Music festival",
+                type: "event",
+              }),
+            }),
+          ],
+    );
+    const screen = await renderSearch();
+    await type(screen, "music");
+    await screen.findByText("Result 0");
+    await fireEvent.press(screen.getByRole("radio", { name: "Events" }));
+
+    expect(screen.queryByText("Result 0")).toBeNull();
+    expect(screen.queryByText('No events match "music".')).toBeNull();
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Load more results" }),
+    );
+    expect(await screen.findByText("Music festival")).toBeTruthy();
+    expect(screen.getByLabelText("Search activities").props.value).toBe(
+      "music",
+    );
+    expect(mockSearch).toHaveBeenLastCalledWith("music", NO_SEARCH_FILTERS, 1);
+  });
+
+  it("combines event type and date controls and can clear them", async () => {
+    const event = makeActivity({
+      id: "event-221",
+      type: "event",
+      eventType: "sport",
+      startDate: "2099-07-01",
+      endDate: "2099-07-10",
+      title: "Summer tournament",
+    });
+    mockList.mockResolvedValue([
+      FULL_LIST,
+      makeCatalogActivity({ activity: event }),
+      makeCatalogActivity({
+        activity: {
+          ...event,
+          id: "old",
+          title: "Spring tournament",
+          startDate: "2099-05-01",
+          endDate: "2099-05-02",
+        },
+      }),
+      makeCatalogActivity({
+        activity: {
+          ...event,
+          id: "museum",
+          title: "Museum tour",
+          eventType: "cultural",
+        },
+      }),
+    ]);
+    const screen = await renderSearch();
+    expect(screen.queryByRole("checkbox", { name: "Sport" })).toBeNull();
+
+    await fireEvent.press(screen.getByRole("radio", { name: "Events" }));
+    expect(screen.queryByRole("checkbox", { name: "Football" })).toBeNull();
+    expect(screen.queryByText("Event types")).toBeNull();
+    await fireEvent.press(screen.getByRole("checkbox", { name: "Sport" }));
+    expect(screen.queryByText("Museum tour")).toBeNull();
+    expect(screen.getByText("Spring tournament")).toBeTruthy();
+
+    expect(screen.queryByText("Start date")).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Filters" }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Start date: Any start date" }),
+    );
+    const props = jest.mocked(DateTimePicker).mock.lastCall?.[0];
+    expect(props).toBeDefined();
+    await act(() => props?.onValueChange?.({} as never, new Date(2099, 6, 10)));
+
+    // Nothing changes until the filters are applied
+    expect(screen.getByText("Spring tournament")).toBeTruthy();
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Apply filters" }),
+    );
+    expect(screen.getByText("Summer tournament")).toBeTruthy();
+    expect(screen.queryByText("Spring tournament")).toBeNull();
+
+    await fireEvent.press(screen.getByRole("button", { name: /^Filters/ }));
+    await fireEvent.press(screen.getByRole("button", { name: "Reset" }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Apply filters" }),
+    );
+    expect(screen.getByText("Spring tournament")).toBeTruthy();
+    expect(screen.queryByText("Museum tour")).toBeNull();
   });
 
   it("searches once after a pause, not once per key", async () => {

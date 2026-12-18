@@ -8,7 +8,8 @@ import {
   type ViewStyle,
 } from "react-native";
 
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { useChangeMarketplaceItemStatus } from "../hooks/useChangeMarketplaceItemStatus";
 import { type MarketplaceItem } from "../types";
@@ -24,6 +25,7 @@ export function MarkAsSoldButton({
   item,
   style,
 }: Readonly<MarkAsSoldButtonProps>) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const changeStatus = useChangeMarketplaceItemStatus();
 
@@ -61,6 +63,7 @@ export function MarkAsSoldButton({
   );
 }
 
-const styles = StyleSheet.create({
-  error: { color: colors.danger, fontSize: 12, marginTop: 4 },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    error: { color: colors.danger, fontSize: 12, marginTop: 4 },
+  });

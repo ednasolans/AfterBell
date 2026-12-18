@@ -5,7 +5,7 @@ import { KeyboardAvoidingView, Platform, Text, TextInput } from "react-native";
 import { Link, useRouter } from "expo-router";
 
 import LoadingButton from "@/components/LoadingButton";
-import { authStyles as styles } from "@/features/auth/authStyles";
+import { useAuthStyles } from "@/features/auth/authStyles";
 // Adjust the path to wherever your Supabase client lives.
 import { supabase } from "@/lib/supabase";
 
@@ -30,6 +30,7 @@ function getLoginErrorKey(error: {
 }
 
 export default function LoginScreen() {
+  const styles = useAuthStyles();
   const { t } = useTranslation();
   const router = useRouter();
 

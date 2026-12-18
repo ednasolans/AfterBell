@@ -13,7 +13,9 @@ import {
 } from "@/lib/searchText";
 import { useCategoryLabels } from "@/lib/useCategoryLabels";
 import { useDebouncedValue } from "@/lib/useDebouncedValue";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import {
   countMarketplaceFilters,
@@ -35,6 +37,7 @@ type SearchResults = ReturnType<typeof useSearchMarketplaceItems>;
 
 // What the list shows while it has no items: loading, an error, or no matches
 function EmptyState({ results }: Readonly<{ results: SearchResults }>) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   if (results.isPending) {
     return <LoadingView />;
@@ -64,6 +67,8 @@ export function MarketplaceSearch({
   onOpenMine,
   onOpenItem,
 }: Readonly<MarketplaceSearchProps>) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const [text, setText] = useState("");
   // The text sent with the keyboard's search key, searched without the pause
@@ -168,62 +173,63 @@ export function MarketplaceSearch({
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  searchRow: {
-    flexDirection: "row",
-    // stretch: the Filters button takes the height of the search bar, which
-    // depends on the font size. Both have the same vertical margins.
-    alignItems: "stretch",
-    paddingRight: 16,
-  },
-  searchBar: { flex: 1 },
-  list: { backgroundColor: colors.background },
-  columns: { justifyContent: "space-between" },
-  // flexGrow: the loading and error views fill the space under the header
-  listContent: { padding: 16, paddingTop: 0, flexGrow: 1 },
-  buttons: { flexDirection: "row", gap: 8, marginBottom: 12 },
-  button: {
-    flex: 1,
-    paddingVertical: 12,
-    borderRadius: 14,
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    gap: 8,
-  },
-  primaryButton: { backgroundColor: colors.primary },
-  primaryButtonText: { color: colors.white, fontSize: 16, fontWeight: "700" },
-  secondaryButton: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  secondaryButtonText: {
-    color: colors.primaryDark,
-    fontSize: 16,
-    fontWeight: "700",
-  },
-  sectionTitle: {
-    color: colors.text,
-    fontSize: 20,
-    fontWeight: "800",
-    marginTop: 4,
-    marginBottom: 10,
-  },
-  invalid: {
-    color: colors.danger,
-    marginHorizontal: 16,
-    marginTop: 6,
-    marginBottom: 6,
-  },
-  summary: { color: colors.textMuted, marginHorizontal: 16, marginBottom: 8 },
-  empty: { alignItems: "center", paddingVertical: 42, paddingHorizontal: 24 },
-  emptyTitle: {
-    color: colors.text,
-    fontSize: 18,
-    fontWeight: "800",
-    marginBottom: 6,
-  },
-  emptyText: { color: colors.textMuted, textAlign: "center" },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.background },
+    searchRow: {
+      flexDirection: "row",
+      // stretch: the Filters button takes the height of the search bar, which
+      // depends on the font size. Both have the same vertical margins.
+      alignItems: "stretch",
+      paddingRight: 16,
+    },
+    searchBar: { flex: 1 },
+    list: { backgroundColor: colors.background },
+    columns: { justifyContent: "space-between" },
+    // flexGrow: the loading and error views fill the space under the header
+    listContent: { padding: 16, paddingTop: 0, flexGrow: 1 },
+    buttons: { flexDirection: "row", gap: 8, marginBottom: 12 },
+    button: {
+      flex: 1,
+      paddingVertical: 12,
+      borderRadius: 14,
+      flexDirection: "row",
+      justifyContent: "center",
+      alignItems: "center",
+      gap: 8,
+    },
+    primaryButton: { backgroundColor: colors.primary },
+    primaryButtonText: { color: colors.white, fontSize: 16, fontWeight: "700" },
+    secondaryButton: {
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    secondaryButtonText: {
+      color: colors.primaryDark,
+      fontSize: 16,
+      fontWeight: "700",
+    },
+    sectionTitle: {
+      color: colors.text,
+      fontSize: 20,
+      fontWeight: "800",
+      marginTop: 4,
+      marginBottom: 10,
+    },
+    invalid: {
+      color: colors.danger,
+      marginHorizontal: 16,
+      marginTop: 6,
+      marginBottom: 6,
+    },
+    summary: { color: colors.textMuted, marginHorizontal: 16, marginBottom: 8 },
+    empty: { alignItems: "center", paddingVertical: 42, paddingHorizontal: 24 },
+    emptyTitle: {
+      color: colors.text,
+      fontSize: 18,
+      fontWeight: "800",
+      marginBottom: 6,
+    },
+    emptyText: { color: colors.textMuted, textAlign: "center" },
+  });

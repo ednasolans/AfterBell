@@ -63,9 +63,11 @@ export type Database = {
           created_at: string;
           description: string | null;
           end_date: string | null;
+          event_type: string | null;
           id: string;
           is_tutor: boolean;
           max_participants: number | null;
+          photo_path: string | null;
           price: number;
           price_period: string;
           provider_id: string;
@@ -86,9 +88,11 @@ export type Database = {
           created_at?: string;
           description?: string | null;
           end_date?: string | null;
+          event_type?: string | null;
           id?: string;
           is_tutor?: boolean;
           max_participants?: number | null;
+          photo_path?: string | null;
           price: number;
           price_period: string;
           provider_id?: string;
@@ -108,9 +112,11 @@ export type Database = {
           created_at?: string;
           description?: string | null;
           end_date?: string | null;
+          event_type?: string | null;
           id?: string;
           is_tutor?: boolean;
           max_participants?: number | null;
+          photo_path?: string | null;
           price?: number;
           price_period?: string;
           provider_id?: string;
@@ -475,6 +481,33 @@ export type Database = {
           },
         ];
       };
+      enrolment_acceptance_notices: {
+        Row: {
+          enrolment_request_id: string;
+          notified_at: string | null;
+          seen_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          enrolment_request_id: string;
+          notified_at?: string | null;
+          seen_at?: string | null;
+        };
+        Update: {
+          enrolment_request_id?: string;
+          notified_at?: string | null;
+          seen_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "enrolment_acceptance_notices_enrolment_request_id_fkey";
+            columns: ["enrolment_request_id"];
+            isOneToOne: true;
+            referencedRelation: "enrolment_requests";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       enrolment_requests: {
         Row: {
           activity_id: string;
@@ -587,31 +620,105 @@ export type Database = {
         };
         Relationships: [];
       };
+      family_invitations: {
+        Row: {
+          created_at: string;
+          created_by: string;
+          expires_at: string;
+          family_group_id: string;
+          token: string;
+          used_at: string | null;
+          used_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by: string;
+          expires_at?: string;
+          family_group_id: string;
+          token?: string;
+          used_at?: string | null;
+          used_by?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string;
+          expires_at?: string;
+          family_group_id?: string;
+          token?: string;
+          used_at?: string | null;
+          used_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "family_invitations_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "family_invitations_family_group_id_fkey";
+            columns: ["family_group_id"];
+            isOneToOne: false;
+            referencedRelation: "family_groups";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "family_invitations_used_by_fkey";
+            columns: ["used_by"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       family_profiles: {
         Row: {
+          avatar_background: Database["public"]["Enums"]["family_avatar_background"];
+          avatar_hair_color: Database["public"]["Enums"]["family_avatar_hair_color"];
+          avatar_hairstyle: Database["public"]["Enums"]["family_avatar_hairstyle"] | null;
+          avatar_photo: string | null;
+          avatar_shirt_color: Database["public"]["Enums"]["family_avatar_shirt_color"];
+          avatar_skin_tone: Database["public"]["Enums"]["family_avatar_skin_tone"];
           created_at: string;
           date_of_birth: string;
           family_group_id: string;
           first_name: string;
           id: string;
           interests: string[];
+          role: Database["public"]["Enums"]["family_profile_role"];
         };
         ComputedFields: never;
         Insert: {
+          avatar_background?: Database["public"]["Enums"]["family_avatar_background"];
+          avatar_hair_color?: Database["public"]["Enums"]["family_avatar_hair_color"];
+          avatar_hairstyle?: Database["public"]["Enums"]["family_avatar_hairstyle"] | null;
+          avatar_photo?: string | null;
+          avatar_shirt_color?: Database["public"]["Enums"]["family_avatar_shirt_color"];
+          avatar_skin_tone?: Database["public"]["Enums"]["family_avatar_skin_tone"];
           created_at?: string;
           date_of_birth: string;
           family_group_id: string;
           first_name: string;
           id?: string;
           interests?: string[];
+          role?: Database["public"]["Enums"]["family_profile_role"];
         };
         Update: {
+          avatar_background?: Database["public"]["Enums"]["family_avatar_background"];
+          avatar_hair_color?: Database["public"]["Enums"]["family_avatar_hair_color"];
+          avatar_hairstyle?: Database["public"]["Enums"]["family_avatar_hairstyle"] | null;
+          avatar_photo?: string | null;
+          avatar_shirt_color?: Database["public"]["Enums"]["family_avatar_shirt_color"];
+          avatar_skin_tone?: Database["public"]["Enums"]["family_avatar_skin_tone"];
           created_at?: string;
           date_of_birth?: string;
           family_group_id?: string;
           first_name?: string;
           id?: string;
           interests?: string[];
+          role?: Database["public"]["Enums"]["family_profile_role"];
         };
         Relationships: [
           {
@@ -886,6 +993,81 @@ export type Database = {
           },
         ];
       };
+      payments: {
+        Row: {
+          amount_cents: number;
+          created_at: string;
+          currency: string;
+          enrolment_request_id: string;
+          id: string;
+          paid_at: string | null;
+          price_period: string;
+          status: string;
+          stripe_payment_intent_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_cents: number;
+          created_at?: string;
+          currency?: string;
+          enrolment_request_id: string;
+          id?: string;
+          paid_at?: string | null;
+          price_period: string;
+          status?: string;
+          stripe_payment_intent_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          amount_cents?: number;
+          created_at?: string;
+          currency?: string;
+          enrolment_request_id?: string;
+          id?: string;
+          paid_at?: string | null;
+          price_period?: string;
+          status?: string;
+          stripe_payment_intent_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "payments_enrolment_request_id_fkey";
+            columns: ["enrolment_request_id"];
+            isOneToOne: false;
+            referencedRelation: "enrolment_requests";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      photo_background_requests: {
+        Row: {
+          id: string;
+          requested_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: string;
+          requested_at?: string;
+          user_id: string;
+        };
+        Update: {
+          id?: string;
+          requested_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "photo_background_requests_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       provider_profiles: {
         Row: {
           approved_at: string | null;
@@ -1132,6 +1314,7 @@ export type Database = {
         Args: { p_request_id: string };
         Returns: undefined;
       };
+      accept_family_invitation: { Args: { p_token: string }; Returns: string };
       activities_in_bbox: {
         Args: {
           p_age_max?: number;
@@ -1156,6 +1339,7 @@ export type Database = {
           id: string;
           latitude: number;
           longitude: number;
+          photo_path: string;
           price: number;
           price_period: string;
           start_date: string;
@@ -1197,6 +1381,14 @@ export type Database = {
         Args: { p_request_id: string };
         Returns: undefined;
       };
+      claim_enrolment_acceptance_notification: {
+        Args: { p_provider_id: string; p_request_id: string };
+        Returns: {
+          activity_title: string;
+          language: string;
+          token: string;
+        }[];
+      };
       claim_notifications: {
         Args: {
           p_account_ids: string[];
@@ -1221,10 +1413,15 @@ export type Database = {
         };
         Returns: number;
       };
+      create_family_invitation: {
+        Args: Record<PropertyKey, never>;
+        Returns: string;
+      };
       discard_profile_changes: {
         Args: Record<PropertyKey, never>;
         Returns: boolean;
       };
+      enrolment_paid_at: { Args: { p_request_id: string }; Returns: string };
       family_location_grid: {
         Args: Record<PropertyKey, never>;
         Returns: number;
@@ -1249,6 +1446,10 @@ export type Database = {
       };
       is_my_review_folder: { Args: { p_name: string }; Returns: boolean };
       is_review_author: { Args: { p_review_id: string }; Returns: boolean };
+      is_valid_activity_photo: {
+        Args: { p_path: string; p_provider_id: string };
+        Returns: boolean;
+      };
       is_valid_marketplace_photos: {
         Args: { p_photos: string[]; p_seller_id: string };
         Returns: boolean;
@@ -1266,6 +1467,18 @@ export type Database = {
           rating: number;
           updated_at: string;
         }[];
+      };
+      mark_enrolments_seen: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
+      mark_payment_succeeded: {
+        Args: {
+          p_amount_cents: number;
+          p_paid_at: string;
+          p_payment_intent_id: string;
+        };
+        Returns: string;
       };
       marketplace_max_price: {
         Args: Record<PropertyKey, never>;
@@ -1303,13 +1516,20 @@ export type Database = {
         Args: { p_limit?: number; p_offset?: number };
         Returns: {
           activity_available: boolean;
+          activity_category: string;
+          activity_end_date: string;
           activity_id: string;
+          activity_photo_path: string;
+          activity_price: number;
+          activity_price_period: string;
+          activity_start_date: string;
           activity_title: string;
           created_at: string;
           family_profile_id: string;
           family_profile_name: string;
           id: string;
           message: string;
+          paid_at: string;
           status: string;
           updated_at: string;
         }[];
@@ -1327,6 +1547,7 @@ export type Database = {
           category: string;
           created_at: string;
           end_date: string;
+          photo_path: string;
           price: number;
           price_period: string;
           provider_name: string;
@@ -1346,6 +1567,17 @@ export type Database = {
           account_id: string;
           language: string;
           token: string;
+        }[];
+      };
+      prepare_enrolment_payment: {
+        Args: { p_request_id: string };
+        Returns: {
+          activity_id: string;
+          activity_title: string;
+          amount_cents: number;
+          pending_amount_cents: number;
+          pending_payment_intent_id: string;
+          price_period: string;
         }[];
       };
       provider_activity_capacities: {
@@ -1373,7 +1605,9 @@ export type Database = {
           p_status?: string;
         };
         Returns: {
+          activity_category: string;
           activity_id: string;
+          activity_photo_path: string;
           activity_title: string;
           created_at: string;
           customer_email: string;
@@ -1381,6 +1615,7 @@ export type Database = {
           family_profile_name: string;
           id: string;
           message: string;
+          paid_at: string;
           status: string;
           updated_at: string;
         }[];
@@ -1423,6 +1658,7 @@ export type Database = {
           distance_meters: number;
           matched_count: number;
           matched_profiles: Json;
+          schedule_conflict: boolean;
         }[];
       };
       register_ai_recommendation_request: {
@@ -1434,6 +1670,14 @@ export type Database = {
         Returns: boolean;
       };
       register_listing_ai_request: {
+        Args: {
+          p_max_requests: number;
+          p_user_id: string;
+          p_window_minutes: number;
+        };
+        Returns: boolean;
+      };
+      register_photo_background_request: {
         Args: {
           p_max_requests: number;
           p_user_id: string;
@@ -1485,9 +1729,11 @@ export type Database = {
           created_at: string;
           description: string | null;
           end_date: string | null;
+          event_type: string | null;
           id: string;
           is_tutor: boolean;
           max_participants: number | null;
+          photo_path: string | null;
           price: number;
           price_period: string;
           provider_id: string;
@@ -1577,9 +1823,18 @@ export type Database = {
         Args: { p_item_id: string };
         Returns: string;
       };
+      unseen_enrolments_count: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
     };
     Enums: {
-      [_ in never]: never;
+      family_avatar_background: "lavender" | "blue" | "green" | "peach" | "pink" | "yellow";
+      family_avatar_hair_color: "black" | "brown" | "blonde" | "red" | "gray";
+      family_avatar_hairstyle: "short" | "side_part" | "bob" | "long" | "curly" | "bun" | "ponytail" | "braids" | "mohawk" | "shaved";
+      family_avatar_shirt_color: "turquoise" | "purple" | "blue" | "green" | "pink" | "red" | "yellow";
+      family_avatar_skin_tone: "very_light" | "light" | "medium_light" | "medium" | "medium_dark" | "dark";
+      family_profile_role: "father" | "mother" | "son" | "daughter" | "other";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -1709,6 +1964,13 @@ export const Constants = {
     Enums: {},
   },
   public: {
-    Enums: {},
+    Enums: {
+      family_avatar_background: ["lavender", "blue", "green", "peach", "pink", "yellow"],
+      family_avatar_hair_color: ["black", "brown", "blonde", "red", "gray"],
+      family_avatar_hairstyle: ["short", "side_part", "bob", "long", "curly", "bun", "ponytail", "braids", "mohawk", "shaved"],
+      family_avatar_shirt_color: ["turquoise", "purple", "blue", "green", "pink", "red", "yellow"],
+      family_avatar_skin_tone: ["very_light", "light", "medium_light", "medium", "medium_dark", "dark"],
+      family_profile_role: ["father", "mother", "son", "daughter", "other"],
+    },
   },
 } as const;

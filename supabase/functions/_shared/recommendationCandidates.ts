@@ -29,6 +29,8 @@ export interface RecommendationRow {
   matched_profiles: MatchedProfile[];
   matched_count: number;
   distance_meters: number | null;
+  /** Its schedule overlaps an active enrolment of the family (#264): it comes last. */
+  schedule_conflict: boolean;
 }
 
 /** An activity as the other customer endpoints return it: a row of `activities`. */
@@ -45,6 +47,7 @@ export interface RecommendationItem {
   matched_profiles: MatchedProfile[];
   matched_count: number;
   distance_meters: number | null;
+  schedule_conflict: boolean;
 }
 
 /** The account is not a customer (it has no family group). */
@@ -96,6 +99,7 @@ export function joinActivities(rows: RecommendationRow[], activities: ActivityRo
       matched_profiles: row.matched_profiles,
       matched_count: row.matched_count,
       distance_meters: row.distance_meters,
+      schedule_conflict: row.schedule_conflict,
     }];
   });
 }

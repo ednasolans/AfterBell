@@ -10,6 +10,7 @@ export function toActivityForm(activity: Activity): ActivityForm {
     isTutor: activity.isTutor,
     languages: activity.languages,
     type: activity.type,
+    eventType: activity.eventType,
     startDate: activity.startDate,
     endDate: activity.endDate,
     targetAgeRanges: activity.targetAgeRanges,
@@ -20,5 +21,8 @@ export function toActivityForm(activity: Activity): ActivityForm {
     // The database only allows an empty maximum when it is "no limit"
     unlimitedParticipants: activity.maxParticipants === null,
     addressId: activity.addressId,
+    photos: activity.photoPath
+      ? [{ kind: "saved", path: activity.photoPath }]
+      : [],
   };
 }

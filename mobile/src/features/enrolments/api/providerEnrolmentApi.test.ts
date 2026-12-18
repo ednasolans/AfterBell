@@ -26,11 +26,15 @@ const ROW: ReceivedEnrolmentRequestRow = {
   id: "r1",
   activity_id: "a1",
   activity_title: "Swimming",
+  activity_category: "football",
+  activity_photo_path: "provider-1/photo.jpg",
   family_profile_name: "Anna",
   family_profile_age: 8,
   customer_email: "family@test.com",
   message: "Hello",
   status: "pending",
+  // Not paid. The generated types have no null for the columns of a function.
+  paid_at: null as unknown as string,
   created_at: "2027-07-01T10:00:00Z",
   updated_at: "2027-07-01T10:00:00Z",
 };
@@ -58,14 +62,30 @@ describe("fetchReceivedEnrolmentRequests", () => {
         id: "r1",
         activityId: "a1",
         activityTitle: "Swimming",
+        activityCategory: "football",
+        activityPhotoPath: "provider-1/photo.jpg",
         familyProfileName: "Anna",
         familyProfileAge: 8,
         customerEmail: "family@test.com",
         message: "Hello",
         status: "pending",
         createdAt: "2027-07-01T10:00:00Z",
+        paidAt: null,
       },
     ]);
+  });
+
+  it("maps a paid request", async () => {
+    mockRpc({
+      data: [{ ...ROW, status: "accepted", paid_at: "2027-07-03T10:00:00Z" }],
+      error: null,
+    });
+
+    const [request] = await fetchReceivedEnrolmentRequests({
+      activityId: null,
+      status: null,
+    });
+    expect(request.paidAt).toBe("2027-07-03T10:00:00Z");
   });
 
   it("sends the activity and the status of the filters", async () => {
@@ -95,6 +115,21 @@ describe("fetchReceivedEnrolmentRequests", () => {
     });
 
     expect(request.message).toBeNull();
+  });
+
+  it("maps an activity without a photo", async () => {
+    mockRpc({
+      data: [{ ...ROW, activity_photo_path: null as unknown as string }],
+      error: null,
+    });
+
+    const [request] = await fetchReceivedEnrolmentRequests({
+      activityId: null,
+      status: null,
+    });
+
+    expect(request.activityPhotoPath).toBeNull();
+    expect(request.activityCategory).toBe("football");
   });
 
   it("fails when the requests cannot be read", async () => {

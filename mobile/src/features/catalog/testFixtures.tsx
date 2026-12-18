@@ -24,6 +24,8 @@ export function makeActivity(overrides: Partial<Activity> = {}): Activity {
     description: "Fun for everyone",
     category: "football",
     type: "whole_year",
+    eventType: null,
+    photoPath: null,
     startDate: null,
     endDate: null,
     targetAgeRanges: ["7-9", "10-12"],

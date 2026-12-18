@@ -14,19 +14,24 @@ import { ErrorView } from "@/components/ErrorView";
 import { LoadingView } from "@/components/LoadingView";
 import { type SearchFilters } from "@/lib/searchFilters";
 import { ratingOf, useActivityRatings } from "@/lib/useActivityRatings";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 import { SearchSummary } from "@/features/search-summary/components/SearchSummary";
 
+import { matchesCatalogMode, type CatalogMode } from "../catalogMode";
+import { type EventFilters } from "../eventFilters";
 import { useSearchActivities } from "../hooks/useSearchActivities";
 import { useSearchCount } from "../hooks/useSearchCount";
 import { CatalogActivityCard } from "./CatalogActivityCard";
 import { ListStateView } from "./ListStateView";
 
 type SearchResultsProps = {
+  mode: CatalogMode;
   // Trimmed and valid; '' searches only with the filters
   query: string;
   // Valid
   filters: SearchFilters;
+  eventFilters?: EventFilters;
   onOpen: (id: string) => void;
   // Shown above the results, and scrolled with them
   header?: ReactElement;
@@ -38,14 +43,40 @@ function countLabel(total: number): string {
     : tr("countActivitiesFound", { count: total });
 }
 
+// Texts shown when nothing matches
+function emptyTitle(mode: CatalogMode, query: string): string {
+  if (mode === "events") {
+    return query === ""
+      ? tr("noEventsMatchTheseFilters")
+      : tr("noEventsMatchSearch", { query });
+  }
+  return query === ""
+    ? tr("noActivitiesMatchTheseFilters")
+    : tr("noActivitiesMatchSearch", { query });
+}
+
+function emptyHint(mode: CatalogMode, query: string): string {
+  if (mode === "events") {
+    return query === ""
+      ? tr("removeSomeFiltersToSeeMoreEvents")
+      : tr("tryOtherWordsCheckTheSpellingOr");
+  }
+  return query === ""
+    ? tr("removeSomeFiltersToSeeMoreActivities")
+    : tr("tryOtherWordsCheckTheSpellingOr");
+}
+
 // The activities that match a search, with how many there are. More pages are
 // loaded when the end of the list is reached.
 export function SearchResults({
+  mode,
+  eventFilters,
   query,
   filters,
   onOpen,
   header,
 }: Readonly<SearchResultsProps>) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const results = useSearchActivities(query, filters);
   const count = useSearchCount(query, filters);
@@ -76,7 +107,14 @@ export function SearchResults({
     );
   }
 
-  const activities = results.data.pages.flat();
+  const allResults = results.data.pages.flat();
+  const activities = allResults.filter(({ activity }) =>
+    matchesCatalogMode(activity, mode, eventFilters),
+  );
+  const canLoadMore =
+    results.hasNextPage &&
+    !results.isFetchingNextPage &&
+    !results.isFetchNextPageError;
 
   return (
     <FlatList
@@ -87,19 +125,18 @@ export function SearchResults({
       keyExtractor={(item) => item.activity.id}
       onEndReachedThreshold={0.5}
       onEndReached={() => {
-        if (
-          results.hasNextPage &&
-          !results.isFetchingNextPage &&
-          !results.isFetchNextPageError
-        ) {
+        if (canLoadMore) {
           void results.fetchNextPage();
         }
       }}
       ListHeaderComponent={
         <>
           {header}
-          {activities.length > 0 ? (
+          {allResults.length > 0 ? (
             <>
+              <Text style={styles.scope}>
+                {t("searchOverviewActivitiesAndEvents")}
+              </Text>
               {/* The AI summary only starts once there are results to summarize */}
               <SearchSummary
                 filters={{ ...filters, query: query === "" ? null : query }}
@@ -115,25 +152,30 @@ export function SearchResults({
         </>
       }
       ListEmptyComponent={
-        <View style={styles.empty}>
-          <Text style={styles.emptyTitle}>
-            {query === ""
-              ? t("noActivitiesMatchTheseFilters")
-              : t("noActivitiesMatchSearch", { query })}
-          </Text>
-          <Text style={styles.emptyHint}>
-            {query === ""
-              ? t("removeSomeFiltersToSeeMoreActivities")
-              : t("tryOtherWordsCheckTheSpellingOr")}
-          </Text>
-        </View>
+        results.hasNextPage ? undefined : (
+          <View style={styles.empty}>
+            <Text style={styles.emptyTitle}>{emptyTitle(mode, query)}</Text>
+            <Text style={styles.emptyHint}>{emptyHint(mode, query)}</Text>
+          </View>
+        )
       }
       ListFooterComponent={
-        <SearchFooter
-          loading={results.isFetchingNextPage}
-          failed={results.isFetchNextPageError}
-          onRetry={() => void results.fetchNextPage()}
-        />
+        <>
+          {canLoadMore ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => void results.fetchNextPage()}
+              style={styles.footer}
+            >
+              <Text style={styles.retry}>Load more results</Text>
+            </Pressable>
+          ) : null}
+          <SearchFooter
+            loading={results.isFetchingNextPage}
+            failed={results.isFetchNextPageError}
+            onRetry={() => void results.fetchNextPage()}
+          />
+        </>
       }
       renderItem={({ item }) => (
         <CatalogActivityCard
@@ -156,11 +198,8 @@ type SearchFooterProps = {
 };
 
 // Below the results: a spinner while the next page loads, or a retry if it failed
-function SearchFooter({
-  loading,
-  failed,
-  onRetry,
-}: Readonly<SearchFooterProps>) {
+function SearchFooter({ loading, failed, onRetry }: Readonly<SearchFooterProps>) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   if (loading) {
     return (
@@ -183,17 +222,19 @@ function SearchFooter({
   return null;
 }
 
-const styles = StyleSheet.create({
-  list: { backgroundColor: colors.background },
-  container: { padding: 16, paddingTop: 0 },
-  count: {
-    color: colors.textMuted,
-    fontWeight: "700",
-    marginBottom: 8,
-  },
-  empty: { alignItems: "center", marginTop: 24, gap: 6 },
-  emptyTitle: { color: colors.text, fontWeight: "700", textAlign: "center" },
-  emptyHint: { color: colors.textMuted, textAlign: "center" },
-  footer: { alignItems: "center", paddingVertical: 16, gap: 6 },
-  retry: { color: colors.primaryDark, fontWeight: "700" },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    list: { backgroundColor: colors.background },
+    container: { padding: 16, paddingTop: 0 },
+    scope: { color: colors.textMuted, fontSize: 12, marginBottom: 4 },
+    count: {
+      color: colors.textMuted,
+      fontWeight: "700",
+      marginBottom: 8,
+    },
+    empty: { alignItems: "center", marginTop: 24, gap: 6 },
+    emptyTitle: { color: colors.text, fontWeight: "700", textAlign: "center" },
+    emptyHint: { color: colors.textMuted, textAlign: "center" },
+    footer: { alignItems: "center", paddingVertical: 16, gap: 6 },
+    retry: { color: colors.primaryDark, fontWeight: "700" },
+  });

@@ -271,6 +271,17 @@ async function reorder(
   }
 }
 
+/**
+ * The activities that overlap an enrolment of the family stay last (#264), in
+ * the order the AI gave them: the AI reorders the others on top of the rules.
+ */
+function keepConflictsLast(ordered: Ordered[]): Ordered[] {
+  return [
+    ...ordered.filter(({ item }) => !item.schedule_conflict),
+    ...ordered.filter(({ item }) => item.schedule_conflict),
+  ];
+}
+
 function toResponseItem({ item, reason }: Ordered) {
   return { ...item, reason };
 }
@@ -313,7 +324,7 @@ export async function handleRequest(req: Request, deps: Deps): Promise<Response>
     return reply(result.outcome, 200, {
       status: "OK",
       source: "ai",
-      activities: result.ordered.map(toResponseItem),
+      activities: keepConflictsLast(result.ordered).map(toResponseItem),
     });
   } catch (err) {
     if (err instanceof HttpError) {

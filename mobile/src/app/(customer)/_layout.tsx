@@ -1,25 +1,26 @@
 import { useTranslation } from "react-i18next";
 import { Stack } from "expo-router";
 import { type ReactNode } from "react";
+import { Platform } from "react-native";
 
 import AreaGuard from "@/features/auth/AreaGuard";
 import { FavouritesProfileProvider } from "@/features/catalog/favouritesProfile";
-import { STACK_HEADER_OPTIONS } from "@/theme/header";
+import { useStackHeaderOptions } from "@/theme/header";
 
 import {
   ActiveProfileProvider,
   useActiveProfile,
 } from "../../features/family-profiles/context/ActiveProfileProvider";
 import { ActiveProfileSelector } from "../../features/family-profiles/components/ActiveProfileSelector";
-import { useOpenNotifiedActivity } from "@/features/notifications/hooks/useOpenNotifiedActivity";
+import { useOpenNotification } from "@/features/notifications/hooks/useOpenNotification";
 
 function CustomerHeaderRight() {
   return <ActiveProfileSelector />;
 }
 
-// Opens the activity of a tapped notification (#161), once the stack exists
-function NotifiedActivityOpener() {
-  useOpenNotifiedActivity();
+// Opens what a tapped notification is about (#161, #260), once the stack exists
+function NotificationOpener() {
+  useOpenNotification();
   return null;
 }
 
@@ -38,13 +39,14 @@ function ActiveProfileFavourites({
 
 export default function GroupLayout() {
   const { t } = useTranslation();
+  const headerOptions = useStackHeaderOptions();
   return (
     <AreaGuard area="customer">
       <ActiveProfileProvider>
         <ActiveProfileFavourites>
           <Stack
             screenOptions={{
-              ...STACK_HEADER_OPTIONS,
+              ...headerOptions,
               headerShown: true,
               headerRight: CustomerHeaderRight,
             }}
@@ -88,14 +90,6 @@ export default function GroupLayout() {
               options={{ title: t("myItems") }}
             />
             <Stack.Screen
-              name="my-requests"
-              options={{ title: t("myRequests") }}
-            />
-            <Stack.Screen
-              name="favourites"
-              options={{ title: t("favourites") }}
-            />
-            <Stack.Screen
               name="recommendations"
               options={{ title: t("recommendedForYou") }}
             />
@@ -107,15 +101,18 @@ export default function GroupLayout() {
               name="family-profiles"
               options={{ title: t("familyProfiles") }}
             />
+            <Stack.Screen name="settings" options={{ title: t("settings") }} />
             <Stack.Screen
               name="family-profile-form"
               options={{ title: t("familyProfile") }}
             />
+            <Stack.Screen
+              name="join-family/[token]"
+              options={{ title: t("joinFamily"), headerRight: undefined }}
+            />
           </Stack>
-          <NotifiedActivityOpener />
-
+          {Platform.OS !== "web" && <NotificationOpener />}
         </ActiveProfileFavourites>
-
       </ActiveProfileProvider>
     </AreaGuard>
   );

@@ -1,3 +1,4 @@
+import { type EventType } from "@/lib/eventTypes";
 import { type Tables } from "@/lib/database.types";
 import { type ActivityStatus } from "@/lib/activityStatus";
 import { type AgeRange } from "@/lib/ages";
@@ -18,6 +19,7 @@ export interface Activity {
   isTutor: boolean;
   languages: LanguagePair[];
   type: "whole_year" | "event" | "temporary";
+  eventType: EventType | null;
   // Only activities with dates have them: never whole-year ones
   startDate: string | null;
   endDate: string | null;
@@ -28,6 +30,8 @@ export interface Activity {
   // Null only when the provider chose "no limit"
   maxParticipants: number | null;
   status: ActivityStatus; // Only published activities are visible to customers
+  // Path in the activity-photos bucket; null shows the image of the category
+  photoPath: string | null;
   createdAt: string;
 }
 
@@ -52,6 +56,7 @@ export function toActivity(
           a.level.localeCompare(b.level),
       ),
     type: row.type as Activity["type"],
+    eventType: (row.event_type as EventType | null) ?? null,
     startDate: row.start_date,
     endDate: row.end_date,
     targetAgeRanges: row.target_age_ranges as AgeRange[],
@@ -61,6 +66,7 @@ export function toActivity(
     pricePeriod: row.price_period as PricePeriod,
     maxParticipants: row.max_participants,
     status: row.status as ActivityStatus,
+    photoPath: row.photo_path,
     createdAt: row.created_at,
   };
 }

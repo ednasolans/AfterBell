@@ -59,7 +59,11 @@ describe("useSearchSummary", () => {
   it("returns the summary of the search", async () => {
     jest
       .mocked(fetchSearchSummary)
-      .mockResolvedValue({ status: "READY", summary: "Two activities." });
+      .mockResolvedValue({
+        status: "READY",
+        summary: "Two activities.",
+        activityCount: 1,
+      });
     const { result } = await renderHook(
       () => useSearchSummary(SWIMMING, true),
       {
@@ -70,6 +74,7 @@ describe("useSearchSummary", () => {
     expect(result.current.data).toEqual({
       status: "READY",
       summary: "Two activities.",
+      activityCount: 1,
     });
     expect(fetchSearchSummary).toHaveBeenCalledWith(
       SWIMMING,
@@ -100,16 +105,22 @@ describe("useSearchSummary", () => {
     await rerender({ filters: MUSIC });
     await waitFor(() => expect(answers.size).toBe(2));
 
-    answers.get("music")?.({ status: "READY", summary: "Music summary." });
+    answers.get("music")?.({
+      status: "READY",
+      summary: "Music summary.",
+      activityCount: 1,
+    });
     answers.get("swimming")?.({
       status: "READY",
       summary: "Swimming summary.",
+      activityCount: 1,
     });
 
     await waitFor(() =>
       expect(result.current.data).toEqual({
         status: "READY",
         summary: "Music summary.",
+        activityCount: 1,
       }),
     );
   });
@@ -121,6 +132,7 @@ it("fetches the same search in the new language and reuses its own cached answer
     .mockImplementation(async (_filters, locale) => ({
       status: "READY",
       summary: locale === "ca" ? "Dues activitats." : "Two activities.",
+      activityCount: 1,
     }));
   const { result, unmount } = await renderHook(
     () => useSearchSummary(SWIMMING, true),
@@ -132,6 +144,7 @@ it("fetches the same search in the new language and reuses its own cached answer
       expect(result.current.data).toEqual({
         status: "READY",
         summary: "Two activities.",
+        activityCount: 1,
       }),
     );
     await act(() => i18n.changeLanguage("ca"));
@@ -139,6 +152,7 @@ it("fetches the same search in the new language and reuses its own cached answer
       expect(result.current.data).toEqual({
         status: "READY",
         summary: "Dues activitats.",
+        activityCount: 1,
       }),
     );
     expect(fetchSearchSummary).toHaveBeenCalledWith(
@@ -151,6 +165,7 @@ it("fetches the same search in the new language and reuses its own cached answer
     expect(result.current.data).toEqual({
       status: "READY",
       summary: "Two activities.",
+      activityCount: 1,
     });
     expect(fetchSearchSummary).toHaveBeenCalledTimes(2);
   } finally {

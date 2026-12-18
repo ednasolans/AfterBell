@@ -3,11 +3,13 @@ import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { LANGUAGES, LANGUAGE_LABELS } from "@/lib/i18n/language";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { saveLanguage } from "../api/saveLanguage";
 
 export function LanguageSelector() {
+  const styles = useThemedStyles(createStyles);
   const { t, i18n } = useTranslation();
   const { mutate, isPending, isError } = useMutation({
     mutationFn: saveLanguage,
@@ -48,25 +50,26 @@ export function LanguageSelector() {
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    gap: 8,
-    padding: 16,
-    backgroundColor: colors.surface,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  title: { color: colors.text, fontSize: 16, fontWeight: "600" },
-  options: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  option: {
-    minHeight: 44,
-    justifyContent: "center",
-    paddingHorizontal: 10,
-    borderWidth: 1,
-    borderRadius: 10,
-    borderColor: colors.border,
-  },
-  selected: { borderWidth: 2, borderColor: colors.primaryDark },
-  label: { color: colors.text },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    card: {
+      gap: 8,
+      padding: 16,
+      backgroundColor: colors.surface,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    title: { color: colors.text, fontSize: 16, fontWeight: "600" },
+    options: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    option: {
+      minHeight: 44,
+      justifyContent: "center",
+      paddingHorizontal: 10,
+      borderWidth: 1,
+      borderRadius: 10,
+      borderColor: colors.border,
+    },
+    selected: { borderWidth: 2, borderColor: colors.primaryDark },
+    label: { color: colors.text },
+  });

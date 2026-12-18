@@ -1,3 +1,4 @@
+import { EVENT_TYPE_LABEL_KEYS, EVENT_TYPES } from "@/lib/eventTypes";
 import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 import { type ReactNode } from "react";
@@ -6,6 +7,7 @@ import { ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import { DateField } from "@/components/DateField";
 import { FormSubmit } from "@/components/FormSubmit";
 import { MultiSelect } from "@/components/MultiSelect";
+import { PhotosEditor } from "@/components/PhotosEditor";
 import { NumberField } from "@/components/NumberField";
 import { Select, type SelectOption } from "@/components/Select";
 import { ScheduleEditor } from "@/components/ScheduleEditor";
@@ -20,6 +22,7 @@ import {
   type PricePeriod,
 } from "@/lib/price";
 import { parseInteger } from "@/lib/numbers";
+import { ACTIVITY_PHOTOS_BUCKET } from "@/lib/activityPhoto";
 import { hasErrors } from "@/lib/validation";
 
 import { useActivityForm } from "../hooks/useActivityForm";
@@ -27,6 +30,7 @@ import { toSaveErrorMessage } from "../saveErrors";
 
 import {
   ACTIVITY_TYPE_LABEL_KEYS,
+  MAX_ACTIVITY_PHOTOS,
   SELECTABLE_ACTIVITY_TYPES,
   type ActivityForm as ActivityFormValues,
   type ActivityType,
@@ -34,7 +38,9 @@ import {
 
 import { ActivityLanguages } from "./ActivityLanguages";
 import { AddressSelect } from "./AddressSelect";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 type ActivityFormProps = {
   // Starting values: empty to create, the saved activity to edit
@@ -61,6 +67,8 @@ export function ActivityForm({
   onSaved,
   header,
 }: Readonly<ActivityFormProps>) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const ageOptions: SelectOption<AgeRange>[] = AGE_RANGES.map((age) => ({
     value: age,
@@ -115,6 +123,20 @@ export function ActivityForm({
         error={errors.type}
       />
 
+      {form.type === "event" ? (
+        <Select
+          label={t("eventType")}
+          placeholder={t("chooseAnEventType")}
+          options={EVENT_TYPES.map((value) => ({
+            value,
+            label: t(EVENT_TYPE_LABEL_KEYS[value]),
+          }))}
+          value={form.eventType}
+          onChange={(value) => updateField("eventType", value)}
+          error={errors.eventType}
+        />
+      ) : null}
+
       <View style={styles.sectionHeader}>
         <View style={styles.sectionIcon}>
           <Ionicons
@@ -140,6 +162,14 @@ export function ActivityForm({
         onChangeText={(text) => updateField("description", text)}
         error={errors.description}
         multiline
+      />
+      <PhotosEditor
+        photos={form.photos}
+        onChange={(photos) => updateField("photos", photos)}
+        title={t("activityPhoto")}
+        help={t("activityPhotoHelp")}
+        max={MAX_ACTIVITY_PHOTOS}
+        bucket={ACTIVITY_PHOTOS_BUCKET}
       />
 
       <Select
@@ -301,55 +331,61 @@ export function ActivityForm({
   );
 }
 
-const styles = StyleSheet.create({
-  switchRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    marginBottom: 12,
-  },
-  switchText: { flex: 1, gap: 2 },
-  switchLabel: { color: colors.text, fontWeight: "700" },
-  switchHint: { color: colors.textMuted, fontSize: 12 },
-  container: {
-    padding: 20,
-    paddingBottom: 8,
-    backgroundColor: colors.background,
-  },
-  eyebrow: {
-    color: colors.primaryDark,
-    fontSize: 12,
-    fontWeight: "800",
-    letterSpacing: 1,
-  },
-  title: { color: colors.text, fontSize: 28, fontWeight: "800", marginTop: 4 },
-  subtitle: {
-    color: colors.textMuted,
-    lineHeight: 21,
-    marginTop: 6,
-    marginBottom: 20,
-  },
-  tutoring: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 14,
-  },
-  tutoringLabel: { fontWeight: "600", color: colors.text },
-  sectionHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 9,
-    marginTop: 8,
-    marginBottom: 13,
-  },
-  sectionIcon: {
-    width: 34,
-    height: 34,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.primarySoft,
-  },
-  sectionTitle: { color: colors.text, fontSize: 19, fontWeight: "800" },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    switchRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      marginBottom: 12,
+    },
+    switchText: { flex: 1, gap: 2 },
+    switchLabel: { color: colors.text, fontWeight: "700" },
+    switchHint: { color: colors.textMuted, fontSize: 12 },
+    container: {
+      padding: 20,
+      paddingBottom: 8,
+      backgroundColor: colors.background,
+    },
+    eyebrow: {
+      color: colors.primaryDark,
+      fontSize: 12,
+      fontWeight: "800",
+      letterSpacing: 1,
+    },
+    title: {
+      color: colors.text,
+      fontSize: 28,
+      fontWeight: "800",
+      marginTop: 4,
+    },
+    subtitle: {
+      color: colors.textMuted,
+      lineHeight: 21,
+      marginTop: 6,
+      marginBottom: 20,
+    },
+    tutoring: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: 14,
+    },
+    tutoringLabel: { fontWeight: "600", color: colors.text },
+    sectionHeader: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 9,
+      marginTop: 8,
+      marginBottom: 13,
+    },
+    sectionIcon: {
+      width: 34,
+      height: 34,
+      borderRadius: 12,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.primarySoft,
+    },
+    sectionTitle: { color: colors.text, fontSize: 19, fontWeight: "800" },
+  });

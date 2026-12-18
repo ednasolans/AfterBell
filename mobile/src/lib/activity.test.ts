@@ -22,6 +22,8 @@ const ROW: ActivityRow = {
   created_at: "2026-10-20T08:00:00Z",
   start_date: null,
   end_date: null,
+  event_type: null,
+  photo_path: null,
   status: "published",
   is_tutor: false,
   search_normalized: "swimming for kids",
@@ -42,6 +44,7 @@ describe("toActivity", () => {
       isTutor: false,
       languages: [],
       type: "whole_year",
+      eventType: null,
       startDate: null,
       endDate: null,
       targetAgeRanges: ["7-9", "10-12"],
@@ -50,6 +53,7 @@ describe("toActivity", () => {
       pricePeriod: "per_month",
       maxParticipants: 12,
       status: "published",
+      photoPath: null,
       createdAt: "2026-10-20T08:00:00Z",
     });
   });

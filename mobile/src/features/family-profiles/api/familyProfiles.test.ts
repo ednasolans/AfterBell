@@ -1,3 +1,5 @@
+import { EMPTY_FAMILY_PROFILE_FORM } from "../types";
+import { familyAvatarDefaults } from "@/test-utils/familyAvatarDefaults";
 
 import { supabase } from "@/lib/supabase";
 
@@ -26,12 +28,14 @@ const GROUP_ID = "group-1";
 const PROFILE_ID = "profile-1";
 
 const VALUES: FamilyProfileFormValues = {
+  ...EMPTY_FAMILY_PROFILE_FORM,
   firstName: "Anna",
   dateOfBirth: "2018-03-01",
   interests: ["music", "swimming"],
 };
 
 const PROFILE = {
+  ...familyAvatarDefaults,
   id: PROFILE_ID,
   family_group_id: GROUP_ID,
   first_name: "Anna",
@@ -256,6 +260,12 @@ describe("createFamilyProfile", () => {
     expect(result).toEqual(PROFILE);
 
     expect(profilesQuery.insert).toHaveBeenCalledWith({
+      role: "other",
+      avatar_hairstyle: null,
+      avatar_hair_color: "brown",
+      avatar_background: "lavender",
+      avatar_skin_tone: "medium_light",
+      avatar_shirt_color: "turquoise",
       family_group_id: GROUP_ID,
       first_name: "Anna",
       date_of_birth: "2018-03-01",
@@ -300,6 +310,31 @@ describe("createFamilyProfile", () => {
 });
 
 describe("updateFamilyProfile", () => {
+  it("can clear a photo without discarding the customized avatar", async () => {
+    await updateFamilyProfile(PROFILE_ID, {
+      ...VALUES,
+      role: "daughter",
+      avatarHairstyle: "braids",
+      avatarHairColor: "black",
+      avatarBackground: "green",
+      avatarSkinTone: "dark",
+      avatarShirtColor: "red",
+      avatarPhoto: null,
+    });
+
+    expect(profilesQuery.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        role: "daughter",
+        avatar_hairstyle: "braids",
+        avatar_hair_color: "black",
+        avatar_background: "green",
+        avatar_skin_tone: "dark",
+        avatar_shirt_color: "red",
+        avatar_photo: null,
+      }),
+    );
+  });
+
   it("updates only editable fields in the correct group", async () => {
     const result = await updateFamilyProfile(
       PROFILE_ID,
@@ -309,6 +344,12 @@ describe("updateFamilyProfile", () => {
     expect(result).toEqual(PROFILE);
 
     expect(profilesQuery.update).toHaveBeenCalledWith({
+      role: "other",
+      avatar_hairstyle: null,
+      avatar_hair_color: "brown",
+      avatar_background: "lavender",
+      avatar_skin_tone: "medium_light",
+      avatar_shirt_color: "turquoise",
       first_name: "Anna",
       date_of_birth: "2018-03-01",
       interests: ["music", "swimming"],

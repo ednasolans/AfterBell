@@ -7,7 +7,11 @@ import {
 } from "@testing-library/react-native";
 import { Alert } from "react-native";
 
-import { formatDate } from "@/lib/dates";
+import { createPaymentIntent } from "@/features/payments/api/createPaymentIntent";
+import { PaymentError } from "@/features/payments/paymentErrors";
+import { openPaymentSheet } from "@/features/payments/paymentSheet";
+import { ACTIVITY_IMAGES } from "@/lib/activityVisuals";
+import { formatDate, formatDateRange } from "@/lib/dates";
 import {
   createQueryClientWrapper,
   createTestQueryClient,
@@ -16,7 +20,10 @@ import {
 import { cancelEnrolmentRequest } from "../api/cancelEnrolmentRequest";
 import { fetchMyEnrolmentRequests } from "../api/fetchMyEnrolmentRequests";
 import { type EnrolmentRequest } from "../types";
-import { MyEnrolmentRequestsList } from "./MyEnrolmentRequestsList";
+import {
+  MyEnrolmentRequestsList,
+  type MyRequestsSection,
+} from "./MyEnrolmentRequestsList";
 
 const mockFocusEffect = jest.fn();
 
@@ -29,22 +36,44 @@ jest.mock("../api/fetchMyEnrolmentRequests", () => ({
 jest.mock("../api/cancelEnrolmentRequest", () => ({
   cancelEnrolmentRequest: jest.fn(),
 }));
+jest.mock("@/features/payments/api/createPaymentIntent", () => ({
+  createPaymentIntent: jest.fn(),
+}));
+jest.mock("@/features/payments/paymentSheet", () => ({
+  PAYMENTS_SUPPORTED: true,
+  openPaymentSheet: jest.fn(),
+}));
 
 const REQUEST: EnrolmentRequest = {
   id: "r1",
   activityId: "a1",
   activityTitle: "Swimming",
+  activityCategory: "football",
+  activityPhotoPath: null,
   activityAvailable: true,
+  activityPrice: 30,
+  activityPricePeriod: "per_month",
+  activityStartDate: null,
+  activityEndDate: null,
   familyProfileId: "anna",
   familyProfileName: "Anna",
   message: "Hello",
   status: "pending",
   createdAt: "2027-07-01T10:00:00Z",
+  paidAt: null,
 };
 
-async function renderList(onExplore = jest.fn(), onReview = jest.fn()) {
+async function renderList(
+  section: MyRequestsSection = "requests",
+  onReview = jest.fn(),
+) {
+  const onExplore = jest.fn();
   await render(
-    <MyEnrolmentRequestsList onExplore={onExplore} onReview={onReview} />,
+    <MyEnrolmentRequestsList
+      section={section}
+      onExplore={onExplore}
+      onReview={onReview}
+    />,
     { wrapper: createQueryClientWrapper(createTestQueryClient()) },
   );
   return onExplore;
@@ -72,6 +101,25 @@ describe("MyEnrolmentRequestsList", () => {
     expect(screen.getByText("Pending")).toBeOnTheScreen();
     expect(screen.getByText("Rejected")).toBeOnTheScreen();
     expect(screen.getAllByText("Hello")).toHaveLength(2);
+  });
+
+  it("shows the photo of each activity, grey when it is no longer available", async () => {
+    jest.mocked(fetchMyEnrolmentRequests).mockResolvedValue([
+      { ...REQUEST, activityPhotoPath: "provider-1/photo.jpg" },
+      { ...REQUEST, id: "r2", activityAvailable: false },
+    ]);
+    await renderList();
+
+    await screen.findByText("No longer available");
+    const [available, unavailable] =
+      screen.getAllByTestId("activity-thumbnail");
+    const [{ uri }] = available.props.source;
+    expect(uri).toContain("activity-photos/provider-1/photo.jpg");
+    expect(available.parent).not.toHaveStyle({ filter: [{ grayscale: 1 }] });
+    expect(unavailable.props.source).toEqual([
+      { uri: ACTIVITY_IMAGES.football },
+    ]);
+    expect(unavailable.parent).toHaveStyle({ filter: [{ grayscale: 1 }] });
   });
 
   it("only lets cancel active requests", async () => {
@@ -176,7 +224,7 @@ describe("MyEnrolmentRequestsList", () => {
       .mocked(fetchMyEnrolmentRequests)
       .mockResolvedValue([{ ...REQUEST, status: "accepted" }]);
     const onReview = jest.fn();
-    await renderList(jest.fn(), onReview);
+    await renderList("enrolments", onReview);
 
     await fireEvent.press(
       await screen.findByRole("button", { name: "Review Swimming" }),
@@ -201,7 +249,7 @@ describe("MyEnrolmentRequestsList", () => {
       .mockResolvedValue([
         { ...REQUEST, status: "accepted", activityAvailable: false },
       ]);
-    await renderList();
+    await renderList("enrolments");
 
     expect(
       await screen.findByRole("button", { name: "Review Swimming" }),
@@ -251,5 +299,264 @@ describe("MyEnrolmentRequestsList", () => {
     await waitFor(() =>
       expect(fetchMyEnrolmentRequests).toHaveBeenCalledTimes(2),
     );
+  });
+
+  describe("payment", () => {
+    const ACCEPTED: EnrolmentRequest = { ...REQUEST, status: "accepted" };
+    const PAID: EnrolmentRequest = {
+      ...ACCEPTED,
+      paidAt: "2027-07-03T10:00:00Z",
+    };
+    const PAY_BUTTON = "Pay 30 € per month for Anna in Swimming";
+
+    beforeEach(() => {
+      jest.mocked(createPaymentIntent).mockResolvedValue({
+        clientSecret: "pi_1_secret",
+        amountCents: 3000,
+        currency: "eur",
+        pricePeriod: "per_month",
+      });
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it("pays an accepted request and waits until the webhook marks it as paid", async () => {
+      jest.useFakeTimers();
+      jest
+        .mocked(fetchMyEnrolmentRequests)
+        .mockResolvedValueOnce([ACCEPTED])
+        .mockResolvedValueOnce([ACCEPTED])
+        .mockResolvedValue([PAID]);
+      jest.mocked(openPaymentSheet).mockResolvedValue("paid");
+      await renderList("enrolments");
+
+      await fireEvent.press(
+        await screen.findByRole("button", { name: PAY_BUTTON }),
+      );
+
+      expect(createPaymentIntent).toHaveBeenCalledWith("r1");
+      expect(openPaymentSheet).toHaveBeenCalledWith("pi_1_secret");
+      expect(
+        await screen.findByText("Payment received, confirming…"),
+      ).toBeOnTheScreen();
+
+      // Not paid yet at the first reload, paid at the second one
+      await act(async () => {
+        jest.advanceTimersByTime(2000);
+      });
+      expect(
+        screen.getByText("Payment received, confirming…"),
+      ).toBeOnTheScreen();
+      await act(async () => {
+        jest.advanceTimersByTime(2000);
+      });
+
+      expect(
+        await screen.findByText(`Paid on ${formatDate("2027-07-03")}`),
+      ).toBeOnTheScreen();
+      expect(screen.queryByText("Payment received, confirming…")).toBeNull();
+      expect(screen.queryByRole("button", { name: PAY_BUTTON })).toBeNull();
+    });
+
+    it("says that the payment will appear later when the webhook is slow", async () => {
+      jest.useFakeTimers();
+      jest.mocked(fetchMyEnrolmentRequests).mockResolvedValue([ACCEPTED]);
+      jest.mocked(openPaymentSheet).mockResolvedValue("paid");
+      await renderList("enrolments");
+
+      await fireEvent.press(
+        await screen.findByRole("button", { name: PAY_BUTTON }),
+      );
+      await screen.findByText("Payment received, confirming…");
+      await act(async () => {
+        jest.advanceTimersByTime(20000);
+      });
+
+      expect(
+        screen.getByText(
+          "Your payment is being confirmed. It will appear here shortly.",
+        ),
+      ).toBeOnTheScreen();
+      const reloads = jest.mocked(fetchMyEnrolmentRequests).mock.calls.length;
+      await act(async () => {
+        jest.advanceTimersByTime(10000);
+      });
+      // It stops reloading
+      expect(jest.mocked(fetchMyEnrolmentRequests).mock.calls).toHaveLength(
+        reloads,
+      );
+    });
+
+    it("does nothing when the family closes the sheet", async () => {
+      jest.mocked(fetchMyEnrolmentRequests).mockResolvedValue([ACCEPTED]);
+      jest.mocked(openPaymentSheet).mockResolvedValue("cancelled");
+      await renderList("enrolments");
+
+      await fireEvent.press(
+        await screen.findByRole("button", { name: PAY_BUTTON }),
+      );
+
+      await waitFor(() => expect(openPaymentSheet).toHaveBeenCalled());
+      expect(
+        screen.getByRole("button", { name: PAY_BUTTON }),
+      ).toBeOnTheScreen();
+      expect(screen.queryByText("Payment received, confirming…")).toBeNull();
+      expect(
+        screen.queryByText(
+          "The payment could not be completed. Please try again.",
+        ),
+      ).toBeNull();
+    });
+
+    it("explains why the payment could not start and reloads the list", async () => {
+      jest.mocked(fetchMyEnrolmentRequests).mockResolvedValue([ACCEPTED]);
+      jest
+        .mocked(createPaymentIntent)
+        .mockRejectedValue(new PaymentError("already_paid"));
+      await renderList("enrolments");
+
+      await fireEvent.press(
+        await screen.findByRole("button", { name: PAY_BUTTON }),
+      );
+
+      expect(
+        await screen.findByText("This enrolment is already paid"),
+      ).toBeOnTheScreen();
+      expect(openPaymentSheet).not.toHaveBeenCalled();
+      await waitFor(() =>
+        expect(fetchMyEnrolmentRequests).toHaveBeenCalledTimes(2),
+      );
+    });
+
+    it("shows a paid request without the Pay and Cancel buttons", async () => {
+      jest.mocked(fetchMyEnrolmentRequests).mockResolvedValue([PAID]);
+      await renderList("enrolments");
+
+      expect(
+        await screen.findByText(`Paid on ${formatDate("2027-07-03")}`),
+      ).toBeOnTheScreen();
+      expect(screen.queryByRole("button", { name: PAY_BUTTON })).toBeNull();
+      expect(
+        screen.queryByRole("button", {
+          name: "Cancel the request of Anna for Swimming",
+        }),
+      ).toBeNull();
+    });
+
+    it("shows a free activity without a Pay button", async () => {
+      jest
+        .mocked(fetchMyEnrolmentRequests)
+        .mockResolvedValue([{ ...ACCEPTED, activityPrice: 0 }]);
+      await renderList("enrolments");
+
+      expect(await screen.findByText("Free")).toBeOnTheScreen();
+      expect(screen.queryByRole("button", { name: /^Pay/ })).toBeNull();
+    });
+
+    it("cannot pay a request that is not accepted yet", async () => {
+      jest.mocked(fetchMyEnrolmentRequests).mockResolvedValue([REQUEST]);
+      await renderList();
+
+      await screen.findByText("For Anna");
+      expect(screen.queryByRole("button", { name: /^Pay/ })).toBeNull();
+    });
+  });
+
+  describe("sections", () => {
+    const ACCEPTED: EnrolmentRequest = {
+      ...REQUEST,
+      id: "r2",
+      activityTitle: "Chess",
+      status: "accepted",
+      activityStartDate: "2027-09-01",
+      activityEndDate: "2099-06-30",
+    };
+
+    it("leaves the accepted requests out of the requests", async () => {
+      jest
+        .mocked(fetchMyEnrolmentRequests)
+        .mockResolvedValue([REQUEST, ACCEPTED]);
+      await renderList("requests");
+
+      expect(await screen.findByText("Swimming")).toBeOnTheScreen();
+      expect(screen.queryByText("Chess")).not.toBeOnTheScreen();
+    });
+
+    it("only shows the accepted requests in the enrolments", async () => {
+      jest
+        .mocked(fetchMyEnrolmentRequests)
+        .mockResolvedValue([REQUEST, ACCEPTED]);
+      await renderList("enrolments");
+
+      expect(await screen.findByText("Chess")).toBeOnTheScreen();
+      expect(screen.queryByText("Swimming")).not.toBeOnTheScreen();
+    });
+
+    it("shows the dates and the price of an enrolment", async () => {
+      jest.mocked(fetchMyEnrolmentRequests).mockResolvedValue([ACCEPTED]);
+      await renderList("enrolments");
+
+      expect(
+        await screen.findByText(
+          formatDateRange("2027-09-01", "2099-06-30") ?? "",
+        ),
+      ).toBeOnTheScreen();
+      expect(screen.getByText("30 € per month")).toBeOnTheScreen();
+    });
+
+    it("says that a whole-year enrolment has no dates", async () => {
+      jest
+        .mocked(fetchMyEnrolmentRequests)
+        .mockResolvedValue([
+          { ...ACCEPTED, activityStartDate: null, activityEndDate: null },
+        ]);
+      await renderList("enrolments");
+
+      expect(await screen.findByText("All year round")).toBeOnTheScreen();
+    });
+
+    it.each([
+      ["not paid yet", ACCEPTED, "Pending payment"],
+      ["paid", { ...ACCEPTED, paidAt: "2027-07-03T10:00:00Z" }, "Active"],
+      ["free", { ...ACCEPTED, activityPrice: 0 }, "Active"],
+      [
+        "of an activity that has ended",
+        { ...ACCEPTED, activityEndDate: "2020-06-30" },
+        "Expired",
+      ],
+    ])("shows the state of an enrolment %s", async (_, enrolment, label) => {
+      jest.mocked(fetchMyEnrolmentRequests).mockResolvedValue([enrolment]);
+      await renderList("enrolments");
+
+      expect(await screen.findByText(label)).toBeOnTheScreen();
+    });
+
+    it("shows an empty state for the enrolments", async () => {
+      jest.mocked(fetchMyEnrolmentRequests).mockResolvedValue([REQUEST]);
+      const onExplore = await renderList("enrolments");
+
+      expect(
+        await screen.findByText(
+          "You have no enrolments yet. When a provider accepts one of your requests, it will appear here.",
+        ),
+      ).toBeOnTheScreen();
+      await fireEvent.press(
+        screen.getByRole("button", { name: "Explore activities" }),
+      );
+      expect(onExplore).toHaveBeenCalled();
+    });
+
+    it("shows an error for the enrolments", async () => {
+      jest
+        .mocked(fetchMyEnrolmentRequests)
+        .mockRejectedValue(new Error("boom"));
+      await renderList("enrolments");
+
+      expect(
+        await screen.findByText("Your enrolments could not be loaded."),
+      ).toBeOnTheScreen();
+    });
   });
 });

@@ -18,7 +18,9 @@ import {
 } from "../_shared/searchSummary.ts";
 
 /**
- * READY: summary included. NO_RESULTS: the search found nothing.
+ * READY: summary included, with activityCount, how many results it was written
+ * from (#262), so the app can say "Based on N activities".
+ * NO_RESULTS: the search found nothing.
  * UNAVAILABLE: disabled, timeout or invalid answer (the app hides the block).
  * RATE_LIMITED: too many summaries for this user in the current period.
  */
@@ -217,9 +219,16 @@ export async function handleRequest(req: Request, deps: Deps): Promise<Response>
   const clock = deps.now ?? (() => new Date());
   const started = clock().getTime();
   const log = deps.log ?? defaultLog;
-  const reply = (outcome: SummaryLogEvent["outcome"], status: SummaryStatus, summary?: string) => {
+  const reply = (outcome: SummaryLogEvent["outcome"], status: SummaryStatus) => {
     log({ outcome, latency_ms: clock().getTime() - started });
-    return json(200, summary === undefined ? { status } : { status, summary });
+    return json(200, { status });
+  };
+  const ready = (outcome: "ready" | "cache_hit", summary: string, results: SearchResult[]) => {
+    log({ outcome, latency_ms: clock().getTime() - started });
+    // The LLM only sees the first SUMMARY_MAX_RESULTS. The cache key includes
+    // the result ids, so a cached summary was written from these same results.
+    const activityCount = Math.min(results.length, SUMMARY_MAX_RESULTS);
+    return json(200, { status: "READY", summary, activityCount });
   };
 
   try {
@@ -234,7 +243,7 @@ export async function handleRequest(req: Request, deps: Deps): Promise<Response>
 
     const key = await cacheKey(filters, results, locale);
     const cached = await deps.cache.get(key);
-    if (cached !== null) return reply("cache_hit", "READY", cached);
+    if (cached !== null) return ready("cache_hit", cached, results);
 
     // Only calls to the LLM count towards the limit: cached summaries are free
     if (!(await deps.limiter.allow(userId))) return reply("rate_limited", "RATE_LIMITED");
@@ -253,7 +262,7 @@ export async function handleRequest(req: Request, deps: Deps): Promise<Response>
     } catch {
       // A summary that cannot be cached is still a valid answer
     }
-    return reply("ready", "READY", summary);
+    return ready("ready", summary, results);
   } catch (err) {
     if (err instanceof HttpError) {
       return json(err.status, { error: { code: err.code, message: err.message } });

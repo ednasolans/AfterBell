@@ -4,7 +4,8 @@ import { StyleSheet, Text, View } from "react-native";
 import LoadingButton from "@/components/LoadingButton";
 import { TextField } from "@/components/TextField";
 import { type LanguagePair } from "@/lib/activity";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { type ActivityLanguageField } from "../types";
 
@@ -21,6 +22,7 @@ export function ActivityLanguages({
   onAdd,
   error,
 }: Readonly<Props>) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   function updatePair(id: number, changes: Partial<LanguagePair>) {
     onChange(
@@ -66,14 +68,15 @@ export function ActivityLanguages({
   );
 }
 
-const styles = StyleSheet.create({
-  container: { gap: 10, marginBottom: 16 },
-  heading: { fontWeight: "700", color: colors.text },
-  pair: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 12,
-    padding: 12,
-  },
-  error: { color: colors.danger },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: { gap: 10, marginBottom: 16 },
+    heading: { fontWeight: "700", color: colors.text },
+    pair: {
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 12,
+      padding: 12,
+    },
+    error: { color: colors.danger },
+  });

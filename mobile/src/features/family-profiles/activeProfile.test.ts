@@ -1,3 +1,4 @@
+import { familyAvatarDefaults } from "@/test-utils/familyAvatarDefaults";
 
 import {
   getActiveFamilyProfile,
@@ -7,6 +8,7 @@ import {
 import type { FamilyProfile } from "./types";
 
 const PAU = {
+  ...familyAvatarDefaults,
   id: "10000000-0000-4000-8000-000000000001",
   family_group_id: "20000000-0000-4000-8000-000000000001",
   first_name: "Pau",
@@ -16,6 +18,7 @@ const PAU = {
 } as FamilyProfile;
 
 const LAIA = {
+  ...familyAvatarDefaults,
   id: "10000000-0000-4000-8000-000000000002",
   family_group_id: PAU.family_group_id,
   first_name: "Laia",
@@ -25,6 +28,7 @@ const LAIA = {
 } as FamilyProfile;
 
 const NORA = {
+  ...familyAvatarDefaults,
   id: "10000000-0000-4000-8000-000000000003",
   family_group_id: PAU.family_group_id,
   first_name: "Nora",

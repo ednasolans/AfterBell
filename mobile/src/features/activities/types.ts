@@ -1,7 +1,9 @@
+import { type EventType } from "@/lib/eventTypes";
 import { type TranslationKey } from "@/lib/i18n/i18n";
 import { type Activity, type LanguagePair } from "@/lib/activity";
 import { type AgeRange } from "@/lib/ages";
 import { type PricePeriod } from "@/lib/price";
+import { type ItemPhoto } from "@/lib/photos";
 import { type TimeSlot } from "@/lib/schedule";
 
 import { ACTIVITY_TYPES, type ActivityType } from "@/lib/activityTypes";
@@ -24,6 +26,7 @@ export interface ActivityForm {
   isTutor: boolean;
   languages: LanguagePair[];
   type: ActivityType;
+  eventType: EventType | null;
   // ISO dates (YYYY-MM-DD)
   startDate: string | null;
   endDate: string | null;
@@ -36,6 +39,8 @@ export interface ActivityForm {
   unlimitedParticipants: boolean;
   // One of the addresses of the provider, entered in its technical sheet
   addressId: string | null;
+  // At most one: the photo families see, or the image of the category (#258)
+  photos: ItemPhoto[];
 }
 
 export const EMPTY_ACTIVITY_FORM: ActivityForm = {
@@ -45,6 +50,7 @@ export const EMPTY_ACTIVITY_FORM: ActivityForm = {
   isTutor: false,
   languages: [],
   type: "whole_year",
+  eventType: null,
   startDate: null,
   endDate: null,
   targetAgeRanges: [],
@@ -54,7 +60,10 @@ export const EMPTY_ACTIVITY_FORM: ActivityForm = {
   maxParticipants: null,
   unlimitedParticipants: false,
   addressId: null,
+  photos: [],
 };
+
+export const MAX_ACTIVITY_PHOTOS = 1;
 
 // A saved activity, as the app uses it after reading it from the database
 export type { Activity };

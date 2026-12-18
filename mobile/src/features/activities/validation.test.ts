@@ -42,11 +42,21 @@ describe("validateActivity", () => {
     expect(errors.maxParticipants).toBeDefined();
   });
 
+  it.each([
+    [-1, "The price must be 0 (free) or at least 0,50 €"],
+    [0.49, "The price must be 0 (free) or at least 0,50 €"],
+    [0, undefined],
+    [0.5, undefined],
+  ])("a price of %p is free or can be paid in the app", (price, message) => {
+    expect(validateActivity({ ...VALID, price }).price).toBe(message);
+  });
+
   describe.each(["event", "temporary"] as const)("%s dates", (type) => {
     const TODAY = "2027-06-15";
     const DATED_ACTIVITY: ActivityForm = {
       ...VALID,
       type,
+      eventType: type === "event" ? "sport" : null,
       schedule: [],
       startDate: "2027-07-01",
       endDate: "2027-07-15",

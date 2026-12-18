@@ -9,7 +9,10 @@ import {
 
 import { RatingSummary } from "@/components/RatingSummary";
 import { ratingOf, useActivityRatings } from "@/lib/useActivityRatings";
-import { colors } from "@/theme/colors";
+import { cardStyle } from "@/theme/card";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { useLatestActivityReviews } from "../hooks/useLatestActivityReviews";
 import { LATEST_REVIEWS_COUNT } from "../types";
@@ -25,6 +28,7 @@ function LinkButton({
   label,
   onPress,
 }: Readonly<{ label: string; onPress: () => void }>) {
+  const styles = useThemedStyles(createStyles);
   return (
     <Pressable accessibilityRole="button" onPress={onPress} hitSlop={8}>
       <Text style={styles.link}>{label}</Text>
@@ -38,6 +42,8 @@ export function ActivityReviewsSection({
   onSeeAll,
 }: Readonly<ActivityReviewsSectionProps>) {
   const { t } = useTranslation();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const ratings = useActivityRatings([activityId]);
   const rating = ratingOf(ratings, activityId);
   const latest = useLatestActivityReviews(activityId);
@@ -80,9 +86,10 @@ export function ActivityReviewsSection({
   );
 }
 
-const styles = StyleSheet.create({
-  container: { marginTop: 16, gap: 10 },
-  title: { fontSize: 20, fontWeight: "800", color: colors.text },
-  text: { color: colors.textMuted, lineHeight: 21 },
-  link: { color: colors.primaryDark, fontWeight: "700", marginTop: 4 },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: { ...cardStyle(colors), marginTop: 16, gap: 10 },
+    title: { fontSize: 17, fontWeight: "800", color: colors.text },
+    text: { color: colors.textMuted, lineHeight: 21 },
+    link: { color: colors.primaryDark, fontWeight: "700", marginTop: 4 },
+  });

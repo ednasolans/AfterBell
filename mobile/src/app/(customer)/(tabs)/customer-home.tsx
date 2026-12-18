@@ -14,12 +14,14 @@ import { useActiveProfile } from "@/features/family-profiles/context/ActiveProfi
 import { useActiveProfileAges } from "@/features/family-profiles/hooks/useActiveProfileAges";
 import { RecommendationsSection } from "@/features/recommendations/components/RecommendationsSection";
 import { type RecommendationActionHandlers } from "@/features/recommendations/components/RecommendationsStatus";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 // Home of the customer area: who the family is exploring for, the activities
 // recommended for the family, and the list and search of activities for that
 // profile's age
 export default function CustomerHomeScreen() {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const router = useRouter();
   const profileAges = useActiveProfileAges();
@@ -74,14 +76,15 @@ export default function CustomerHomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  header: { paddingHorizontal: 16, paddingTop: 12, gap: 14 },
-  title: {
-    color: colors.text,
-    fontSize: 26,
-    fontWeight: "800",
-    lineHeight: 31,
-    marginBottom: 4,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.background },
+    header: { paddingHorizontal: 16, paddingTop: 12, gap: 14 },
+    title: {
+      color: colors.text,
+      fontSize: 26,
+      fontWeight: "800",
+      lineHeight: 31,
+      marginBottom: 4,
+    },
+  });

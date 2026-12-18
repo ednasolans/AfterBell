@@ -11,10 +11,13 @@ import { validateEnrolmentRequest } from "../validation";
 type UseEnrolmentRequestFormOptions = {
   // Sends the requests; it must throw if sending fails
   onSubmit: (form: EnrolmentRequestForm) => Promise<unknown>;
+  // The second confirmation (#217): true to send. Only asked for a valid form.
+  confirm: (form: EnrolmentRequestForm) => Promise<boolean>;
 };
 
 export function useEnrolmentRequestForm({
   onSubmit,
+  confirm,
 }: UseEnrolmentRequestFormOptions) {
   const [form, setForm] = useState<EnrolmentRequestForm>(
     EMPTY_ENROLMENT_REQUEST_FORM,
@@ -31,10 +34,14 @@ export function useEnrolmentRequestForm({
     setForm((previous) => ({ ...previous, [field]: value }));
   }
 
-  // Returns true when the requests have been sent
+  // Returns true when the requests have been sent. Cancelling the
+  // confirmation keeps the form as it is.
   async function submit(): Promise<boolean> {
     setSubmitted(true);
     if (hasErrors(validateEnrolmentRequest(form))) {
+      return false;
+    }
+    if (!(await confirm(form))) {
       return false;
     }
     try {

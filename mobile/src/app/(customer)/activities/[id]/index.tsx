@@ -17,7 +17,12 @@ export default function ActivityDetailScreen() {
             activity={activity}
             enrolledCount={enrolledCount}
             onAddProfile={() => router.push("/family-profile-form")}
-            onOpenRequests={() => router.push("/my-requests")}
+            onOpenRequests={() =>
+              router.navigate({
+                pathname: "/profile",
+                params: { tab: "requests" },
+              })
+            }
           />
           <MyActivityReviewSection
             activityId={activity.id}

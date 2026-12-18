@@ -31,6 +31,7 @@ const ACTIVITY: Activity = {
   description: null,
   category: "swimming",
   type: "whole_year",
+  eventType: null,
   startDate: null,
   endDate: null,
   targetAgeRanges: ["7-9", "10-12"],
@@ -39,6 +40,7 @@ const ACTIVITY: Activity = {
   pricePeriod: "per_month",
   maxParticipants: 12,
   status: "draft",
+  photoPath: null,
   createdAt: "2026-10-20T08:00:00Z",
 };
 
@@ -49,6 +51,7 @@ const FORM: ActivityForm = {
   description: "",
   category: "swimming",
   type: "whole_year",
+  eventType: null,
   startDate: null,
   endDate: null,
   targetAgeRanges: ["7-9", "10-12"],
@@ -58,6 +61,7 @@ const FORM: ActivityForm = {
   maxParticipants: 12,
   unlimitedParticipants: false,
   addressId: "address-1",
+  photos: [],
 };
 
 // Renders a hook inside a fresh QueryClientProvider and spies on invalidations
@@ -123,11 +127,15 @@ describe("useUpdateActivity", () => {
     );
 
     await act(() =>
-      result.current.mutateAsync({ id: "activity-1", form: FORM }),
+      result.current.mutateAsync({
+        id: "activity-1",
+        form: FORM,
+        previousPhotoPath: null,
+      }),
     );
 
     expect(updateActivity).toHaveBeenCalledWith(
-      { id: "activity-1", form: FORM },
+      { id: "activity-1", form: FORM, previousPhotoPath: null },
       expect.anything(),
     );
     expect(invalidate).toHaveBeenCalledWith({ queryKey: activityKeys.all });

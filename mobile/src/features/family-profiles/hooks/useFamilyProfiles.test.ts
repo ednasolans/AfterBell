@@ -1,3 +1,5 @@
+import { EMPTY_FAMILY_PROFILE_FORM } from "../types";
+import { familyAvatarDefaults } from "@/test-utils/familyAvatarDefaults";
 import { act, renderHook, waitFor } from "@testing-library/react-native";
 
 import { recommendationKeys } from "@/lib/recommendationKeys";
@@ -35,6 +37,7 @@ jest.mock("../api/familyProfiles", () => ({
 }));
 
 const PROFILE: FamilyProfile = {
+  ...familyAvatarDefaults,
   id: "profile-1",
   family_group_id: "group-1",
   first_name: "Anna",
@@ -44,6 +47,7 @@ const PROFILE: FamilyProfile = {
 };
 
 const FORM: FamilyProfileFormValues = {
+  ...EMPTY_FAMILY_PROFILE_FORM,
   firstName: "Anna",
   dateOfBirth: "2018-03-01",
   interests: ["music", "swimming"],

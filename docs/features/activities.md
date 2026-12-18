@@ -38,6 +38,7 @@ Since C11 new activities are drafts: logged-in users read published activities, 
 | **`category`: one value** from the shared list of activity categories | Free text / several categories | A specific activity ("Swimming for kids") has one category. Added now, although filters arrive in Sprint 2, to avoid a data migration later. |
 | **`type`: `whole_year`, `temporary` or `event`**, default `whole_year`, editable | No type column | Sprint 1 only had whole-year activities. #76 made the type editable, because C1 lets providers switch between whole-year and temporary. |
 | **One price** (`price`) **and period** (`per_month`, `per_term`…) as `NUMERIC(8, 2)` | A price range | The activity now has one published price; the period keeps its meaning clear and the numeric type stores cents. |
+| **The price is 0 (free) or at least 0,50 €** (#177) | Any price of 0 or more | Stripe does not accept less, and families pay the enrolments in the app ([payments.md](payments.md)). The form and the database check the same rule. |
 | **Schedule as a `JSONB` list** of `{ day, startTime, endTime }` | A separate `time_slots` table / a text list | One insert saves the whole activity; it matches the app type `TimeSlot`; it can still be queried by day later. The app validates each slot. |
 | **`max_participants`: required whole number between 1 and 1000**, editable by the owner | Optional / no upper limit | Every activity has a capacity the provider must think about; the upper limit catches typing mistakes (10000 instead of 100). Added with its own migration and its own column-level `GRANT UPDATE` (new columns are not covered by the earlier grant). |
 | **The number of enrolled people is not stored** | An `enrolled_count` column | Enrollments do not exist yet, so nothing would update it, and a stored counter can drift from reality. It will be computed by counting enrollments (view or function) in the enrollments issue, which will also prevent enrolling when an activity is full. |
@@ -232,3 +233,43 @@ Customers see the dates on the catalog card and in the detail, formatted in the 
 | **If the counter cannot be read it is hidden** | Failing the whole screen / showing 0 | It is not essential for the detail, and a wrong 0 would be misleading. |
 
 Search (`search_activities`) also returns finished activities, so its results need the same mark (C6).
+
+## 7. Activity photo and detail screen (#258)
+
+Since C16 the provider can choose **one photo** for each activity, in the create and edit form, under the description. It is optional. Families see it at the top of the activity detail, in the catalog cards, in the map preview, in the favourites and in their enrolment requests; providers also see it in the requests they receive (#259). Without a photo, the app shows the image of the category (`activityImage()`), as before.
+
+### How it works
+
+| Step | Where |
+|---|---|
+| The provider picks a photo from the gallery or the camera (5 MB at most, jpeg, png or webp) | `PhotosEditor` with `max = 1`, the same component as the marketplace |
+| When saving, a new photo is uploaded first to `activity-photos/<provider_id>/<random name>` | `saveActivity.ts` with `uploadNewPhotos()` of `lib/photoStorage.ts` |
+| The activity is saved with the path in `photo_path` | `save_activity_with_languages()` |
+| If saving fails, the photo just uploaded is deleted. If it works and the photo was changed or removed, the old file is deleted | `saveActivity.ts` |
+| Deleting an activity also deletes its photo (best effort) | `deleteActivity.ts` |
+| The app shows the photo with its public URL, or the image of the category | `activityPhoto()` in `lib/activityPhoto.ts` |
+
+### Design decisions
+
+| Decision | Alternatives considered | Why |
+|---|---|---|
+| **One photo, not a list** | Up to 5 photos like the marketplace | The detail and the cards show one image. A list can be added later without changing the bucket. |
+| **The image of the category is the default** | A grey placeholder | Older activities and activities without a photo still look like the rest of the app. |
+| **An update without `photo_path` keeps the saved photo** | Clearing it | An older version of the app does not send the field, and it must not delete the photo. The current app always sends it (`null` removes it). |
+| **The detail screen uses the style of the cards** | The old list of rows | Team feedback: the detail had a lot of text and no boxes. It now has the photo at the top, tags (event, temporary, tutoring, finished), the price, and rounded boxes for the details, the provider, the enrolment request and the reviews. The box style is shared in `theme/card.ts`. |
+
+### Files
+
+| File | Content |
+|---|---|
+| `supabase/migrations/20261216140000_add_activity_photos.sql` | `photo_path` column and its check, `save_activity_with_languages()` with the photo, bucket `activity-photos` and its policies, `activities_in_bbox()` and `my_favourites()` with the photo |
+| `mobile/src/lib/activityPhoto.ts` | Bucket name and `activityPhoto()`: the photo of the activity or the image of its category |
+| `mobile/src/features/activities/api/saveActivity.ts`, `updateActivity.ts`, `deleteActivity.ts` | Upload, save and delete the photo |
+| `mobile/src/features/activities/components/ActivityForm.tsx` | The photo field |
+| `mobile/src/features/catalog/components/CatalogActivityDetail.tsx` | The detail screen: photo, tags, price and boxes |
+| `mobile/src/theme/card.ts` | The style of the rounded boxes |
+
+### Tests
+
+- SQL: `supabase/tests/activity_photos.sql` (saving, keeping, changing and removing the photo; paths of another provider or not images are rejected; the bucket and its policies; the map and the favourites return the photo). Run it as its header explains; it rolls everything back.
+- Jest: `saveActivity.test.ts` (upload, cleanup when saving fails, old photo deleted, delete with photo), `activityPhoto.test.ts`, `ActivityForm.test.tsx` (photo field), `CatalogActivityDetail.test.tsx` (photo of the provider, image of the category, tags) and `card.test.ts`.

@@ -13,7 +13,9 @@ import MapView, { UrlTile } from "react-native-maps";
 
 import { NO_SEARCH_FILTERS, type SearchFilters } from "@/lib/searchFilters";
 import { useDebouncedValue } from "@/lib/useDebouncedValue";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import {
   type MapItem,
@@ -64,6 +66,8 @@ export function ActivitiesMap({
   filters = NO_SEARCH_FILTERS,
   onOpen,
 }: Readonly<ActivitiesMapProps>) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const mapRef = useRef<MapView>(null);
   const { width } = useWindowDimensions();
@@ -208,26 +212,27 @@ export function ActivitiesMap({
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  map: StyleSheet.absoluteFill,
-  top: {
-    position: "absolute",
-    top: 12,
-    left: 16,
-    right: 16,
-    alignItems: "center",
-  },
-  banner: {
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    borderRadius: 16,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  bannerText: { color: colors.text, fontSize: 14, fontWeight: "600" },
-  errorBanner: { borderColor: colors.danger },
-  errorText: { color: colors.danger, fontSize: 14, fontWeight: "600" },
-  loading: { position: "absolute", top: 16, right: 16 },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.background },
+    map: StyleSheet.absoluteFill,
+    top: {
+      position: "absolute",
+      top: 12,
+      left: 16,
+      right: 16,
+      alignItems: "center",
+    },
+    banner: {
+      paddingVertical: 8,
+      paddingHorizontal: 14,
+      borderRadius: 16,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    bannerText: { color: colors.text, fontSize: 14, fontWeight: "600" },
+    errorBanner: { borderColor: colors.danger },
+    errorText: { color: colors.danger, fontSize: 14, fontWeight: "600" },
+    loading: { position: "absolute", top: 16, right: 16 },
+  });

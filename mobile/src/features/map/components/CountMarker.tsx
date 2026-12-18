@@ -2,7 +2,8 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet, Text } from "react-native";
 
 import { type Coordinates } from "@/lib/location";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { MAP_MIX_LABEL_KEYS, type MapMix } from "../types";
 import { CircleMarker } from "./CircleMarker";
@@ -30,6 +31,7 @@ export function CountMarker({
   mix,
   onPress,
 }: Readonly<CountMarkerProps>) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
 
   return (
@@ -48,6 +50,7 @@ export function CountMarker({
   );
 }
 
-const styles = StyleSheet.create({
-  count: { color: colors.white, fontSize: 14, fontWeight: "800" },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    count: { color: colors.white, fontSize: 14, fontWeight: "800" },
+  });

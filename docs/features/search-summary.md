@@ -13,8 +13,10 @@ first, and the summary appears when it is ready or does not appear at all.
    only published activities are used and the app cannot send its own results.
 4. It sends the first 10 results to the LLM, validates the answer and returns
    it with a status.
-5. The app shows the summary with an **AI summary** label and a note that it
-   was written by AI. With any other status, or an error, the block is hidden.
+5. The app shows the summary with an **AI summary** label, how many
+   activities and which filters it was written from, a *How is this
+   generated?* note and a note that it was written by AI. Every other status
+   has its own message (#262).
 
 ## Edge Function `summarize-search`
 
@@ -23,10 +25,12 @@ Text is at most 100 characters (the search text also has at least 2, like `searc
 
 | Status | Meaning | App |
 |---|---|---|
-| `READY` | `summary` included | Shows it |
-| `NO_RESULTS` | The search found nothing | Hidden |
-| `UNAVAILABLE` | Disabled, timeout, LLM error or invalid answer | Hidden |
-| `RATE_LIMITED` | Too many summaries for this user | Hidden |
+| `READY` | `summary` and `activityCount` included | Shows it, with "Based on N activities" |
+| `NO_RESULTS` | The search found nothing | "There are no activities to summarise for this search." |
+| `UNAVAILABLE` | Disabled, timeout, LLM error or invalid answer | "The AI summary is not available right now." + *Try again* |
+| `RATE_LIMITED` | Too many summaries for this user | "You have asked for many summaries…" (no retry: it would fail) |
+
+`activityCount` (#262) is how many results the LLM saw: the results of the search, at most `SUMMARY_MAX_RESULTS` (10). It is also returned for cached summaries, because the cache key includes the result ids. It costs no tokens: it is not part of the prompt.
 
 | Code | HTTP | Meaning |
 |---|---|---|
@@ -77,8 +81,19 @@ Code in `mobile/src/features/search-summary/`.
 - `hooks/useSearchSummary.ts`: one query per search (`searchSummaryKeys`, with
   normalised filters). An answer that arrives after the customer changed the
   search is never shown, and the old request is cancelled. No retries.
-- `components/SearchSummary.tsx`: placeholder while it loads, summary with the
-  AI label, or nothing.
+- `components/SearchSummary.tsx` (#262): the four states.
+  - **Loading** (also while trying again): placeholder with the AI label.
+  - **Ready:** the summary, *Based on N activities* (left out if the function
+    does not say it), *Filters: “swimming” · Lleida* (or *No filters*), a
+    *How is this generated?* button that shows what the LLM reads (the search
+    and the title, category, ages, town and price of up to 10 results, never
+    the profile or the family), and the note that it was written by AI.
+  - **Empty** (`NO_RESULTS`) and **rate limited:** a message.
+  - **Error** (`UNAVAILABLE` or a failed request): a message and *Try again*
+    (`refetch`). The results are never blocked.
+- `summaryFilters.ts`: the labels of the filters used, with the same texts as
+  the filter chips (`lib/filterChips.ts`) plus the search text and the postal
+  code.
 
 Usage on the search screen:
 

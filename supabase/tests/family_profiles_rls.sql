@@ -134,7 +134,14 @@ $$;
 
 -- Customer A can edit its own family profile.
 UPDATE public.family_profiles
-SET first_name = 'Pau Updated'
+SET first_name = 'Pau Updated',
+    role = 'son',
+    avatar_background = 'blue',
+    avatar_hairstyle = 'mohawk',
+    avatar_hair_color = 'red',
+    avatar_skin_tone = 'medium_dark',
+    avatar_shirt_color = 'red',
+    avatar_photo = 'data:image/png;base64,iVBORw0KGgo='
 WHERE first_name = 'Pau';
 
 -- Verify the update.
@@ -144,9 +151,35 @@ BEGIN
         SELECT 1
         FROM public.family_profiles
         WHERE first_name = 'Pau Updated'
+            AND role = 'son'
+            AND avatar_background = 'blue'
+            AND avatar_hairstyle = 'mohawk'
+            AND avatar_hair_color = 'red'
+            AND avatar_skin_tone = 'medium_dark'
+            AND avatar_shirt_color = 'red'
+            AND avatar_photo IS NOT NULL
     ) THEN
         RAISE EXCEPTION 'Customer A update failed';
     END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM public.family_profiles
+        WHERE first_name = 'Laia'
+            AND role = 'other'
+            AND avatar_hairstyle IS NULL
+            AND avatar_shirt_color = 'turquoise'
+            AND avatar_photo IS NULL
+    ) THEN
+        RAISE EXCEPTION 'Missing default role and avatar for existing clients';
+    END IF;
+
+    BEGIN
+        UPDATE public.family_profiles SET avatar_photo = 'https://example.com/avatar.png'
+        WHERE first_name = 'Pau Updated';
+        RAISE EXCEPTION 'External avatar URL was accepted';
+    EXCEPTION WHEN check_violation THEN
+        NULL;
+    END;
 END;
 $$;
 
@@ -185,7 +218,7 @@ DECLARE
     affected_rows INTEGER;
 BEGIN
     UPDATE public.family_profiles
-    SET first_name = 'Illegal update'
+    SET role = 'other', avatar_photo = NULL
     WHERE first_name = 'Pau Updated';
 
     GET DIAGNOSTICS affected_rows = ROW_COUNT;

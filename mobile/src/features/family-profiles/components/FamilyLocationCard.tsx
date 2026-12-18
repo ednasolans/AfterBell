@@ -11,7 +11,9 @@ import {
 
 import LoadingButton from "@/components/LoadingButton";
 import { TextField } from "@/components/TextField";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import {
   useFamilyCity,
@@ -33,6 +35,8 @@ export function FamilyLocationCard({
   initiallyEditing = false,
   onSaved,
 }: Readonly<FamilyLocationCardProps>) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const city = useFamilyCity();
   const [isEditing, setIsEditing] = useState(initiallyEditing);
@@ -72,6 +76,8 @@ type CitySummaryProps = {
 };
 
 function CitySummary({ query, onEdit }: Readonly<CitySummaryProps>) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   if (query.isPending) {
     return <ActivityIndicator color={colors.primaryDark} />;
@@ -120,6 +126,8 @@ function FamilyLocationEditor({
   onSaved,
   onCancel,
 }: Readonly<FamilyLocationEditorProps>) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const save = useSaveFamilyLocation();
   const form = useFamilyLocationForm({
@@ -187,32 +195,33 @@ function FamilyLocationEditor({
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 20,
-    padding: 16,
-    gap: 8,
-    marginBottom: 16,
-  },
-  header: { flexDirection: "row", alignItems: "center", gap: 8 },
-  title: { color: colors.text, fontSize: 17, fontWeight: "800" },
-  city: { color: colors.text, fontSize: 16, fontWeight: "700" },
-  text: { color: colors.textMuted },
-  link: { color: colors.primaryDark, fontWeight: "700" },
-  row: { flexDirection: "row", gap: 12, alignItems: "center" },
-  error: { color: colors.danger },
-  editor: { gap: 8 },
-  locate: { flexDirection: "row", alignItems: "center", gap: 6 },
-  hint: { color: colors.textMuted, fontSize: 12 },
-  actions: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "flex-end",
-    gap: 16,
-  },
-  cancel: { paddingVertical: 8 },
-  save: { minWidth: 120 },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    card: {
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 20,
+      padding: 16,
+      gap: 8,
+      marginBottom: 16,
+    },
+    header: { flexDirection: "row", alignItems: "center", gap: 8 },
+    title: { color: colors.text, fontSize: 17, fontWeight: "800" },
+    city: { color: colors.text, fontSize: 16, fontWeight: "700" },
+    text: { color: colors.textMuted },
+    link: { color: colors.primaryDark, fontWeight: "700" },
+    row: { flexDirection: "row", gap: 12, alignItems: "center" },
+    error: { color: colors.danger },
+    editor: { gap: 8 },
+    locate: { flexDirection: "row", alignItems: "center", gap: 6 },
+    hint: { color: colors.textMuted, fontSize: 12 },
+    actions: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "flex-end",
+      gap: 16,
+    },
+    cancel: { paddingVertical: 8 },
+    save: { minWidth: 120 },
+  });

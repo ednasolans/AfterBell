@@ -2,7 +2,7 @@
 
 Issue #164 sets up Catalan, Spanish and English with i18next, react-i18next and Expo Localization. The app uses the account's saved preference first, then the first supported language from the device's locale list, then English.
 
-Customers can choose a language in the Profile tab. Providers can choose it on their home screen. The choice lives in the signed-in user's Supabase Auth profile as `user_metadata.preferred_language`. It is a display preference. Supabase publishes the updated session after saving, and the root language provider applies it to mounted screens. A failed save keeps the current language and lets the user retry.
+Customers can choose a language in the Settings screen, opened from the Profile tab. Providers can choose it on their home screen. The choice lives in the signed-in user's Supabase Auth profile as `user_metadata.preferred_language`. It is a display preference. Supabase publishes the updated session after saving, and the root language provider applies it to mounted screens. A failed save keeps the current language and lets the user retry.
 
 The resource files are in `mobile/src/lib/i18n/locales/`. Issue #165 moves interface copy into these catalogs, including navigation, accessibility labels, form validation, and confirmation dialogs. Components translate labels during rendering, so a change of language updates mounted screens. Category names and the language of AI-generated content have their own issues.
 

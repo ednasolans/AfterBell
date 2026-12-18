@@ -84,7 +84,7 @@ mobile/src/
 ├── lib/            Shared non-UI code: Supabase client, generated DB types, query client,
 │                   shared value lists and helpers (ages, activityCategories, addresses, dates, schedule, price, text, validation)
 ├── test-utils/     Helpers used only by tests (excluded from coverage)
-└── theme/          Colours, typography and spacing
+└── theme/          Colours (light and dark palettes), theme provider and header options
 ```
 
 Every `.ts`/`.tsx` file with logic has a test next to it (`schedule.ts` → `schedule.test.ts`, `PriceField.tsx` → `PriceField.test.tsx`), named after the file it tests. Use `.tsx` only for files that contain JSX.
@@ -154,6 +154,20 @@ Every `.ts`/`.tsx` file with logic has a test next to it (`schedule.ts` → `sch
 - The app validation mirrors the database rules, including **length limits** (export them as constants, e.g. `TITLE_MAX_LENGTH`), so users see a clear message instead of a generic save error.
 - Every form uses `FormSubmit` (error summary, save error, button with spinner, disabled while saving).
 - Ask for confirmation (`Alert.alert` with a `destructive` button) before permanent actions such as deleting.
+
+### Colours and dark mode
+
+The app has a light and a dark palette (`src/theme/palettes.ts`), chosen by `ThemeProvider` (same as the phone, light or dark). Never write a colour by hand and never import `colors` in a component:
+
+- Styles: declare a factory outside the component and call the hook inside it.
+  ```tsx
+  const createStyles = (colors: ThemeColors) => StyleSheet.create({ card: { backgroundColor: colors.surface } });
+  // in the component
+  const styles = useThemedStyles(createStyles);
+  ```
+- A colour in JSX (icons, `placeholderTextColor`): `const { colors } = useTheme();`.
+- Stack layouts use `useStackHeaderOptions()`.
+- A new colour is a new role in both palettes (same keys), not a hex value in a component.
 
 ### Accessibility
 
@@ -254,7 +268,7 @@ ROLLBACK;
 
 The design and its reasons are in [`docs/decisions/database.md`](../docs/decisions/database.md). Rules that are easy to break:
 
-- **Family data is about minors:** store the minimum (first name, date of birth, interests). Never photos or full names. The date of birth (`date_of_birth`, required) was agreed with the client in C11, so the age never goes out of date; never store an age or an age range. Only the members of the group can read or change it.
+- **Family data is about minors:** store the first name, date of birth, interests, role and avatar settings. An illustrated avatar is the default. Members can add or remove a private profile photo (#261). Keep full names out of family profiles. Calculate age from the required date of birth. Only members of the group can read or change this data.
 - **One account belongs to one family group**, created automatically for every customer account. Policies that check membership call the `SECURITY DEFINER` helper `public.is_family_member(group_id)`: a policy on `family_group_members` that queries `family_group_members` fails with *infinite recursion*.
 - **AI profiles** (`provider_profiles`): one per provider, `draft` until the provider approves it, and only the approved text is visible to customers. The table is readable only by its owner, so customers read it through `public_approved_provider_profiles()`. The `generate-profile` Edge Function uses the caller's session, so RLS also applies to it; the LLM key lives only in the function's secrets. Do not send contact data to the LLM.
 - **Activities point to `provider_id`**, never to the profile.

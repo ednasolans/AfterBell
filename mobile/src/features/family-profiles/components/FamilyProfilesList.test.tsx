@@ -1,3 +1,4 @@
+import { familyAvatarDefaults } from "@/test-utils/familyAvatarDefaults";
 
 import {
   fireEvent,
@@ -20,6 +21,7 @@ jest.mock("../hooks/useFamilyProfiles", () => ({
 const mockedUseFamilyProfiles = jest.mocked(useFamilyProfiles);
 
 const PROFILE = {
+  ...familyAvatarDefaults,
   id: "profile-1",
   family_group_id: "group-1",
   first_name: "Anna",
@@ -108,6 +110,7 @@ describe("FamilyProfilesList", () => {
     );
 
     expect(screen.getByText("Anna")).toBeTruthy();
+    expect(screen.getByText("Other")).toBeTruthy();
     // Calculated today from the date of birth, so the test does not age
     expect(
       screen.getByText(`Age ${ageOn("2018-03-01", new Date())}`),
@@ -175,6 +178,7 @@ describe("FamilyProfilesList", () => {
 
 describe("FamilyProfilesList deletion", () => {
   const MAIN_PROFILE = {
+    ...familyAvatarDefaults,
     id: "profile-1",
     family_group_id: "group-1",
     first_name: "Anna",
@@ -184,6 +188,7 @@ describe("FamilyProfilesList deletion", () => {
   };
 
   const SECOND_PROFILE = {
+    ...familyAvatarDefaults,
     id: "profile-2",
     family_group_id: "group-1",
     first_name: "Marc",

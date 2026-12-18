@@ -6,7 +6,9 @@ import {
   Text,
   ViewStyle,
 } from "react-native";
-import { colors } from "@/theme/colors";
+import { type ThemeColors } from "@/theme/palettes";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useThemedStyles } from "@/theme/useThemedStyles";
 
 type Props = {
   label: string;
@@ -26,6 +28,8 @@ export default function LoadingButton({
   variant = "primary",
   style,
 }: Readonly<Props>) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const isPrimary = variant === "primary";
 
   return (
@@ -59,12 +63,13 @@ export default function LoadingButton({
   );
 }
 
-const styles = StyleSheet.create({
-  base: { padding: 15, borderRadius: 14, alignItems: "center" },
-  primary: { backgroundColor: colors.primary },
-  outline: { borderWidth: 1, borderColor: colors.primary },
-  disabled: { opacity: 0.6 },
-  text: { fontWeight: "600", fontSize: 16 },
-  textPrimary: { color: colors.white },
-  textOutline: { color: colors.primaryDark },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    base: { padding: 15, borderRadius: 14, alignItems: "center" },
+    primary: { backgroundColor: colors.primary },
+    outline: { borderWidth: 1, borderColor: colors.primary },
+    disabled: { opacity: 0.6 },
+    text: { fontWeight: "600", fontSize: 16 },
+    textPrimary: { color: colors.white },
+    textOutline: { color: colors.primaryDark },
+  });
