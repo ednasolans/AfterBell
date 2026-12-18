@@ -36,6 +36,7 @@ const ROW: ActivityRow = {
   start_date: null,
   end_date: null,
   event_type: null,
+  photo_path: null,
   status: "published",
   is_tutor: false,
   search_normalized: "swimming for kids",
@@ -59,6 +60,7 @@ const FORM: ActivityForm = {
   maxParticipants: 12,
   unlimitedParticipants: false,
   addressId: "address-1",
+  photos: [],
 };
 
 const DATABASE_ERROR = { message: "database error" };
@@ -169,6 +171,7 @@ describe("updateActivity", () => {
 
       await updateActivity({
         id: "activity-1",
+        previousPhotoPath: null,
         form: {
           ...FORM,
           type: "event",
@@ -208,6 +211,7 @@ describe("updateActivity", () => {
 
     await updateActivity({
       id: "activity-1",
+      previousPhotoPath: null,
       form: { ...eventForm, type: "whole_year" },
     });
 
@@ -233,11 +237,11 @@ describe("updateActivity", () => {
       languages: [{ language: "Catalan", level: "C1" }],
     };
 
-    await updateActivity({ id: "activity-1", form });
+    await updateActivity({ id: "activity-1", form, previousPhotoPath: null });
 
     expect(rpc).toHaveBeenCalledWith("save_activity_with_languages", {
       p_activity_id: "activity-1",
-      p_activity: toActivityInsert(form),
+      p_activity: { ...toActivityInsert(form), photo_path: null },
       p_languages: form.languages,
     });
   });
@@ -252,7 +256,7 @@ describe("updateActivity", () => {
       languages: [{ language: "Catalan", level: "C1" }],
     };
 
-    await updateActivity({ id: "activity-1", form });
+    await updateActivity({ id: "activity-1", form, previousPhotoPath: null });
 
     expect(rpc).toHaveBeenCalledWith("save_activity_with_languages", {
       p_activity_id: "activity-1",
@@ -267,7 +271,11 @@ describe("updateActivity", () => {
     } as Awaited<ReturnType<typeof supabase.rpc>>);
 
     await expect(
-      updateActivity({ id: "activity-1", form: FORM }),
+      updateActivity({
+        id: "activity-1",
+        form: FORM,
+        previousPhotoPath: null,
+      }),
     ).rejects.toThrow("cannot edit");
   });
 });

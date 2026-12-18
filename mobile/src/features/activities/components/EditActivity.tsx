@@ -36,7 +36,13 @@ export function EditActivity({ id, onSaved }: EditActivityProps) {
       initialForm={toActivityForm(activity.data)}
       isPublished={activity.data.status === "published"}
       submitLabel={t("saveChanges")}
-      onSubmit={(form) => updateActivity.mutateAsync({ id, form })}
+      onSubmit={(form) =>
+        updateActivity.mutateAsync({
+          id,
+          form,
+          previousPhotoPath: activity.data.photoPath,
+        })
+      }
       isSaving={updateActivity.isPending}
       saveError={updateActivity.error}
       onSaved={onSaved}

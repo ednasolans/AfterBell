@@ -52,6 +52,7 @@ const favouriteRow = {
   target_age_ranges: ["7-9"],
   price: 15,
   price_period: "per_month",
+  photo_path: "p1/photo-1.jpg",
   provider_name: "Sports Club",
   available: true,
   created_at: "2026-11-01T10:00:00Z",
@@ -132,6 +133,7 @@ describe("favourites API", () => {
           targetAgeRanges: ["7-9"],
           price: 15,
           pricePeriod: "per_month",
+          photoPath: "p1/photo-1.jpg",
         },
         providerName: "Sports Club",
         available: true,
@@ -140,7 +142,7 @@ describe("favourites API", () => {
     ]);
   });
 
-  it("keeps the favourites that are no longer available, without dates or provider", async () => {
+  it("keeps the favourites that are no longer available, without dates, provider or photo", async () => {
     mockRpc.mockResolvedValue({
       data: [
         {
@@ -149,6 +151,7 @@ describe("favourites API", () => {
           start_date: null,
           end_date: null,
           provider_name: null,
+          photo_path: null,
           available: false,
         },
       ],
@@ -160,6 +163,7 @@ describe("favourites API", () => {
     expect(favourite.available).toBe(false);
     expect(favourite.activity.startDate).toBeNull();
     expect(favourite.providerName).toBeNull();
+    expect(favourite.activity.photoPath).toBeNull();
   });
 
   it("fails when the favourites cannot be read", async () => {

@@ -18,6 +18,7 @@ export const MAP_ACTIVITY: MapActivity = {
   endDate: null,
   price: 30,
   pricePeriod: "per_month",
+  photoPath: null,
   coordinates: { latitude: 41.61, longitude: 0.62 },
 };
 
@@ -31,5 +32,6 @@ export const MAP_EVENT: MapActivity = {
   endDate: "2026-12-20",
   price: 5,
   pricePeriod: "per_day",
+  photoPath: null,
   coordinates: { latitude: 41.62, longitude: 0.63 },
 };

@@ -22,6 +22,13 @@ type DateFieldProps = {
   // The last date that can be chosen (e.g. today for a date of birth)
   maximumDate?: string | null;
   error?: string;
+  // Lets the screen decide which calendar is open (e.g. only one of two
+  // fields). Without them, the field keeps its own state.
+  isOpen?: boolean;
+  onOpenChange?: (isOpen: boolean) => void;
+  // With a controlled field, the screen can draw the calendar itself (with
+  // DateCalendar), e.g. at full width under two fields in a row
+  hasOwnCalendar?: boolean;
 };
 
 // Android opens the system dialog; iOS shows the calendar under the field; the
@@ -34,14 +41,16 @@ export function DateField({
   minimumDate,
   maximumDate,
   error,
+  isOpen: controlledIsOpen,
+  onOpenChange,
+  hasOwnCalendar = false,
 }: DateFieldProps) {
-  const { colors } = useTheme();
-  const [isOpen, setIsOpen] = useState(false);
+  const [ownIsOpen, setOwnIsOpen] = useState(false);
+  const isOpen = controlledIsOpen ?? ownIsOpen;
+  const setIsOpen = onOpenChange ?? setOwnIsOpen;
   const minimum = minimumDate ? fromIsoDate(minimumDate) : undefined;
   const maximum = maximumDate ? fromIsoDate(maximumDate) : undefined;
-  const pickerDate = value
-    ? fromIsoDate(value)
-    : (minimum ?? maximum ?? new Date());
+  const pickerDate = initialPickerDate(value, minimum, maximum);
 
   if (Platform.OS === "web") {
     return (
@@ -56,9 +65,9 @@ export function DateField({
     );
   }
 
-  function handleChange(date: Date) {
+  function handleChange(isoDate: string) {
     setIsOpen(false);
-    onChange(toIsoDate(date));
+    onChange(isoDate);
   }
 
   function handlePress() {
@@ -68,10 +77,10 @@ export function DateField({
         mode: "date",
         minimumDate: minimum,
         maximumDate: maximum,
-        onValueChange: (_event, date) => handleChange(date),
+        onValueChange: (_event, date) => handleChange(toIsoDate(date)),
       });
     } else {
-      setIsOpen((open) => !open);
+      setIsOpen(!isOpen);
     }
   }
 
@@ -83,26 +92,66 @@ export function DateField({
         placeholder={placeholder}
         onPress={handlePress}
         error={error}
+        isActive={isOpen}
       />
-      {isOpen ? (
-        <DateTimePicker
-          value={pickerDate}
-          mode="date"
-          display="inline"
-          // The app is always light: following a phone in dark mode would show
-          // light text on a light background
-          themeVariant="light"
-          accentColor={colors.primary}
-          minimumDate={minimum}
-          maximumDate={maximum}
-          onValueChange={(_event, date) => handleChange(date)}
+      {isOpen && !hasOwnCalendar ? (
+        <DateCalendar
+          value={value}
+          minimumDate={minimumDate}
+          maximumDate={maximumDate}
+          onChange={handleChange}
         />
       ) : null}
     </>
   );
 }
 
-type WebDateFieldProps = Omit<DateFieldProps, "placeholder">;
+type CalendarProps = {
+  value: string | null;
+  minimumDate?: string | null;
+  maximumDate?: string | null;
+  onChange: (value: string) => void;
+};
+
+function initialPickerDate(
+  value: string | null,
+  minimum?: Date,
+  maximum?: Date,
+): Date {
+  return value ? fromIsoDate(value) : (minimum ?? maximum ?? new Date());
+}
+
+// The iOS calendar, shown in line
+export function DateCalendar({
+  value,
+  minimumDate,
+  maximumDate,
+  onChange,
+}: Readonly<CalendarProps>) {
+  const { colors } = useTheme();
+  const minimum = minimumDate ? fromIsoDate(minimumDate) : undefined;
+  const maximum = maximumDate ? fromIsoDate(maximumDate) : undefined;
+
+  return (
+    <DateTimePicker
+      value={initialPickerDate(value, minimum, maximum)}
+      mode="date"
+      display="inline"
+      // The app is always light: following a phone in dark mode would show
+      // light text on a light background
+      themeVariant="light"
+      accentColor={colors.primary}
+      minimumDate={minimum}
+      maximumDate={maximum}
+      onValueChange={(_event, date) => onChange(toIsoDate(date))}
+    />
+  );
+}
+
+type WebDateFieldProps = Omit<
+  DateFieldProps,
+  "placeholder" | "isOpen" | "onOpenChange" | "hasOwnCalendar"
+>;
 
 // The browser already gives ISO dates (YYYY-MM-DD) and applies min and max.
 // Clearing the input gives "", which is not reported: the value stays chosen.

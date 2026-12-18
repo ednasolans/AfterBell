@@ -6,6 +6,7 @@ import {
 } from "@testing-library/react-native";
 import { Alert, type AlertButton } from "react-native";
 
+import { ACTIVITY_IMAGES } from "@/lib/activityVisuals";
 import { formatDate } from "@/lib/dates";
 import {
   createQueryClientWrapper,
@@ -33,6 +34,8 @@ const PENDING: ReceivedEnrolmentRequest = {
   id: "r1",
   activityId: "a1",
   activityTitle: "Swimming",
+  activityCategory: "football",
+  activityPhotoPath: null,
   familyProfileName: "Anna",
   familyProfileAge: 8,
   customerEmail: "family@test.com",
@@ -100,6 +103,25 @@ describe("ReceivedRequestsList", () => {
     ).toHaveLength(2);
     expect(screen.getByText("She loves water")).toBeOnTheScreen();
     expect(screen.getByText("Pau · 10 years old")).toBeOnTheScreen();
+  });
+
+  it("shows the photo of the activity of each request", async () => {
+    jest
+      .mocked(fetchReceivedEnrolmentRequests)
+      .mockResolvedValue([
+        { ...PENDING, activityPhotoPath: "provider-1/photo.jpg" },
+        ACCEPTED,
+      ]);
+    await renderList();
+
+    await screen.findByText("Anna · 8 years old");
+    const [withPhoto, withoutPhoto] =
+      screen.getAllByTestId("activity-thumbnail");
+    const [{ uri }] = withPhoto.props.source;
+    expect(uri).toContain("activity-photos/provider-1/photo.jpg");
+    expect(withoutPhoto.props.source).toEqual([
+      { uri: ACTIVITY_IMAGES.football },
+    ]);
   });
 
   it("shows which enrolments are paid", async () => {

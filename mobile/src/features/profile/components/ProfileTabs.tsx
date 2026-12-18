@@ -13,6 +13,9 @@ type ProfileTabsProps = {
   onSelect: (tab: ProfileTab) => void;
   favourites: ReactNode;
   requests: ReactNode;
+  enrolments: ReactNode;
+  // A provider accepted a request that the family has not seen yet (#260)
+  enrolmentsDot?: boolean;
 };
 
 const SLIDE_DURATION_MS = 250;
@@ -24,6 +27,8 @@ export function ProfileTabs({
   onSelect,
   favourites,
   requests,
+  enrolments,
+  enrolmentsDot = false,
 }: Readonly<ProfileTabsProps>) {
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
@@ -40,14 +45,23 @@ export function ProfileTabs({
     }).start();
   }, [index, width, translateX]);
 
-  const panels: Record<ProfileTab, ReactNode> = { favourites, requests };
+  const panels: Record<ProfileTab, ReactNode> = {
+    favourites,
+    requests,
+    enrolments,
+  };
 
   return (
     <View style={styles.container}>
       <SegmentedControl
         options={[
           { value: "favourites", label: t("favourites") },
-          { value: "requests", label: t("myRequests") },
+          { value: "requests", label: t("requests") },
+          {
+            value: "enrolments",
+            label: t("enrolments"),
+            dotLabel: enrolmentsDot ? t("newEnrolments") : undefined,
+          },
         ]}
         selected={selected}
         onSelect={onSelect}

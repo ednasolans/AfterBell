@@ -67,6 +67,7 @@ export type Database = {
           id: string;
           is_tutor: boolean;
           max_participants: number | null;
+          photo_path: string | null;
           price: number;
           price_period: string;
           provider_id: string;
@@ -91,6 +92,7 @@ export type Database = {
           id?: string;
           is_tutor?: boolean;
           max_participants?: number | null;
+          photo_path?: string | null;
           price: number;
           price_period: string;
           provider_id?: string;
@@ -114,6 +116,7 @@ export type Database = {
           id?: string;
           is_tutor?: boolean;
           max_participants?: number | null;
+          photo_path?: string | null;
           price?: number;
           price_period?: string;
           provider_id?: string;
@@ -474,6 +477,33 @@ export type Database = {
             columns: ["owner_id"];
             isOneToOne: false;
             referencedRelation: "accounts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      enrolment_acceptance_notices: {
+        Row: {
+          enrolment_request_id: string;
+          notified_at: string | null;
+          seen_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          enrolment_request_id: string;
+          notified_at?: string | null;
+          seen_at?: string | null;
+        };
+        Update: {
+          enrolment_request_id?: string;
+          notified_at?: string | null;
+          seen_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "enrolment_acceptance_notices_enrolment_request_id_fkey";
+            columns: ["enrolment_request_id"];
+            isOneToOne: true;
+            referencedRelation: "enrolment_requests";
             referencedColumns: ["id"];
           },
         ];
@@ -1309,6 +1339,7 @@ export type Database = {
           id: string;
           latitude: number;
           longitude: number;
+          photo_path: string;
           price: number;
           price_period: string;
           start_date: string;
@@ -1349,6 +1380,14 @@ export type Database = {
       cancel_enrolment_request: {
         Args: { p_request_id: string };
         Returns: undefined;
+      };
+      claim_enrolment_acceptance_notification: {
+        Args: { p_provider_id: string; p_request_id: string };
+        Returns: {
+          activity_title: string;
+          language: string;
+          token: string;
+        }[];
       };
       claim_notifications: {
         Args: {
@@ -1407,6 +1446,10 @@ export type Database = {
       };
       is_my_review_folder: { Args: { p_name: string }; Returns: boolean };
       is_review_author: { Args: { p_review_id: string }; Returns: boolean };
+      is_valid_activity_photo: {
+        Args: { p_path: string; p_provider_id: string };
+        Returns: boolean;
+      };
       is_valid_marketplace_photos: {
         Args: { p_photos: string[]; p_seller_id: string };
         Returns: boolean;
@@ -1424,6 +1467,10 @@ export type Database = {
           rating: number;
           updated_at: string;
         }[];
+      };
+      mark_enrolments_seen: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
       };
       mark_payment_succeeded: {
         Args: {
@@ -1469,9 +1516,13 @@ export type Database = {
         Args: { p_limit?: number; p_offset?: number };
         Returns: {
           activity_available: boolean;
+          activity_category: string;
+          activity_end_date: string;
           activity_id: string;
+          activity_photo_path: string;
           activity_price: number;
           activity_price_period: string;
+          activity_start_date: string;
           activity_title: string;
           created_at: string;
           family_profile_id: string;
@@ -1496,6 +1547,7 @@ export type Database = {
           category: string;
           created_at: string;
           end_date: string;
+          photo_path: string;
           price: number;
           price_period: string;
           provider_name: string;
@@ -1553,7 +1605,9 @@ export type Database = {
           p_status?: string;
         };
         Returns: {
+          activity_category: string;
           activity_id: string;
+          activity_photo_path: string;
           activity_title: string;
           created_at: string;
           customer_email: string;
@@ -1604,6 +1658,7 @@ export type Database = {
           distance_meters: number;
           matched_count: number;
           matched_profiles: Json;
+          schedule_conflict: boolean;
         }[];
       };
       register_ai_recommendation_request: {
@@ -1678,6 +1733,7 @@ export type Database = {
           id: string;
           is_tutor: boolean;
           max_participants: number | null;
+          photo_path: string | null;
           price: number;
           price_period: string;
           provider_id: string;
@@ -1766,6 +1822,10 @@ export type Database = {
       start_marketplace_conversation: {
         Args: { p_item_id: string };
         Returns: string;
+      };
+      unseen_enrolments_count: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
       };
     };
     Enums: {

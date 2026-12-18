@@ -26,6 +26,8 @@ const ROW: ReceivedEnrolmentRequestRow = {
   id: "r1",
   activity_id: "a1",
   activity_title: "Swimming",
+  activity_category: "football",
+  activity_photo_path: "provider-1/photo.jpg",
   family_profile_name: "Anna",
   family_profile_age: 8,
   customer_email: "family@test.com",
@@ -60,6 +62,8 @@ describe("fetchReceivedEnrolmentRequests", () => {
         id: "r1",
         activityId: "a1",
         activityTitle: "Swimming",
+        activityCategory: "football",
+        activityPhotoPath: "provider-1/photo.jpg",
         familyProfileName: "Anna",
         familyProfileAge: 8,
         customerEmail: "family@test.com",
@@ -111,6 +115,21 @@ describe("fetchReceivedEnrolmentRequests", () => {
     });
 
     expect(request.message).toBeNull();
+  });
+
+  it("maps an activity without a photo", async () => {
+    mockRpc({
+      data: [{ ...ROW, activity_photo_path: null as unknown as string }],
+      error: null,
+    });
+
+    const [request] = await fetchReceivedEnrolmentRequests({
+      activityId: null,
+      status: null,
+    });
+
+    expect(request.activityPhotoPath).toBeNull();
+    expect(request.activityCategory).toBe("football");
   });
 
   it("fails when the requests cannot be read", async () => {

@@ -9,7 +9,6 @@ import {
 import { StyleSheet, Text, type TextInputInstance, View } from "react-native";
 
 import { FilterBar } from "@/components/filters/FilterBar";
-import { FilterPanel } from "@/components/filters/FilterPanel";
 import { SearchBar } from "@/components/SearchBar";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { type AgeBounds } from "@/lib/ages";
@@ -29,15 +28,11 @@ import { useThemedStyles } from "@/theme/useThemedStyles";
 
 import { type CatalogMode } from "../catalogMode";
 import { NO_EVENT_FILTERS } from "../eventFilters";
+import { CatalogFilterPanel } from "./CatalogFilterPanel";
 import { CatalogList } from "./CatalogList";
 import { CategoryShortcuts } from "./CategoryShortcuts";
-import { EventFilterFields } from "./EventFilterFields";
+import { EventTypeShortcuts } from "./EventTypeShortcuts";
 import { SearchResults } from "./SearchResults";
-
-const MODE_OPTIONS = [
-  { value: "activities", label: "Activities" },
-  { value: "events", label: "Events" },
-] as const satisfies readonly { value: CatalogMode; label: string }[];
 
 // What another part of the screen can ask the search to do (e.g. the
 // recommendations when nothing fits the family)
@@ -117,22 +112,31 @@ export function CatalogSearch({
           onChange={setFilters}
           onOpenPanel={() => setIsPanelOpen(true)}
         />
-        <CategoryShortcuts
-          selected={filters.categories}
-          onToggle={(category) =>
-            setFilters((current) => ({
-              ...current,
-              categories: toggleItemInArray(current.categories, category),
-            }))
-          }
-        />
+        {mode === "events" ? (
+          <EventTypeShortcuts
+            selected={eventFilters.types}
+            onToggle={(type) =>
+              setEventFilters((current) => ({
+                ...current,
+                types: toggleItemInArray(current.types, type),
+              }))
+            }
+          />
+        ) : (
+          <CategoryShortcuts
+            selected={filters.categories}
+            onToggle={(category) =>
+              setFilters((current) => ({
+                ...current,
+                categories: toggleItemInArray(current.categories, category),
+              }))
+            }
+          />
+        )}
       </View>
-      {mode === "events" ? (
-        <EventFilterFields filters={eventFilters} onChange={setEventFilters} />
-      ) : null}
       {searched === "" && mode === "activities" ? listHeader : null}
       <Text style={styles.sectionTitle} accessibilityRole="header">
-        {mode === "events" ? "Discover events" : t("discoverActivities")}
+        {mode === "events" ? t("discoverEvents") : t("discoverActivities")}
       </Text>
     </View>
   );
@@ -140,10 +144,13 @@ export function CatalogSearch({
   return (
     <View style={styles.container}>
       <SegmentedControl
-        options={MODE_OPTIONS}
+        options={[
+          { value: "activities", label: t("activities") },
+          { value: "events", label: t("events") },
+        ]}
         selected={mode}
         onSelect={setMode}
-        accessibilityLabel="Catalogue type"
+        accessibilityLabel={t("catalogueType")}
       />
       <SearchBar
         ref={inputRef}
@@ -174,10 +181,12 @@ export function CatalogSearch({
       )}
       {/* Mounted only while open, so it starts from the applied filters */}
       {isPanelOpen ? (
-        <FilterPanel
+        <CatalogFilterPanel
           filters={filters}
-          onApply={(applied) => {
+          eventFilters={mode === "events" ? eventFilters : null}
+          onApply={(applied, appliedEvents) => {
             setFilters(applied);
+            if (appliedEvents) setEventFilters(appliedEvents);
             setIsPanelOpen(false);
           }}
           onClose={() => setIsPanelOpen(false)}

@@ -12,15 +12,15 @@ import {
   useActiveProfile,
 } from "../../features/family-profiles/context/ActiveProfileProvider";
 import { ActiveProfileSelector } from "../../features/family-profiles/components/ActiveProfileSelector";
-import { useOpenNotifiedActivity } from "@/features/notifications/hooks/useOpenNotifiedActivity";
+import { useOpenNotification } from "@/features/notifications/hooks/useOpenNotification";
 
 function CustomerHeaderRight() {
   return <ActiveProfileSelector />;
 }
 
-// Opens the activity of a tapped notification (#161), once the stack exists
-function NotifiedActivityOpener() {
-  useOpenNotifiedActivity();
+// Opens what a tapped notification is about (#161, #260), once the stack exists
+function NotificationOpener() {
+  useOpenNotification();
   return null;
 }
 
@@ -109,10 +109,8 @@ export default function GroupLayout() {
               options={{ title: t("joinFamily"), headerRight: undefined }}
             />
           </Stack>
-          {Platform.OS !== "web" && <NotifiedActivityOpener />}
-
+          {Platform.OS !== "web" && <NotificationOpener />}
         </ActiveProfileFavourites>
-
       </ActiveProfileProvider>
     </AreaGuard>
   );

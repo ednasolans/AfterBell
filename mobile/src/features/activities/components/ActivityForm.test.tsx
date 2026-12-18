@@ -57,6 +57,50 @@ describe("ActivityForm", () => {
     expect(screen.getByText("Maximum participants")).toBeOnTheScreen();
   });
 
+  it("offers an optional photo and explains the default image", async () => {
+    await render(
+      <ActivityForm
+        initialForm={EMPTY_ACTIVITY_FORM}
+        submitLabel="Save"
+        onSubmit={jest.fn()}
+        isSaving={false}
+        saveError={null}
+      />,
+    );
+
+    expect(screen.getByText("Photo")).toBeOnTheScreen();
+    expect(
+      screen.getByText(
+        "Optional. Families see it at the top of the activity. Without a photo, they see an image of the category.",
+      ),
+    ).toBeOnTheScreen();
+  });
+
+  it("lets the provider remove the saved photo before saving", async () => {
+    const onSubmit = jest.fn().mockResolvedValue(undefined);
+    await render(
+      <ActivityForm
+        initialForm={{
+          ...TEMPORARY_FORM,
+          photos: [{ kind: "saved", path: "provider-1/photo.jpg" }],
+        }}
+        submitLabel="Save"
+        onSubmit={onSubmit}
+        isSaving={false}
+        saveError={null}
+      />,
+    );
+
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Remove photo 1" }),
+    );
+    await fireEvent.press(screen.getByRole("button", { name: "Save" }));
+
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ photos: [] }),
+    );
+  });
+
   it("offers the categories of the database", async () => {
     await render(
       <ActivityForm

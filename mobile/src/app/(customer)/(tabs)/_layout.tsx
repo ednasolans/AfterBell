@@ -7,6 +7,8 @@ import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BrandTitle } from "@/components/BrandTitle";
+import { NotificationDot } from "@/components/NotificationDot";
+import { useUnseenEnrolments } from "@/features/enrolments/hooks/useUnseenEnrolments";
 import { ActiveProfileSelector } from "@/features/family-profiles/components/ActiveProfileSelector";
 import { SettingsButton } from "@/features/profile/components/SettingsButton";
 import { useStackHeaderOptions } from "@/theme/header";
@@ -23,7 +25,6 @@ type TabIconProps = Parameters<
   NonNullable<BottomTabNavigationOptions["tabBarIcon"]>
 >[0];
 
-
 // Filled icon for the active tab, outline for the rest
 function tabIcon(active: IconName, inactive: IconName) {
   return function TabIcon({ focused, size }: TabIconProps) {
@@ -36,6 +37,20 @@ function tabIcon(active: IconName, inactive: IconName) {
       />
     );
   };
+}
+
+const ProfileIcon = tabIcon("person", "person-outline");
+
+// The profile icon has a dot while a provider has accepted a request that the
+// family has not seen yet in its Enrolments tab (#260)
+function ProfileTabIcon(props: TabIconProps) {
+  const { hasUnseen } = useUnseenEnrolments();
+  return (
+    <View>
+      <ProfileIcon {...props} />
+      {hasUnseen ? <NotificationDot style={styles.tabDot} /> : null}
+    </View>
+  );
 }
 
 function CustomerHeaderRight() {
@@ -60,6 +75,7 @@ const styles = StyleSheet.create({
     gap: 8,
     marginRight: 16,
   },
+  tabDot: { position: "absolute", top: -2, right: -4 },
 });
 
 // Main navigation of the customer area. Detail screens are in the parent
@@ -69,6 +85,7 @@ export default function CustomerTabsLayout() {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const headerOptions = useStackHeaderOptions();
+  const { hasUnseen } = useUnseenEnrolments();
 
   return (
     <Tabs
@@ -119,7 +136,10 @@ export default function CustomerTabsLayout() {
         options={{
           title: t("profile"),
           headerRight: ProfileHeaderRight,
-          tabBarIcon: tabIcon("person", "person-outline"),
+          tabBarIcon: ProfileTabIcon,
+          tabBarAccessibilityLabel: hasUnseen
+            ? `${t("profile")}, ${t("newEnrolments")}`
+            : undefined,
         }}
       />
     </Tabs>

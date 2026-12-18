@@ -8,10 +8,13 @@ import {
 
 import {
   activityIdFromResponse,
-  useOpenNotifiedActivity,
-} from "./useOpenNotifiedActivity";
+  isEnrolmentAcceptedResponse,
+  useOpenNotification,
+} from "./useOpenNotification";
 
-jest.mock("expo-router", () => ({ router: { push: jest.fn() } }));
+jest.mock("expo-router", () => ({
+  router: { push: jest.fn(), navigate: jest.fn() },
+}));
 jest.mock("expo-notifications", () => ({
   DEFAULT_ACTION_IDENTIFIER: "default",
   useLastNotificationResponse: jest.fn(),
@@ -48,13 +51,31 @@ describe("activityIdFromResponse", () => {
   });
 });
 
-describe("useOpenNotifiedActivity", () => {
+describe("isEnrolmentAcceptedResponse", () => {
+  it("is true for a tapped push of an accepted request", () => {
+    expect(
+      isEnrolmentAcceptedResponse(
+        tap({ type: "enrolment_accepted", requestId: "r1" }),
+      ),
+    ).toBe(true);
+  });
+
+  it.each([
+    ["no tap yet", null],
+    ["another action", tap({ type: "enrolment_accepted" }, "dismiss")],
+    ["a new activity", tap({ activityId: "a1" })],
+  ])("is false with %s", (_case, response) => {
+    expect(isEnrolmentAcceptedResponse(response)).toBe(false);
+  });
+});
+
+describe("useOpenNotification", () => {
   it("opens the activity and clears the response", async () => {
     jest
       .mocked(useLastNotificationResponse)
       .mockReturnValue(tap({ activityId: "a1" }));
 
-    await renderHook(() => useOpenNotifiedActivity());
+    await renderHook(() => useOpenNotification());
 
     expect(clearLastNotificationResponse).toHaveBeenCalled();
     expect(router.push).toHaveBeenCalledWith({
@@ -66,9 +87,24 @@ describe("useOpenNotifiedActivity", () => {
   it("does nothing without a tapped notification", async () => {
     jest.mocked(useLastNotificationResponse).mockReturnValue(null);
 
-    await renderHook(() => useOpenNotifiedActivity());
+    await renderHook(() => useOpenNotification());
 
     expect(router.push).not.toHaveBeenCalled();
     expect(clearLastNotificationResponse).not.toHaveBeenCalled();
+  });
+
+  it("opens the Enrolments tab for an accepted request", async () => {
+    jest
+      .mocked(useLastNotificationResponse)
+      .mockReturnValue(tap({ type: "enrolment_accepted", requestId: "r1" }));
+
+    await renderHook(() => useOpenNotification());
+
+    expect(clearLastNotificationResponse).toHaveBeenCalled();
+    expect(router.navigate).toHaveBeenCalledWith({
+      pathname: "/profile",
+      params: { tab: "enrolments" },
+    });
+    expect(router.push).not.toHaveBeenCalled();
   });
 });

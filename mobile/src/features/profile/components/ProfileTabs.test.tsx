@@ -1,10 +1,12 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Text } from "react-native";
 
+import { NOTIFICATION_DOT_TEST_ID } from "@/components/NotificationDot";
+
 import { type ProfileTab } from "../profileTabs";
 import { ProfileTabs } from "./ProfileTabs";
 
-async function renderTabs(selected: ProfileTab) {
+async function renderTabs(selected: ProfileTab, enrolmentsDot?: boolean) {
   const onSelect = jest.fn();
   await render(
     <ProfileTabs
@@ -12,37 +14,44 @@ async function renderTabs(selected: ProfileTab) {
       onSelect={onSelect}
       favourites={<Text>Favourites content</Text>}
       requests={<Text>Requests content</Text>}
+      enrolments={<Text>Enrolments content</Text>}
+      enrolmentsDot={enrolmentsDot}
     />,
   );
   return onSelect;
 }
 
+const CONTENTS = {
+  favourites: "Favourites content",
+  requests: "Requests content",
+  enrolments: "Enrolments content",
+} as const;
+
 describe("ProfileTabs", () => {
-  it("shows the favourites when they are selected", async () => {
-    await renderTabs("favourites");
+  it.each([
+    ["favourites", "Favourites"],
+    ["requests", "Requests"],
+    ["enrolments", "Enrolments"],
+  ] as const)("shows the %s when they are selected", async (tab, label) => {
+    await renderTabs(tab);
 
     expect(
-      screen.getByRole("radio", { name: "Favourites", checked: true }),
+      screen.getByRole("radio", { name: label, checked: true }),
     ).toBeOnTheScreen();
-    expect(screen.getByText("Favourites content")).toBeOnTheScreen();
-    expect(screen.queryByText("Requests content")).not.toBeOnTheScreen();
-  });
-
-  it("shows the requests when they are selected", async () => {
-    await renderTabs("requests");
-
-    expect(
-      screen.getByRole("radio", { name: "My requests", checked: true }),
-    ).toBeOnTheScreen();
-    expect(screen.getByText("Requests content")).toBeOnTheScreen();
-    expect(screen.queryByText("Favourites content")).not.toBeOnTheScreen();
+    expect(screen.getByText(CONTENTS[tab])).toBeOnTheScreen();
+    for (const other of Object.values(CONTENTS)) {
+      if (other !== CONTENTS[tab]) {
+        expect(screen.queryByText(other)).not.toBeOnTheScreen();
+      }
+    }
   });
 
   it.each([
-    ["favourites", "My requests", "requests"],
-    ["requests", "Favourites", "favourites"],
+    ["favourites", "Requests", "requests"],
+    ["requests", "Enrolments", "enrolments"],
+    ["enrolments", "Favourites", "favourites"],
   ] as const)(
-    "asks for the other tab when it is pressed (from %s)",
+    "asks for another tab when it is pressed (from %s)",
     async (selected, label, expected) => {
       const onSelect = await renderTabs(selected);
 
@@ -51,4 +60,19 @@ describe("ProfileTabs", () => {
       expect(onSelect).toHaveBeenCalledWith(expected);
     },
   );
+
+  it("shows a dot on Enrolments when there are new ones", async () => {
+    await renderTabs("favourites", true);
+
+    expect(
+      screen.getByRole("radio", { name: "Enrolments, New enrolments" }),
+    ).toBeOnTheScreen();
+    expect(screen.getByTestId(NOTIFICATION_DOT_TEST_ID)).toBeOnTheScreen();
+  });
+
+  it("shows no dot when every enrolment was seen", async () => {
+    await renderTabs("favourites");
+
+    expect(screen.queryByTestId(NOTIFICATION_DOT_TEST_ID)).toBeNull();
+  });
 });

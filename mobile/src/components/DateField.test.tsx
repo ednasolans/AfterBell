@@ -5,6 +5,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { Platform } from "react-native";
 
 import { formatDate } from "@/lib/dates";
+import { lightColors } from "@/theme/palettes";
 
 import { DateField } from "./DateField";
 
@@ -57,6 +58,46 @@ describe("DateField", () => {
       props?.onValueChange?.({} as never, new Date(2027, 6, 2));
     });
     expect(onChange).toHaveBeenCalledWith("2027-07-02");
+  });
+
+  it("lets the screen control whether the calendar is open", async () => {
+    const onOpenChange = jest.fn();
+    const screenView = await render(
+      <DateField
+        label="Start date"
+        placeholder="Choose a date"
+        value={null}
+        onChange={jest.fn()}
+        isOpen={false}
+        onOpenChange={onOpenChange}
+      />,
+    );
+
+    expect(mockedPicker).not.toHaveBeenCalled();
+    expect(field("Choose a date")).not.toHaveStyle({
+      backgroundColor: lightColors.primarySoft,
+    });
+    await fireEvent.press(field("Choose a date"));
+    expect(onOpenChange).toHaveBeenCalledWith(true);
+    expect(mockedPicker).not.toHaveBeenCalled();
+
+    await screenView.rerender(
+      <DateField
+        label="Start date"
+        placeholder="Choose a date"
+        value={null}
+        onChange={jest.fn()}
+        isOpen
+        onOpenChange={onOpenChange}
+      />,
+    );
+    expect(mockedPicker).toHaveBeenCalled();
+    // The open field is highlighted
+    expect(field("Choose a date")).toHaveStyle({
+      backgroundColor: lightColors.primarySoft,
+    });
+    await fireEvent.press(field("Choose a date"));
+    expect(onOpenChange).toHaveBeenLastCalledWith(false);
   });
 
   it("passes the last date that can be chosen to both pickers", async () => {

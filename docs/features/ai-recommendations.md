@@ -18,6 +18,11 @@ The "For you" section of the home that shows it is #191, and its tests #192.
 5. Count the call against the limit of the customer. Over the limit: rules.
 6. Ask the LLM once (8 s) and validate the answer strictly. Any failure: rules.
 7. Save the answer in the cache and return it.
+8. Before returning an AI list, the activities with `schedule_conflict` (they
+   overlap an active enrolment of the family, #264) are moved after the others,
+   keeping the order the AI gave them. The AI reorders the rest on top of the
+   rules, and cannot bring a clash back to the top. This is done on every
+   answer, cached or not, so the cache keeps the pure answer of the AI.
 
 ## Edge Function `ai-recommendations`
 

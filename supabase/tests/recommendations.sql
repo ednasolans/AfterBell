@@ -1,5 +1,6 @@
 -- #106: recommendations of a family (age, interests, town, availability, order).
 -- #108: the active profile goes first among activities that fit as many profiles.
+-- #264: activities that overlap the active enrolments of the family go last.
 -- Run on the local database; everything is rolled back:
 --   docker exec -i supabase_db_AfterBell psql -U postgres -d postgres < supabase/tests/recommendations.sql
 -- Every line of the result must start with "ok".
@@ -128,7 +129,7 @@ RETURNS text LANGUAGE sql AS $$
     SELECT string_agg(a.title || '[' || (
         SELECT string_agg(x->>'first_name', ',' ORDER BY ord) FROM jsonb_array_elements(r.matched_profiles) WITH ORDINALITY AS e(x, ord)
     ) || ']', '; ' ORDER BY r.ord)
-    FROM public.recommend_activities(p_limit, p_offset, p_profile) WITH ORDINALITY AS r(activity_id, matched_profiles, matched_count, distance_meters, ord)
+    FROM public.recommend_activities(p_limit, p_offset, p_profile) WITH ORDINALITY AS r(activity_id, matched_profiles, matched_count, distance_meters, schedule_conflict, ord)
     JOIN public.activities a ON a.id = r.activity_id;
 $$;
 
@@ -156,7 +157,7 @@ SELECT pg_temp.check('there are no duplicates',
     (SELECT count(DISTINCT r.activity_id) || '/' || count(*) FROM public.recommend_activities() r), '6/6');
 SELECT pg_temp.check('the count is the number of profiles',
     (SELECT string_agg(r.matched_count::text, '' ORDER BY r.ord)
-     FROM public.recommend_activities() WITH ORDINALITY AS r(activity_id, matched_profiles, matched_count, distance_meters, ord)),
+     FROM public.recommend_activities() WITH ORDINALITY AS r(activity_id, matched_profiles, matched_count, distance_meters, schedule_conflict, ord)),
     '222111');
 SELECT pg_temp.check('the distance is in meters and missing without a point',
     (SELECT round(min(distance_meters))::text || '/' || (count(*) FILTER (WHERE distance_meters IS NULL))::text
@@ -234,6 +235,106 @@ RESET ROLE;
 SET LOCAL ROLE anon;
 SELECT pg_temp.expect('anonymous users cannot call it', $q$SELECT * FROM public.recommend_activities()$q$,
     'permission denied for function recommend_activities');
+RESET ROLE;
+
+-- ---------------------------------------------- schedules of the family (#264)
+-- Family 2 gets a second profile, Nil. Nil is enrolled in a temporary art
+-- activity (Tuesdays 17:00-18:00, from day +30 to +60) and, with other statuses,
+-- in activities on other days. Pol (football) is enrolled in a Friday football.
+-- The candidates for Pol are checked by the title: "[C]" is a conflict.
+INSERT INTO public.family_profiles (id, family_group_id, first_name, date_of_birth, interests)
+SELECT 'a1060000-0000-0000-0000-0000000000c6'::uuid, m.family_group_id, 'Nil', current_date - interval '8 years', '{art}'::text[]
+FROM public.family_group_members m WHERE m.account_id = 'a1060000-0000-0000-0000-0000000000f2';
+
+ALTER TABLE public.activities DISABLE TRIGGER activities_validate_dates;
+INSERT INTO public.activities (
+    id, provider_id, address_id, title, category, type, start_date, end_date,
+    target_age_ranges, schedule, price, price_period, max_participants, status
+)
+SELECT ('a1060000-0000-0000-0000-0000000001' || v.n)::uuid,
+       'a1060000-0000-0000-0000-00000000000a', 'a1060000-0000-0000-0000-0000000000d1',
+       v.title, v.category, v.type, v.start_date, v.end_date, '{7-9}',
+       v.schedule::jsonb, 10, 'per_month', 10, 'published'
+FROM (VALUES
+    -- Nil is enrolled in these (his own art activities)
+    ('30', 'Nil art Tuesday', 'art', 'temporary', current_date + 30, current_date + 60,
+        '[{"day":"tuesday","startTime":"17:00","endTime":"18:00"}]'),
+    ('31', 'Nil art Thursday cancelled', 'art', 'whole_year', NULL::date, NULL::date,
+        '[{"day":"thursday","startTime":"17:00","endTime":"18:00"}]'),
+    ('32', 'Nil art Wednesday rejected', 'art', 'whole_year', NULL, NULL,
+        '[{"day":"wednesday","startTime":"17:00","endTime":"18:00"}]'),
+    ('33', 'Nil art Sunday finished', 'art', 'temporary', current_date - 20, current_date - 1,
+        '[{"day":"sunday","startTime":"10:00","endTime":"11:00"}]'),
+    -- Pol is enrolled in this one
+    ('34', 'Pol football Friday', 'football', 'whole_year', NULL, NULL,
+        '[{"day":"friday","startTime":"17:00","endTime":"18:00"}]'),
+    -- Candidates for Pol
+    ('35', 'Football Tuesday during', 'football', 'temporary', current_date + 40, current_date + 50,
+        '[{"day":"tuesday","startTime":"17:30","endTime":"18:30"}]'),
+    ('36', 'Football Tuesday before', 'football', 'temporary', current_date, current_date + 10,
+        '[{"day":"tuesday","startTime":"17:30","endTime":"18:30"}]'),
+    ('37', 'Football Tuesday touching', 'football', 'whole_year', NULL, NULL,
+        '[{"day":"tuesday","startTime":"18:00","endTime":"19:00"}]'),
+    ('38', 'Football Tuesday other day too', 'football', 'whole_year', NULL, NULL,
+        '[{"day":"monday","startTime":"09:00","endTime":"10:00"},{"day":"tuesday","startTime":"17:59","endTime":"19:00"}]'),
+    ('39', 'Football Wednesday', 'football', 'whole_year', NULL, NULL,
+        '[{"day":"wednesday","startTime":"17:00","endTime":"18:00"}]'),
+    ('40', 'Football Thursday', 'football', 'whole_year', NULL, NULL,
+        '[{"day":"thursday","startTime":"17:00","endTime":"18:00"}]'),
+    ('41', 'Football Sunday', 'football', 'whole_year', NULL, NULL,
+        '[{"day":"sunday","startTime":"10:00","endTime":"11:00"}]'),
+    ('42', 'Football Friday own', 'football', 'whole_year', NULL, NULL,
+        '[{"day":"friday","startTime":"17:30","endTime":"18:30"}]')
+) AS v(n, title, category, type, start_date, end_date, schedule);
+ALTER TABLE public.activities ENABLE TRIGGER activities_validate_dates;
+
+INSERT INTO public.enrolment_requests (activity_id, customer_id, family_profile_id, status)
+VALUES
+    ('a1060000-0000-0000-0000-000000000130', 'a1060000-0000-0000-0000-0000000000f2', 'a1060000-0000-0000-0000-0000000000c6', 'accepted'),
+    ('a1060000-0000-0000-0000-000000000131', 'a1060000-0000-0000-0000-0000000000f2', 'a1060000-0000-0000-0000-0000000000c6', 'cancelled'),
+    ('a1060000-0000-0000-0000-000000000132', 'a1060000-0000-0000-0000-0000000000f2', 'a1060000-0000-0000-0000-0000000000c6', 'rejected'),
+    ('a1060000-0000-0000-0000-000000000133', 'a1060000-0000-0000-0000-0000000000f2', 'a1060000-0000-0000-0000-0000000000c6', 'accepted'),
+    ('a1060000-0000-0000-0000-000000000134', 'a1060000-0000-0000-0000-0000000000f2', 'a1060000-0000-0000-0000-0000000000c4', 'pending');
+
+-- The family, as it is called: title and flag of the test activities, in order
+CREATE FUNCTION pg_temp.flags(p_from integer, p_to integer)
+RETURNS text LANGUAGE sql AS $$
+    SELECT string_agg(a.title || CASE WHEN r.schedule_conflict THEN ' [C]' ELSE '' END, '; ' ORDER BY a.title)
+    FROM public.recommend_activities(50, 0) r
+    JOIN public.activities a ON a.id = r.activity_id
+    WHERE a.id BETWEEN ('a1060000-0000-0000-0000-000000000' || p_from)::uuid
+                   AND ('a1060000-0000-0000-0000-000000000' || p_to)::uuid
+$$;
+
+DO $$ BEGIN PERFORM pg_temp.login('a1060000-0000-0000-0000-0000000000f2'); END $$;
+SET LOCAL ROLE authenticated;
+
+SELECT pg_temp.check('overlapping candidates are marked, the rest are not',
+    pg_temp.flags(135, 142),
+    -- during: overlaps Nil's dates; before: dates do not overlap; touching: ends meet;
+    -- other day too: 17:59 starts a minute before Nil's 18:00 end; cancelled,
+    -- rejected and finished enrolments take no time; Friday own: Pol's own
+    -- enrolment counts, the activity he is enrolled in does not conflict with itself
+    'Football Friday own [C]; Football Sunday; Football Thursday; Football Tuesday before; '
+    || 'Football Tuesday during [C]; Football Tuesday other day too [C]; Football Tuesday touching; Football Wednesday');
+SELECT pg_temp.check('the activity of the enrolment itself is not a conflict',
+    pg_temp.flags(134, 134), 'Pol football Friday');
+SELECT pg_temp.check('conflicts go after every activity without one',
+    (SELECT (max(r.ord) FILTER (WHERE NOT r.schedule_conflict)
+             < min(r.ord) FILTER (WHERE r.schedule_conflict))::text
+     FROM public.recommend_activities(50, 0) WITH ORDINALITY AS r(activity_id, matched_profiles, matched_count, distance_meters, schedule_conflict, ord)),
+    'true');
+SELECT pg_temp.check('a conflict is still recommended, not dropped',
+    (SELECT count(*)::text FROM public.recommend_activities(50, 0) r WHERE r.schedule_conflict
+       AND r.activity_id BETWEEN 'a1060000-0000-0000-0000-000000000135'::uuid
+                           AND 'a1060000-0000-0000-0000-000000000142'::uuid), '3');
+RESET ROLE;
+
+-- Another family does not see the enrolments of this one
+DO $$ BEGIN PERFORM pg_temp.login('a1060000-0000-0000-0000-0000000000f1'); END $$;
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.check('another family has no conflicts from them',
+    (SELECT count(*)::text FROM public.recommend_activities(50, 0) r WHERE r.schedule_conflict), '0');
 RESET ROLE;
 
 ROLLBACK;

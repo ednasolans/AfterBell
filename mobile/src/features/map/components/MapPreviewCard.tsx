@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { RatingSummary } from "@/components/RatingSummary";
 import { formatActivityPrice } from "@/lib/activityFormat";
 import { ACTIVITY_TYPE_LABEL_KEYS } from "@/lib/activityTypes";
-import { activityImage } from "@/lib/activityVisuals";
+import { activityPhoto } from "@/lib/activityPhoto";
 import { formatDateRange } from "@/lib/dates";
 import { type ActivityRating } from "@/lib/ratings";
 import { useCategoryLabels } from "@/lib/useCategoryLabels";
@@ -44,7 +44,7 @@ export function MapPreviewCard({
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
       <Image
-        source={activityImage(activity.category)}
+        source={activityPhoto(activity)}
         style={styles.image}
         contentFit="cover"
       />

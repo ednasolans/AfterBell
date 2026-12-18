@@ -2,8 +2,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, renderHook, waitFor } from "@testing-library/react-native";
 import type { ReactNode } from "react";
 
-import { darkColors, lightColors } from "./palettes";
-import { ThemeProvider, useTheme } from "./ThemeProvider";
+import { areaColors, darkColors, lightColors } from "./palettes";
+import { ProviderAreaTheme, ThemeProvider, useTheme } from "./ThemeProvider";
 import { THEME_PREFERENCE_STORAGE_KEY } from "./themePreference";
 import { useSystemColorScheme } from "./useSystemColorScheme";
 
@@ -91,5 +91,58 @@ describe("useTheme outside ThemeProvider", () => {
     expect(result.current.scheme).toBe("light");
     expect(result.current.colors).toBe(lightColors);
     await expect(result.current.setPreference("dark")).resolves.toBeUndefined();
+  });
+});
+
+describe("ProviderAreaTheme", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockedGetItem.mockResolvedValue(null);
+    mockedSetItem.mockResolvedValue(undefined);
+  });
+
+  function providerWrapper({ children }: Readonly<{ children: ReactNode }>) {
+    return (
+      <ThemeProvider>
+        <ProviderAreaTheme>{children}</ProviderAreaTheme>
+      </ThemeProvider>
+    );
+  }
+
+  it.each(["light", "dark"] as const)(
+    "uses the violet accent of the provider area in %s mode",
+    async (scheme) => {
+      mockedSystemScheme.mockReturnValue(scheme);
+      const { result } = await renderHook(() => useTheme(), {
+        wrapper: providerWrapper,
+      });
+
+      expect(result.current.area).toBe("provider");
+      expect(result.current.scheme).toBe(scheme);
+      expect(result.current.colors).toEqual(areaColors(scheme, "provider"));
+    },
+  );
+
+  it("keeps the customer accent outside the provider area", async () => {
+    mockedSystemScheme.mockReturnValue("light");
+    const { result } = await renderHook(() => useTheme(), { wrapper });
+
+    expect(result.current.area).toBe("customer");
+    expect(result.current.colors).toBe(lightColors);
+  });
+
+  it("still changes the appearance from the provider area", async () => {
+    mockedSystemScheme.mockReturnValue("light");
+    const { result } = await renderHook(() => useTheme(), {
+      wrapper: providerWrapper,
+    });
+
+    await act(() => result.current.setPreference("dark"));
+
+    expect(result.current.colors).toEqual(areaColors("dark", "provider"));
+    expect(mockedSetItem).toHaveBeenCalledWith(
+      THEME_PREFERENCE_STORAGE_KEY,
+      "dark",
+    );
   });
 });

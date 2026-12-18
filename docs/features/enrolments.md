@@ -25,10 +25,10 @@ Requests cannot be written directly: every change goes through these functions, 
 |---|---|---|
 | `send_enrolment_request(p_activity_id, p_family_profile_id, p_message?)` | Family | Creates a pending request and returns its id. The message is optional (max 1000). |
 | `cancel_enrolment_request(p_request_id)` | Family | Cancels a pending or accepted request. |
-| `my_enrolment_requests(p_limit?, p_offset?)` | Family | Its requests, newest first, with the activity title, whether it is still available, its price and period, the profile name, the status and when it was paid (`paid_at`, #176). |
+| `my_enrolment_requests(p_limit?, p_offset?)` | Family | Its requests, newest first, with the activity title, its category and photo (#259), whether it is still available, its price and period, its start and end dates (`NULL` for whole-year activities, #257), the profile name, the status and when it was paid (`paid_at`, #176). |
 | `accept_enrolment_request(p_request_id)` | Provider | Accepts a pending request if there are places. |
 | `reject_enrolment_request(p_request_id)` | Provider | Rejects a pending request. |
-| `provider_enrolment_requests(p_activity_id?, p_status?, p_limit?, p_offset?)` | Provider | Requests for its activities, pending first, optionally for one activity or one status, with when each one was paid (`paid_at`, #176). |
+| `provider_enrolment_requests(p_activity_id?, p_status?, p_limit?, p_offset?)` | Provider | Requests for its activities, pending first, optionally for one activity or one status, with when each one was paid (`paid_at`, #176) and the category and photo of the activity (#259). |
 | `activity_capacity(p_activity_id)` | Anyone | `max_participants`, `taken_places` and `available_places` (both limits empty when there is no limit). |
 | `provider_activity_capacities()` | Provider | The same for every activity of the provider, with its title, in one call (#119). |
 
@@ -62,12 +62,15 @@ Lists return 20 rows by default and 100 at most.
 | `…_make_participant_limit_explicit.sql` | `unlimited_participants` and the explicit limit. |
 | `…_enrolment_request_rules.sql` | The rules above and the clear messages. |
 | `…_list_enrolment_requests.sql` | `my_enrolment_requests` and `provider_enrolment_requests`. |
+| `…_enrolment_requests_with_activity_photo.sql` | Both lists also return `activity_category` and `activity_photo_path` (#259). |
 | `…_provider_capacities_and_limit_check.sql` | `provider_activity_capacities` and the trigger that keeps the maximum above the accepted participants (#119). |
+| `…_add_dates_to_my_enrolment_requests.sql` | `my_enrolment_requests` also returns the dates of the activity (#257). |
 
 ## 4. Tests
 
 - `supabase/tests/enrolment_requests.sql`: every rule, status change and permission, the places and the lists (40 checks, rolled back). Run it as its header explains.
 - `supabase/tests/provider_capacities.sql`: the places of each activity of the provider, who can read them, and every way of changing the maximum (12 checks, rolled back).
+- `supabase/tests/enrolment_dates.sql`: the dates of a temporary and a whole-year activity in the family's list, and that a family only reads its own requests (5 checks, rolled back).
 - `supabase/tests/enrolment_concurrency.sh`: two sessions accept the last place at the same time and only one gets it. It needs two connections, so it commits its own data and deletes it at the end.
 
 ## 5. Customer screens (#118)
@@ -77,19 +80,28 @@ The code lives in `mobile/src/features/enrolments/`. The activity detail (catalo
 - **Activity detail:** shows the enrolled people and the places left, the family's requests for this activity with their status, and *Request enrolment*. The button is replaced by a message when the activity has finished or is full, when every profile already has a request, or when the family has no profiles (with a link to add one).
 - **Request form:** opens under the button, without leaving the detail. The family chooses one or more profiles (only those without an active request) and can write a message. One request is sent per profile; if one fails, the ones sent before are kept and the error is shown.
 - **Second confirmation (#217):** *Send request* first checks the form. If it is valid, a dialog asks *Send the request of Anna and Pau for Swimming?* and, when the activity is not free, adds the price and that it is paid in the app once the provider accepts. Nothing is sent until the family taps *Send*; *Cancel* keeps the form as it is. On the phone it is an `Alert`; on the web, where `Alert.alert` ignores its buttons, it is the browser's `confirm` (`lib/confirm.ts`).
-- **My requests** (the **My requests** tab of the **Profile**, see [profile.md](profile.md)): every request with its activity, profile, date and status, *No longer available* for activities that were unpublished or finished, *Cancel request* with a confirmation for pending and accepted ones that are not paid, and the payment of accepted ones (*Pay*, *Free* or *Paid on …*, see [payments.md](payments.md)). It reloads when the family comes back to the screen and with pull to refresh.
+- **Requests** (the **Requests** tab of the **Profile**, see [profile.md](profile.md)): the requests that are pending, rejected or cancelled, with their activity, profile, date and status, *No longer available* for activities that were unpublished or finished, and *Cancel request* with a confirmation for pending ones. It reloads when the family comes back to the screen and with pull to refresh.
+- **Enrolments** (#257, the **Enrolments** tab of the **Profile**): when the provider accepts a request it moves from *Requests* to *Enrolments*. Both tabs are `MyEnrolmentRequestsList` with a different `section`, so they share one query, the loading, error and empty states and the actions. Each card shows the activity, profile, dates (*All year round* when it has none), price, the payment (*Pay*, *Free* or *Paid on …*, see [payments.md](payments.md)), the chat, *Review* and *Cancel request* while it is not paid. Its state (`getEnrolmentState`) has a colour on the left edge of the card and a badge with an icon and a text:
+
+  | State | Colour (palette role) | When |
+  |---|---|---|
+  | Pending payment | amber (`warning`, `warningSoft`) | Accepted and not paid. |
+  | Active | green (`success`, `successSoft`) | Paid, or the activity is free, and it has not ended. |
+  | Expired | grey (`textMuted`, `surfaceMuted`) | The end date of the activity has passed, paid or not. |
+
+  The colours are roles of both palettes, so they also work in dark mode.
 - **Statuses** have an icon and a text, so they do not rely on colour alone.
 - **Errors:** only the messages written for the family are shown (`enrolmentErrors.ts`); anything else becomes a generic text.
 
 | File | Content |
 |---|---|
-| `types.ts` | Statuses and labels, `EnrolmentRequest`, `EnrolmentProfile`, the form. |
-| `enrolmentRules.ts` | Whether an activity accepts requests (finished, full), which profiles can still ask, `formatNameList` ("Anna, Pau and Marc") for the confirmation, and the payment state of a request (`getPaymentState`). |
+| `types.ts` | Statuses and labels, enrolment states (`ENROLMENT_STATES`) and labels, `EnrolmentRequest`, `EnrolmentProfile`, the form. |
+| `enrolmentRules.ts` | Whether an activity accepts requests (finished, full), which profiles can still ask, `formatNameList` ("Anna, Pau and Marc") for the confirmation, the payment state of a request (`getPaymentState`), and whether a request is an enrolment and its state (`isEnrolment`, `getEnrolmentState`). |
 | `validation.ts` | At least one profile, message up to 1000 characters. |
 | `enrolmentErrors.ts` | Which errors are shown to the family. |
 | `api/` | `fetchEnrolmentProfiles`, `fetchMyEnrolmentRequests`, `sendEnrolmentRequests`, `cancelEnrolmentRequest`. |
 | `hooks/` | Queries, mutations and the form state. |
-| `components/` | `RequestEnrolment`, `EnrolmentRequestForm`, `MyEnrolmentRequestsList`, `EnrolmentStatusBadge`, `EnrolmentPayment`, `PaidBadge`. |
+| `components/` | `RequestEnrolment`, `EnrolmentRequestForm`, `MyEnrolmentRequestsList`, `EnrolmentStatusBadge`, `EnrolmentStateBadge`, `EnrolmentPayment`, `PaidBadge`. |
 
 `isFinished` moved from the catalog to `lib/activity.ts`, because both features need it.
 
@@ -118,6 +130,41 @@ The provider part also lives in `features/enrolments/`. The list of activities (
 - **No limit of participants** is a switch next to the maximum. When it is on, the field is hidden and the activity is saved with `unlimited_participants = true` and no maximum. A saved activity without maximum opens with the switch on.
 - The maximum cannot be lower than the accepted participants: the trigger `activities_participant_limit_above_accepted` rejects it with `There are already N accepted participants`, and the form shows that message.
 
-## 7. Pending
+### Activity photo in the cards (#259)
 
+Every request card, for the family and for the provider, shows a small photo of the activity on the left (`ActivityThumbnail`, 64 × 64). It is the photo chosen by the provider (#258) or, without one, the image of the category. The rest of the card is next to it.
+
+| Decision | Alternatives considered | Why |
+|---|---|---|
+| **A small photo on the left** | A wide photo on top, like the activity cards | These are lists to manage requests, not to discover activities: a provider with many requests would have to scroll much more. |
+| **Grey photo when the activity is no longer available** (family side) | The same photo | Team decision: together with the red text, the family sees at once which requests are about activities that have finished or were unpublished. It uses the `grayscale` filter of React Native (iOS, Android and web). |
+| **The lists return the category and the photo** | Reading the activities in another query | The family cannot read activities that are no longer published, and one query keeps the list fast. |
+
+Tests: `supabase/tests/activity_photos.sql` (both lists return the category and the photo; permissions unchanged), `ActivityThumbnail.test.tsx`, `MyEnrolmentRequestsList.test.tsx`, `ReceivedRequestsList.test.tsx` and the API tests (`activityPhotoPath` is `null` without a photo).
+
+## 7. Accepted requests: push and dot (#260)
+
+When the provider accepts a request, the family gets a push *Your request for X was accepted* once, and a red dot on the **Profile** icon of the bottom bar and on the **Enrolments** tab of the profile. The dot clears when the family opens *Enrolments*; tapping the push opens it.
+
+- **What the family was told and has seen** is in `enrolment_acceptance_notices` (`notified_at`, `seen_at`, one row per request), not in `enrolment_requests`: updating that table would move its `updated_at` through the trigger `enrolment_touch_updated_at`. The table has no privileges for the app and RLS without policies; only the functions below use it. Requests accepted before #260 got a row with both dates, so they show no dot and send no push.
+- `unseen_enrolments_count()` (family): accepted requests without `seen_at`. `useUnseenEnrolments` reads it every minute and when the app returns to the foreground.
+- `mark_enrolments_seen()` (family): called by `useMarkEnrolmentsSeen` while *Enrolments* is selected and the profile is on screen (`useIsFocused`). It also reloads the list, so the new enrolment is there. If it fails it is not retried in a loop.
+- `claim_enrolment_acceptance_notification(request, provider)` (secret key only): sets `notified_at` with `INSERT … ON CONFLICT DO UPDATE … WHERE notified_at IS NULL` and returns the devices of the family only the first time. The push is sent once even if the provider's app calls the function twice. It returns nothing when the request is not accepted or not of that provider.
+- **`notify-enrolment-accepted`** (Edge Function): checks the session, claims the push with the caller as provider, writes the text in the language of each device (ca, es or en, English when unknown; titles over 80 characters are cut) and sends it with `sendExpoPush`. Tokens of uninstalled apps are deleted. The data of the push is `{ type: "enrolment_accepted", requestId, url }`.
+- The provider's app calls it from `useAnswerEnrolmentRequest` after accepting, without waiting: a failed push never fails the answer. `notifyEnrolmentAccepted` lives in this feature, so it does not import from `notifications`.
+- The dot is `components/NotificationDot.tsx`. `SegmentedControl` options take a `dotLabel`, which is also read by screen readers (*Enrolments, New enrolments*); the Profile tab gets the same text in its accessibility label.
+
+| File | Content |
+|---|---|
+| `supabase/migrations/…_track_accepted_enrolment_requests.sql` | The table and the three functions. |
+| `supabase/functions/notify-enrolment-accepted/` | `handler.ts` (logic, tested with fakes), `repository.ts`, `index.ts`. |
+| `api/notifyEnrolmentAccepted.ts`, `api/unseenEnrolments.ts` | Calls to the function and to the two RPCs. |
+| `hooks/useUnseenEnrolments.ts`, `hooks/useMarkEnrolmentsSeen.ts` | The count and clearing it. |
+| `features/notifications/hooks/useOpenNotification.ts` | Opens *Enrolments* when the push is tapped (renamed from `useOpenNotifiedActivity`). |
+
+Tests: `supabase/tests/enrolment_acceptance_notices.sql` (17 checks), `supabase/functions/tests/notify_enrolment_accepted.test.ts` (Deno), and the Jest tests next to each file.
+
+## 8. Pending
+
+- The photo of the activity in the enrolment cards depends on the activity photos (C16, Carlos): activities have no photo column yet.
 - `provider_enrolled_family_profiles` (C11) returns only accepted profiles; `provider_enrolment_requests` covers every status.

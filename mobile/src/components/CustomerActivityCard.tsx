@@ -17,7 +17,7 @@ import {
   formatDateRange,
   formatScheduleSummary,
 } from "@/lib/activityFormat";
-import { activityImage } from "@/lib/activityVisuals";
+import { activityPhoto } from "@/lib/activityPhoto";
 import { type ActivityRating } from "@/lib/ratings";
 
 import { RatingSummary } from "./RatingSummary";
@@ -35,6 +35,7 @@ export type CustomerCardActivity = Pick<
   | "targetAgeRanges"
   | "price"
   | "pricePeriod"
+  | "photoPath"
 >;
 
 type CustomerActivityCardProps = {
@@ -71,7 +72,7 @@ export function CustomerActivityCard({
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const { label: categoryLabel } = useCategoryLabels();
-  const image = activityImage(activity.category);
+  const image = activityPhoto(activity);
   const dates = formatDateRange(activity.startDate, activity.endDate);
   const ages = formatAgeSummary(activity.targetAgeRanges);
   const times = formatScheduleSummary(schedule);

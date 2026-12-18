@@ -1,3 +1,4 @@
+import { type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 import {
@@ -39,6 +40,10 @@ type FilterPanelProps = {
   filters: SearchFilters;
   onApply: (filters: SearchFilters) => void;
   onClose: () => void;
+  // Extra controls of the screen, shown after the price (e.g. event dates),
+  // and what to do when "Reset" is pressed for them
+  children?: ReactNode;
+  onReset?: () => void;
 };
 
 // Panel to choose the filters of the search. Nothing changes in the results
@@ -47,6 +52,8 @@ export function FilterPanel({
   filters,
   onApply,
   onClose,
+  children,
+  onReset,
 }: Readonly<FilterPanelProps>) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
@@ -146,12 +153,16 @@ export function FilterPanel({
                 priceError={errors.price}
               />
             ) : null}
+            {children}
           </ScrollView>
 
           <View style={styles.footer}>
             <Pressable
               accessibilityRole="button"
-              onPress={reset}
+              onPress={() => {
+                reset();
+                onReset?.();
+              }}
               style={[styles.button, styles.resetButton]}
             >
               <Text style={styles.resetText}>{t("reset")}</Text>
