@@ -211,6 +211,13 @@ erDiagram
         text first_name "max 50"
         date date_of_birth "required, not in the future"
         text_array interests "activity categories"
+        enum role "defaults to other"
+        enum avatar_hairstyle "optional, defaults by role"
+        enum avatar_hair_color
+        enum avatar_background
+        enum avatar_skin_tone
+        enum avatar_shirt_color
+        text avatar_photo "optional private image data URL"
         timestamptz created_at
     }
     FAMILY_INVITATIONS {
@@ -410,6 +417,7 @@ The source of truth is always the migrations in `supabase/migrations/`. To see t
 | **Only `customer` accounts can be members** | Any account | Providers do not have families in the app. Checked in the trigger and in the policies (`NOT is_company()`). |
 | **A group is created automatically for every new customer account** (a new trigger on `accounts`) | The app creates it after sign-up | Every family screen can assume the group exists. Another adult joins an existing group with an invitation link (#251). |
 | **`family_profiles` store a first name, a date of birth and interests** | Full name / age as a number / age range | The children are minors: store the minimum. The date of birth was agreed with the client in C11, so the age is calculated and never goes out of date. #151 removed `age_range` and deleted the profiles without a date. Interests use the activity categories. |
+| **Family profile roles and avatars are private** | Public photo bucket | #261 adds a role, illustrated avatar settings and an optional photo. The photo shares the profile row and its family membership policy. The 1 MiB cap limits the size of the encoded photo. |
 | **Family data is visible only to the members of the group** | Visible to providers | Nobody else needs it. When a family signs up for an activity, the enrollment will store what the provider needs. |
 | **Membership checks use a `SECURITY DEFINER` helper** (`is_family_member(group_id)`) | A subquery on `family_group_members` inside its own policy | A policy on `family_group_members` that reads `family_group_members` calls itself and fails with *infinite recursion*. The helper reads the table without RLS and returns only `true` or `false`. |
 | **The family location is a town and a point blurred to about 1-2 km, stored in `family_groups` and written only through `set_family_location`** (#139) | The exact position / a location per profile | Recommendations by distance need it, but a family's home must never be stored. See [`location.md`](../features/location.md). |
