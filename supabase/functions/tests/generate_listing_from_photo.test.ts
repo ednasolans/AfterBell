@@ -221,4 +221,9 @@ Deno.test("the cache key changes with the photo and the language", async () => {
   assertEquals(await cacheKey(request, [...CATEGORIES].reverse()), key);
   assertNotEquals(await cacheKey({ ...request, image: "CCCCDDDD" }, CATEGORIES), key);
   assertNotEquals(await cacheKey({ ...request, locale: "es" }, CATEGORIES), key);
+  const categories = ["music", "art", "music", "football"];
+  assertEquals(
+    await cacheKey(request, categories),
+    await cacheKey(request, [...categories].reverse()),
+  );
 });

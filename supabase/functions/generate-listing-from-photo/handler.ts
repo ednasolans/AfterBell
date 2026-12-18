@@ -123,7 +123,11 @@ export async function cacheKey(request: ListingRequest, categories: readonly str
   const source = JSON.stringify([
     LISTING_PROMPT_VERSION,
     request.locale,
-    [...categories].sort(),
+    [...categories].sort((a, b) => {
+      // Keep the existing cache key's locale-independent string order.
+      if (a === b) return 0;
+      return a < b ? -1 : 1;
+    }),
     request.mimeType,
     request.image,
   ]);

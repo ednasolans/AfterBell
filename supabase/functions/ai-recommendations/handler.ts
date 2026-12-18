@@ -157,7 +157,14 @@ export async function cacheKey(input: {
     input.locale,
     input.profileId,
     input.items.map((item) => [item.activity.id, item.activity.updated_at ?? null]),
-    signals.profiles.map((profile) => [profile.ageRange, [...profile.interests].sort()]),
+    signals.profiles.map((profile) => [
+      profile.ageRange,
+      [...profile.interests].sort((a, b) => {
+        // Keep the existing cache key's locale-independent string order.
+        if (a === b) return 0;
+        return a < b ? -1 : 1;
+      }),
+    ]),
     signals.searchedCategories,
     signals.favourites.map((favourite) => favourite.activityId),
     signals.enrolments.map((enrolment) => [enrolment.activityId, enrolment.status]),
