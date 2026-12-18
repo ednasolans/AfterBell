@@ -210,6 +210,14 @@ function failureOutcome(err: unknown): SummaryLogEvent["outcome"] | null {
   return null;
 }
 
+async function cacheSummary(cache: SummaryCache, key: string, summary: string, clock: () => Date): Promise<void> {
+  try {
+    await cache.set(key, summary, new Date(clock().getTime() + CACHE_TTL_MS));
+  } catch {
+    // A summary that cannot be cached is still a valid answer.
+  }
+}
+
 export async function handleRequest(req: Request, deps: Deps): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: EDGE_RESPONSE_HEADERS });
   if (req.method !== "POST") {
@@ -257,11 +265,7 @@ export async function handleRequest(req: Request, deps: Deps): Promise<Response>
       return reply(outcome, "UNAVAILABLE");
     }
 
-    try {
-      await deps.cache.set(key, summary, new Date(clock().getTime() + CACHE_TTL_MS));
-    } catch {
-      // A summary that cannot be cached is still a valid answer
-    }
+    await cacheSummary(deps.cache, key, summary, clock);
     return ready("ready", summary, results);
   } catch (err) {
     if (err instanceof HttpError) {

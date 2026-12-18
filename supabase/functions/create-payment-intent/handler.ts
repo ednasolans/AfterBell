@@ -142,6 +142,24 @@ async function createPending(
   return existing;
 }
 
+function errorResponse(error: unknown): Response {
+  if (error instanceof HttpError) return json(error.status, { error: error.code });
+  if (error instanceof PrepareError) {
+    const known = PREPARE_ERRORS[error.message];
+    if (known) return json(known.status, { error: known.error });
+  }
+  if (error instanceof StripeNotConfiguredError) {
+    console.error("create-payment-intent: STRIPE_SECRET_KEY is not set");
+    return json(500, { error: "stripe_not_configured" });
+  }
+  if (error instanceof StripeError) {
+    console.error("create-payment-intent: Stripe failed", error.message);
+    return json(502, { error: "stripe_error" });
+  }
+  console.error("create-payment-intent failed", error);
+  return json(500, { error: "internal_error" });
+}
+
 export async function handleRequest(req: Request, deps: Deps): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: EDGE_RESPONSE_HEADERS });
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" });
@@ -160,20 +178,6 @@ export async function handleRequest(req: Request, deps: Deps): Promise<Response>
     const intent = reused ?? (await createPending(deps, requestId, details));
     return success(intent, details);
   } catch (error) {
-    if (error instanceof HttpError) return json(error.status, { error: error.code });
-    if (error instanceof PrepareError) {
-      const known = PREPARE_ERRORS[error.message];
-      if (known) return json(known.status, { error: known.error });
-    }
-    if (error instanceof StripeNotConfiguredError) {
-      console.error("create-payment-intent: STRIPE_SECRET_KEY is not set");
-      return json(500, { error: "stripe_not_configured" });
-    }
-    if (error instanceof StripeError) {
-      console.error("create-payment-intent: Stripe failed", error.message);
-      return json(502, { error: "stripe_error" });
-    }
-    console.error("create-payment-intent failed", error);
-    return json(500, { error: "internal_error" });
+    return errorResponse(error);
   }
 }

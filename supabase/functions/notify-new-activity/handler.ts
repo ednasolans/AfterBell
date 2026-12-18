@@ -115,6 +115,12 @@ interface Texts {
   failure: NotifyLogEvent["llm_failure"];
 }
  
+function textFailure(err: unknown): NonNullable<NotifyLogEvent["llm_failure"]> {
+  if (err instanceof LlmError) return err.code === "timeout" ? "timeout" : "llm_error";
+  if (err instanceof NotificationValidationError) return "invalid_output";
+  throw err;
+}
+
 /** One LLM call for every language; each missing language gets the template. */
 async function writeTexts(deps: Deps, activity: PublishedActivity, locales: AiLocale[]): Promise<Texts> {
   let fromAi: Partial<Record<AiLocale, NotificationText>> = {};
@@ -124,9 +130,7 @@ async function writeTexts(deps: Deps, activity: PublishedActivity, locales: AiLo
       const result = await deps.llm(buildNotificationMessages(activity, locales), NOTIFICATION_LLM_TIMEOUT_MS);
       fromAi = parseNotificationTexts(result.content, locales);
     } catch (err) {
-      if (err instanceof LlmError) failure = err.code === "timeout" ? "timeout" : "llm_error";
-      else if (err instanceof NotificationValidationError) failure = "invalid_output";
-      else throw err;
+      failure = textFailure(err);
     }
   } else {
     failure = "disabled";
@@ -141,6 +145,39 @@ async function writeTexts(deps: Deps, activity: PublishedActivity, locales: AiLo
   return { texts, sources, failure };
 }
  
+async function claimRecipients(
+  store: NotificationStore,
+  activityId: string,
+  recipients: Recipient[],
+  locales: AiLocale[],
+  { texts, sources }: Texts,
+): Promise<Set<string>> {
+  // Claim before sending so a family that already got a notification today is skipped.
+  const claimed = new Set<string>();
+  for (const locale of locales) {
+    const accountIds = [...new Set(recipients.filter((r) => localeOf(r) === locale).map((r) => r.accountId))];
+    for (const id of await store.claim(activityId, accountIds, texts[locale], sources[locale])) {
+      claimed.add(id);
+    }
+  }
+  return claimed;
+}
+
+async function requirePublishedActivity(repo: ActivityRepository, activityId: string): Promise<PublishedActivity> {
+  const userId = await repo.getUserId();
+  if (!userId) throw new HttpError(401, "unauthorized", "Invalid or expired session");
+
+  // Only the provider of the activity can announce it, and only once published.
+  const activity = await repo.getActivity(activityId);
+  if (activity?.providerId !== userId) {
+    throw new HttpError(404, "not_found", "The activity does not exist or is not yours");
+  }
+  if (activity.status !== "published") {
+    throw new HttpError(409, "not_published", "Only published activities are notified");
+  }
+  return activity;
+}
+
 export async function handleRequest(req: Request, deps: Deps): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: EDGE_RESPONSE_HEADERS });
   if (req.method !== "POST") {
@@ -155,17 +192,7 @@ export async function handleRequest(req: Request, deps: Deps): Promise<Response>
  
   try {
     const activityId = await parseActivityId(req);
-    const userId = await deps.repo.getUserId();
-    if (!userId) throw new HttpError(401, "unauthorized", "Invalid or expired session");
- 
-    // Only the provider of the activity can announce it, and only once published
-    const activity = await deps.repo.getActivity(activityId);
-    if (!activity || activity.providerId !== userId) {
-      throw new HttpError(404, "not_found", "The activity does not exist or is not yours");
-    }
-    if (activity.status !== "published") {
-      throw new HttpError(409, "not_published", "Only published activities are notified");
-    }
+    const activity = await requirePublishedActivity(deps.repo, activityId);
  
     const recipients = await deps.store.recipients(activityId);
     if (recipients.length === 0) {
@@ -174,17 +201,9 @@ export async function handleRequest(req: Request, deps: Deps): Promise<Response>
     }
  
     const locales = [...new Set(recipients.map(localeOf))];
-    const { texts, sources, failure } = await writeTexts(deps, activity, locales);
- 
-    // The log is written before sending: a family that already got a
-    // notification today (maybe from another activity a moment ago) is skipped
-    const claimed = new Set<string>();
-    for (const locale of locales) {
-      const accountIds = [...new Set(recipients.filter((r) => localeOf(r) === locale).map((r) => r.accountId))];
-      for (const id of await deps.store.claim(activityId, accountIds, texts[locale], sources[locale])) {
-        claimed.add(id);
-      }
-    }
+    const written = await writeTexts(deps, activity, locales);
+    const { texts, sources, failure } = written;
+    const claimed = await claimRecipients(deps.store, activityId, recipients, locales, written);
  
     const url = `afterbell://activity/${activityId}`;
     const messages: PushMessage[] = recipients
@@ -212,4 +231,3 @@ export async function handleRequest(req: Request, deps: Deps): Promise<Response>
     return json(500, { error: { code: "internal_error", message: "Unexpected error" } });
   }
 }
- 

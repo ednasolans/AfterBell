@@ -26,6 +26,7 @@ import {
   type MissingDataStatus,
   type RecommendationItem,
   type RecommendOutcome,
+  recommendationErrorOutcome,
 } from "../_shared/recommendationCandidates.ts";
 
 /**
@@ -181,12 +182,12 @@ function toCandidate(item: RecommendationItem): CandidateForPrompt {
   const { activity } = item;
   return {
     id: activity.id,
-    title: String(activity.title ?? ""),
-    category: String(activity.category ?? ""),
+    title: activity.title ?? "",
+    category: activity.category ?? "",
     targetAgeRanges: (activity.target_age_ranges as string[] | undefined) ?? [],
-    type: String(activity.type ?? ""),
+    type: activity.type ?? "",
     price: Number(activity.price ?? 0),
-    pricePeriod: String(activity.price_period ?? ""),
+    pricePeriod: activity.price_period ?? "",
     matchedProfileIds: item.matched_profiles.map((profile) => profile.id),
     distanceMeters: item.distance_meters,
   };
@@ -293,6 +294,21 @@ function toResponseItem({ item, reason }: Ordered) {
   return { ...item, reason };
 }
 
+function recommendationBody(result: AiResult, items: RecommendationItem[]) {
+  if (result.ordered === null) {
+    return {
+      status: "OK",
+      source: "rules",
+      activities: items.map((item) => toResponseItem({ item, reason: null })),
+    };
+  }
+  return {
+    status: "OK",
+    source: "ai",
+    activities: keepConflictsLast(result.ordered).map(toResponseItem),
+  };
+}
+
 export async function handleRequest(req: Request, deps: Deps): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: EDGE_RESPONSE_HEADERS });
   if (req.method !== "POST") {
@@ -324,19 +340,10 @@ export async function handleRequest(req: Request, deps: Deps): Promise<Response>
     }
 
     const result = await reorder(deps, userId, items, profileId, locale, clock());
-    if (result.ordered === null) {
-      const rules = items.map((item) => toResponseItem({ item, reason: null }));
-      return reply(result.outcome, 200, { status: "OK", source: "rules", activities: rules });
-    }
-    return reply(result.outcome, 200, {
-      status: "OK",
-      source: "ai",
-      activities: keepConflictsLast(result.ordered).map(toResponseItem),
-    });
+    return reply(result.outcome, 200, recommendationBody(result, items));
   } catch (err) {
     if (err instanceof HttpError) {
-      const outcome = err.status === 403 ? "forbidden" : err.status === 401 ? "unauthorized" : "invalid_request";
-      return reply(outcome, err.status, { error: { code: err.code, message: err.message } });
+      return reply(recommendationErrorOutcome(err.status), err.status, { error: { code: err.code, message: err.message } });
     }
     log({ outcome: "error", latency_ms: clock().getTime() - started });
     console.error("ai-recommendations: unexpected error", err instanceof Error ? err.message : err);
