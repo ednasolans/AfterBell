@@ -51,8 +51,8 @@ jobs:
 
       - name: Edge Function tests with coverage
         run: |
-          deno test --no-lock --allow-env --coverage=supabase/.temp/coverage --coverage-raw-data-only supabase/functions
-          deno coverage --lcov --output=supabase/.temp/coverage/lcov.info supabase/.temp/coverage
+          deno test --no-lock --node-modules-dir=none --allow-env --coverage=supabase/.temp/coverage --coverage-raw-data-only --clean supabase/functions
+          deno coverage --include='^file:.*/supabase/functions/' --lcov --output=supabase/.temp/coverage/lcov.info supabase/.temp/coverage
 
       - name: Cache SonarQube packages
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
