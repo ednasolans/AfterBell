@@ -84,6 +84,12 @@ export default function FamilyProfileFormScreen() {
         firstName: profile.first_name,
         dateOfBirth: profile.date_of_birth,
         interests: [...interests],
+        role: profile.role,
+        avatarHairstyle: profile.avatar_hairstyle,
+        avatarHairColor: profile.avatar_hair_color,
+        avatarBackground: profile.avatar_background,
+        avatarSkinTone: profile.avatar_skin_tone,
+        avatarShirtColor: profile.avatar_shirt_color,
       }
     : undefined;
 
@@ -94,6 +100,8 @@ export default function FamilyProfileFormScreen() {
       <FamilyProfileForm
         key={id ?? "new"}
         initialValues={initialValues}
+        savedPhoto={profile?.avatar_photo}
+        allowPhoto={isEditing}
         onSave={handleSave}
         isSaving={isSaving}
         saveError={error ? t("familyProfileSaveFailed") : undefined}

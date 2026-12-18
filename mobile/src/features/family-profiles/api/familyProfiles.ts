@@ -69,6 +69,13 @@ export async function createFamilyProfile(
       first_name: values.firstName.trim(),
       date_of_birth: values.dateOfBirth,
       interests: values.interests,
+      role: values.role,
+      avatar_hairstyle: values.avatarHairstyle,
+      avatar_hair_color: values.avatarHairColor,
+      avatar_background: values.avatarBackground,
+      avatar_skin_tone: values.avatarSkinTone,
+      avatar_shirt_color: values.avatarShirtColor,
+      avatar_photo: values.avatarPhoto,
     })
     .select()
     .single();
@@ -94,6 +101,13 @@ export async function updateFamilyProfile(
       first_name: values.firstName.trim(),
       date_of_birth: values.dateOfBirth,
       interests: values.interests,
+      role: values.role,
+      avatar_hairstyle: values.avatarHairstyle,
+      avatar_hair_color: values.avatarHairColor,
+      avatar_background: values.avatarBackground,
+      avatar_skin_tone: values.avatarSkinTone,
+      avatar_shirt_color: values.avatarShirtColor,
+      avatar_photo: values.avatarPhoto,
     })
     .eq("id", id)
     .eq("family_group_id", groupId)

@@ -1,3 +1,4 @@
+import { EMPTY_FAMILY_PROFILE_FORM } from "./types";
 import {
   CITY_MAX_LENGTH,
   EARLIEST_DATE_OF_BIRTH,
@@ -8,6 +9,7 @@ import {
 import type { FamilyProfileFormValues } from "./types";
 
 const validForm: FamilyProfileFormValues = {
+  ...EMPTY_FAMILY_PROFILE_FORM,
   firstName: "Anna",
   dateOfBirth: "2018-03-01",
   interests: ["music", "swimming"],
