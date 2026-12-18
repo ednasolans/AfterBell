@@ -1,6 +1,8 @@
 // Logic of the create-payment-intent Edge Function (#177). It receives its
 // dependencies, so the tests run without Stripe or a database.
 
+import { EDGE_RESPONSE_HEADERS, json } from "../_shared/http.ts";
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const CURRENCY = "eur";
@@ -75,16 +77,6 @@ const PREPARE_ERRORS: Record<string, { status: number; error: string }> = {
   "This activity is free": { status: 422, error: "free_activity" },
 };
 
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-
-function json(status: number, body: unknown): Response {
-  return Response.json(body, { status, headers: CORS_HEADERS });
-}
-
 class HttpError extends Error {
   constructor(readonly status: number, readonly code: string) {
     super(code);
@@ -151,7 +143,7 @@ async function createPending(
 }
 
 export async function handleRequest(req: Request, deps: Deps): Promise<Response> {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS_HEADERS });
+  if (req.method === "OPTIONS") return new Response("ok", { headers: EDGE_RESPONSE_HEADERS });
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" });
 
   try {

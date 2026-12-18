@@ -140,9 +140,12 @@ for (const [name, body] of [
 Deno.test("only accepts POST", async () => {
   const response = await handleRequest(new Request("http://localhost/", { method: "GET" }), new Fakes().deps());
   assertEquals(response.status, 405);
+  assertEquals(response.headers.get("Cache-Control"), "no-store");
+  assertEquals(response.headers.get("X-Content-Type-Options"), "nosniff");
 
   const preflight = await handleRequest(new Request("http://localhost/", { method: "OPTIONS" }), new Fakes().deps());
   assertEquals(preflight.status, 200);
+  assertEquals(preflight.headers.get("X-Content-Type-Options"), "nosniff");
   await preflight.body?.cancel();
 });
 

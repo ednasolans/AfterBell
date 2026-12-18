@@ -4,6 +4,8 @@
 // It never reads the database: accept_family_invitation checks the token when
 // the adult joins.
 
+import { SECURITY_RESPONSE_HEADERS } from "../_shared/http.ts";
+
 export type Deps = {
   // Where the app opens: afterbell:// in the native build, or
   // exp://<ip>:8081/--/ in Expo Go. Set in the secrets as APP_URL.
@@ -16,13 +18,17 @@ const TOKEN = /^[0-9a-f]{32}$/;
 // Only the two kinds of app links: nobody can use it to open another site
 const APP_URL = /^(afterbell:\/\/|exp:\/\/[^/?#\s]+\/--\/)$/;
 
+const LINK_RESPONSE_HEADERS = {
+  ...SECURITY_RESPONSE_HEADERS,
+  "Content-Type": "text/plain; charset=utf-8",
+  // Invitation tokens must never be sent as referrers.
+  "Referrer-Policy": "no-referrer",
+};
+
 function text(status: number, body: string): Response {
   return new Response(body, {
     status,
-    headers: {
-      "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "no-store",
-    },
+    headers: LINK_RESPONSE_HEADERS,
   });
 }
 
@@ -44,11 +50,8 @@ export function handleRequest(req: Request, deps: Deps): Response {
   return new Response("Opening AfterBell...", {
     status: 302,
     headers: {
+      ...LINK_RESPONSE_HEADERS,
       Location: `${deps.appUrl}join-family/${token}`,
-      "Content-Type": "text/plain; charset=utf-8",
-      // The token is a secret: not cached, and not sent to other sites
-      "Cache-Control": "no-store",
-      "Referrer-Policy": "no-referrer",
     },
   });
 }
