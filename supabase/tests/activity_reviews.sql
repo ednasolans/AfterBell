@@ -137,7 +137,7 @@ SELECT pg_temp.expect('the accepted family reviews the activity',
         VALUES ('db000000-0000-0000-0000-000000000001', 5, 'Great coach') RETURNING id)
        INSERT INTO ids SELECT 'review', id FROM r$q$);
 SELECT pg_temp.check('the review belongs to its family',
-    (SELECT (family_group_id = public.my_family_group_id())::text FROM public.activity_reviews),
+    (SELECT public.is_my_family_review(id)::text FROM public.activity_reviews),
     'true');
 
 DO $$ BEGIN PERFORM pg_temp.login('cb000000-0000-0000-0000-0000000000f3'); END $$;
@@ -210,6 +210,15 @@ SELECT pg_temp.check('the partner cannot delete the photos',
 
 -- ----------------------------------------------------------------- reading
 DO $$ BEGIN PERFORM pg_temp.login('cb000000-0000-0000-0000-0000000000f2'); END $$;
+SELECT pg_temp.expect('another customer cannot read the review author id',
+    $q$SELECT author_id FROM public.activity_reviews$q$,
+    'permission denied for table activity_reviews');
+SELECT pg_temp.expect('another customer cannot read the review family id',
+    $q$SELECT family_group_id FROM public.activity_reviews$q$,
+    'permission denied for table activity_reviews');
+SELECT pg_temp.check('another customer cannot identify the family through the helper',
+    (SELECT public.is_my_family_review(id)::text FROM ids WHERE name = 'review'),
+    'false');
 SELECT pg_temp.check('another customer reads the review with its photos, in order',
     (SELECT rating || ' ' || body || ' ' || array_length(photo_paths, 1) || ' '
             || (photo_paths[1] LIKE '%/1.jpg') || ' ' || is_mine || ' ' || is_my_family

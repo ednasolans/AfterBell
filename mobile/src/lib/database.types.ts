@@ -1444,6 +1444,7 @@ export type Database = {
         Args: { p_family_profile_id: string };
         Returns: boolean;
       };
+      is_my_family_review: { Args: { p_review_id: string }; Returns: boolean };
       is_my_review_folder: { Args: { p_name: string }; Returns: boolean };
       is_review_author: { Args: { p_review_id: string }; Returns: boolean };
       is_valid_activity_photo: {

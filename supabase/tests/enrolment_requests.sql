@@ -161,6 +161,13 @@ SELECT pg_temp.expect('the provider accepts a pending request',
 SELECT pg_temp.check('accepted requests take a place',
     (SELECT taken_places || '/' || available_places FROM public.activity_capacity('d9000000-0000-0000-0000-000000000001')),
     '1/0');
+SELECT pg_temp.check('the owner sees only accepted profile names and ages',
+    (SELECT string_agg(first_name || '/' || age_years, ', ' ORDER BY first_name)
+     FROM public.provider_enrolled_family_profiles('d9000000-0000-0000-0000-000000000001')),
+    'Anna/' || extract(year FROM age(current_date, DATE '2018-03-01'))::text);
+SELECT pg_temp.check('the owner cannot read the underlying family profiles',
+    (SELECT count(*)::text FROM public.family_profiles),
+    '0');
 SELECT pg_temp.expect('no place is left for the second child',
     $q$SELECT public.accept_enrolment_request((SELECT id FROM ids WHERE name = 'pau_one'))$q$,
     'There are no places left in this activity');
@@ -222,6 +229,9 @@ SELECT pg_temp.expect('another provider cannot reject the request',
 SELECT pg_temp.check('another provider sees no requests',
     (SELECT count(*)::text FROM public.provider_enrolment_requests()),
     '0');
+SELECT pg_temp.expect('another provider cannot list enrolled family profiles',
+    $q$SELECT * FROM public.provider_enrolled_family_profiles('d9000000-0000-0000-0000-000000000001')$q$,
+    'Not the activity owner');
 
 RESET ROLE;
 DO $$ BEGIN PERFORM pg_temp.login('c9000000-0000-0000-0000-00000000000a'); END $$;
