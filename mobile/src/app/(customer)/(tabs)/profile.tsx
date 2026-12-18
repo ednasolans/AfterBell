@@ -1,9 +1,11 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useIsFocused, useLocalSearchParams } from "expo-router";
 import { type ReactNode } from "react";
 
 import { FavouritesList } from "@/features/catalog/components/FavouritesList";
 import { EnrolmentChatButton } from "@/features/chat/components/StartChatButton";
 import { MyEnrolmentRequestsList } from "@/features/enrolments/components/MyEnrolmentRequestsList";
+import { useMarkEnrolmentsSeen } from "@/features/enrolments/hooks/useMarkEnrolmentsSeen";
+import { useUnseenEnrolments } from "@/features/enrolments/hooks/useUnseenEnrolments";
 import { ProfileTabs } from "@/features/profile/components/ProfileTabs";
 import { toProfileTab } from "@/features/profile/profileTabs";
 
@@ -31,10 +33,16 @@ function reviewActivity(activityId: string) {
 
 export default function ProfileScreen() {
   const { tab } = useLocalSearchParams<{ tab?: string }>();
+  const selected = toProfileTab(tab);
+  const isFocused = useIsFocused();
+  const { hasUnseen } = useUnseenEnrolments();
+  // The dot clears when the family is looking at its enrolments (#260)
+  useMarkEnrolmentsSeen(isFocused && selected === "enrolments");
 
   return (
     <ProfileTabs
-      selected={toProfileTab(tab)}
+      selected={selected}
+      enrolmentsDot={hasUnseen}
       onSelect={(next) => router.setParams({ tab: next })}
       favourites={
         <FavouritesList

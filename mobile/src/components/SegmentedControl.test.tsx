@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 
+import { NOTIFICATION_DOT_TEST_ID } from "./NotificationDot";
 import { SegmentedControl } from "./SegmentedControl";
 
 const OPTIONS = [
@@ -53,5 +54,30 @@ describe("SegmentedControl", () => {
 
     expect(onSelect).toHaveBeenCalledTimes(1);
     expect(onSelect).toHaveBeenCalledWith("right");
+  });
+
+  it("shows a dot on an option and says it to screen readers", async () => {
+    await render(
+      <SegmentedControl
+        options={[
+          { value: "left", label: "Left side" },
+          { value: "right", label: "Right side", dotLabel: "New" },
+        ]}
+        selected="left"
+        onSelect={jest.fn()}
+        accessibilityLabel="Side"
+      />,
+    );
+
+    expect(
+      screen.getByRole("radio", { name: "Right side, New" }),
+    ).toBeOnTheScreen();
+    expect(screen.getAllByTestId(NOTIFICATION_DOT_TEST_ID)).toHaveLength(1);
+  });
+
+  it("shows no dot by default", async () => {
+    await renderControl();
+
+    expect(screen.queryByTestId(NOTIFICATION_DOT_TEST_ID)).toBeNull();
   });
 });

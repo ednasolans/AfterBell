@@ -14,6 +14,8 @@ type ProfileTabsProps = {
   favourites: ReactNode;
   requests: ReactNode;
   enrolments: ReactNode;
+  // A provider accepted a request that the family has not seen yet (#260)
+  enrolmentsDot?: boolean;
 };
 
 const SLIDE_DURATION_MS = 250;
@@ -26,6 +28,7 @@ export function ProfileTabs({
   favourites,
   requests,
   enrolments,
+  enrolmentsDot = false,
 }: Readonly<ProfileTabsProps>) {
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
@@ -54,7 +57,11 @@ export function ProfileTabs({
         options={[
           { value: "favourites", label: t("favourites") },
           { value: "requests", label: t("requests") },
-          { value: "enrolments", label: t("enrolments") },
+          {
+            value: "enrolments",
+            label: t("enrolments"),
+            dotLabel: enrolmentsDot ? t("newEnrolments") : undefined,
+          },
         ]}
         selected={selected}
         onSelect={onSelect}

@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { answerEnrolmentRequest } from "../api/answerEnrolmentRequest";
+import { notifyEnrolmentAccepted } from "../api/notifyEnrolmentAccepted";
 import {
   type ActivityPlaces,
   type EnrolmentAnswer,
@@ -34,6 +35,9 @@ export function useAnswerEnrolmentRequest() {
           ),
       );
       if (answer === "accept") {
+        // The family gets a push (#260). It never blocks or fails the answer:
+        // the request is already accepted, and the family also sees the dot.
+        notifyEnrolmentAccepted(requestId).catch(() => undefined);
         queryClient.setQueryData<ActivityPlaces[]>(
           enrolmentKeys.places(),
           (places) =>
