@@ -10,6 +10,7 @@ Families who were accepted in an activity rate it from 1 to 5, can write a text 
 - Rating from **1 to 5**, an optional text of up to **1000 characters** (without spaces around it) and up to **three photos**.
 - **Providers cannot review**, and cannot change or delete the reviews of their activities.
 - Reviews are shown **without the name of the author** (team decision): the screens show "Verified family". Accounts have no name; adding one is pending a team decision.
+- The database also keeps the author and family identifiers private (#198). The read RPCs return only the ownership flags for the caller, and RLS still filters visible reviews.
 - Logged-in users read the reviews of the activities they can see: published ones, and the provider its own. Visitors without an account cannot read them.
 
 ## 2. API
