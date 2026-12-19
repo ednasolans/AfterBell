@@ -1,3 +1,4 @@
+import { EDGE_RESPONSE_HEADERS, json } from "../_shared/http.ts";
 // recommendations (#107): the recommended activities of the logged-in customer,
 // one page at a time. The calculation lives in the recommend_activities() SQL
 // function (#106); this function adds the activity data, the pagination and a
@@ -8,6 +9,7 @@ import {
   type ActivityRow,
   joinActivities,
   type RecommendOutcome,
+  recommendationErrorOutcome,
 } from "../_shared/recommendationCandidates.ts";
 
 // The tests and the repository import these types from here
@@ -58,25 +60,12 @@ export interface Deps {
   log?: (event: RecommendationsLogEvent) => void;
 }
 
-export const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-
 /** An error that becomes an HTTP response with a code. */
 export class HttpError extends Error {
   constructor(public readonly status: number, public readonly code: string, message: string) {
     super(message);
     this.name = "HttpError";
   }
-}
-
-function json(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
-  });
 }
 
 function optionalInteger(value: unknown, field: string, min: number, max: number): number | null {
@@ -129,8 +118,39 @@ function defaultLog(event: RecommendationsLogEvent): void {
   console.log(JSON.stringify({ fn: "recommendations", ...event }));
 }
 
+async function recommendationPage(repo: RecommendationsRepository, limit: number, offset: number, profileId: string | null) {
+  // One more row than the page tells whether there is a next page.
+  const outcome = await repo.recommend(limit + 1, offset, profileId);
+  const pagination = { limit, offset };
+  if (outcome.kind === "missing") {
+    return {
+      outcome: "missing_data" as const,
+      body: {
+        status: outcome.status,
+        activities: [],
+        pagination: { ...pagination, has_more: false },
+      },
+    };
+  }
+
+  const page = outcome.rows.slice(0, limit);
+  const hasMore = outcome.rows.length > limit;
+  const activities = page.length === 0 ? [] : await repo.fetchActivities(page.map((row) => row.activity_id));
+  const items = joinActivities(page, activities);
+  // An empty first page is "nothing fits"; an empty later page is only the end of the list.
+  const noMatches = items.length === 0 && offset === 0;
+  return {
+    outcome: noMatches ? "no_matches" as const : "ok" as const,
+    body: {
+      status: noMatches ? "NO_MATCHES" : "OK",
+      activities: items,
+      pagination: { ...pagination, has_more: hasMore },
+    },
+  };
+}
+
 export async function handleRequest(req: Request, deps: Deps): Promise<Response> {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS_HEADERS });
+  if (req.method === "OPTIONS") return new Response("ok", { headers: EDGE_RESPONSE_HEADERS });
   if (req.method !== "POST") {
     return json(405, { error: { code: "method_not_allowed", message: "Use POST" } });
   }
@@ -148,32 +168,11 @@ export async function handleRequest(req: Request, deps: Deps): Promise<Response>
     const userId = await deps.repo.getUserId();
     if (!userId) throw new HttpError(401, "unauthorized", "Invalid or expired session");
 
-    // One more row than the page tells whether there is a next page
-    const outcome = await deps.repo.recommend(limit + 1, offset, profileId);
-    const pagination = { limit, offset };
-    if (outcome.kind === "missing") {
-      return reply("missing_data", 200, {
-        status: outcome.status,
-        activities: [],
-        pagination: { ...pagination, has_more: false },
-      });
-    }
-
-    const page = outcome.rows.slice(0, limit);
-    const hasMore = outcome.rows.length > limit;
-    const activities = page.length === 0 ? [] : await deps.repo.fetchActivities(page.map((row) => row.activity_id));
-    const items = joinActivities(page, activities);
-    // An empty first page is "nothing fits"; an empty later page is only the end of the list
-    const noMatches = items.length === 0 && offset === 0;
-    return reply(noMatches ? "no_matches" : "ok", 200, {
-      status: noMatches ? "NO_MATCHES" : "OK",
-      activities: items,
-      pagination: { ...pagination, has_more: hasMore },
-    });
+    const page = await recommendationPage(deps.repo, limit, offset, profileId);
+    return reply(page.outcome, 200, page.body);
   } catch (err) {
     if (err instanceof HttpError) {
-      const outcome = err.status === 403 ? "forbidden" : err.status === 401 ? "unauthorized" : "invalid_request";
-      return reply(outcome, err.status, { error: { code: err.code, message: err.message } });
+      return reply(recommendationErrorOutcome(err.status), err.status, { error: { code: err.code, message: err.message } });
     }
     log({ outcome: "error", latency_ms: clock().getTime() - started });
     console.error("recommendations: unexpected error", err instanceof Error ? err.message : err);

@@ -18,7 +18,7 @@ type AddressSelectProps = {
 
 // Chooses one of the addresses of the provider. Handles its own loading,
 // error and empty states so that the rest of the form can still be filled in.
-export function AddressSelect({ value, onChange, error }: AddressSelectProps) {
+export function AddressSelect({ value, onChange, error }: Readonly<AddressSelectProps>) {
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const addresses = useMyAddresses();
@@ -70,7 +70,7 @@ type MessageProps = {
 };
 
 // Same label as the Select, with a message instead of the options
-function Message({ text, error, children }: MessageProps) {
+function Message({ text, error, children }: Readonly<MessageProps>) {
   const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.container}>

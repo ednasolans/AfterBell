@@ -13,7 +13,7 @@ type EditActivityProps = {
   onSaved?: () => void;
 };
 
-export function EditActivity({ id, onSaved }: EditActivityProps) {
+export function EditActivity({ id, onSaved }: Readonly<EditActivityProps>) {
   const { t } = useTranslation();
   const activity = useActivity(id);
   const updateActivity = useUpdateActivity();

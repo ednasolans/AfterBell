@@ -15,6 +15,12 @@ import { Link, useRouter } from "expo-router";
 
 // Adjust the path to wherever your Supabase client lives.
 import { supabase } from "@/lib/supabase";
+import {
+  hasErrors,
+  isValidEmail,
+  isValidPassword,
+  MIN_PASSWORD_LENGTH,
+} from "@/lib/validation";
 import { type ThemeColors } from "@/theme/palettes";
 import { useThemedStyles } from "@/theme/useThemedStyles";
 
@@ -26,9 +32,6 @@ const ACCOUNT_TYPES: { value: AccountType; label: TranslationKey }[] = [
   { value: "customer", label: "customer" },
   { value: "company", label: "company" },
 ];
-
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const MIN_PASSWORD_LENGTH = 8;
 
 type FieldErrors = {
   email?: string;
@@ -43,10 +46,10 @@ function validate(
 ): FieldErrors {
   const errors: FieldErrors = {};
 
-  if (!EMAIL_REGEX.test(email.trim())) {
+  if (!isValidEmail(email.trim())) {
     errors.email = tr("enterAValidEmailAddress");
   }
-  if (password.length < MIN_PASSWORD_LENGTH) {
+  if (!isValidPassword(password)) {
     errors.password = tr("passwordMustBeAtLeastMinCharacters", {
       min: MIN_PASSWORD_LENGTH,
     });
@@ -81,7 +84,7 @@ export default function SignUpScreen() {
 
     const errors = validate(email, password, confirmPassword);
     setSubmitted(true);
-    if (Object.keys(errors).length > 0) return;
+    if (hasErrors(errors)) return;
 
     setLoading(true);
     try {

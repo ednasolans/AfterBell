@@ -40,7 +40,7 @@ function GenerateSection({
   isFirst,
   onPress,
   generate,
-}: GenerateSectionProps) {
+}: Readonly<GenerateSectionProps>) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
@@ -124,7 +124,7 @@ function ProfileReview({
   approve,
   discard,
   onClose,
-}: ProfileReviewProps) {
+}: Readonly<ProfileReviewProps>) {
   // Going back to the published text: close the editor of the published
   // profile, or drop the pending version saved in the database
   function discardChanges() {

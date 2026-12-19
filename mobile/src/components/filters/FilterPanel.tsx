@@ -197,7 +197,7 @@ function CityAndPrice({
   form,
   updateField,
   priceError,
-}: CityAndPriceProps) {
+}: Readonly<CityAndPriceProps>) {
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const range = available.prices.find(

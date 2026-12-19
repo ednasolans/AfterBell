@@ -20,7 +20,7 @@ export function FormSubmit({
   isSaving,
   hasFieldErrors,
   saveError,
-}: FormSubmitProps) {
+}: Readonly<FormSubmitProps>) {
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   return (

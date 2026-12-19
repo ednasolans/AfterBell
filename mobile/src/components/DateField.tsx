@@ -44,7 +44,7 @@ export function DateField({
   isOpen: controlledIsOpen,
   onOpenChange,
   hasOwnCalendar = false,
-}: DateFieldProps) {
+}: Readonly<DateFieldProps>) {
   const [ownIsOpen, setOwnIsOpen] = useState(false);
   const isOpen = controlledIsOpen ?? ownIsOpen;
   const setIsOpen = onOpenChange ?? setOwnIsOpen;
@@ -162,7 +162,7 @@ function WebDateField({
   minimumDate,
   maximumDate,
   error,
-}: WebDateFieldProps) {
+}: Readonly<WebDateFieldProps>) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   return (

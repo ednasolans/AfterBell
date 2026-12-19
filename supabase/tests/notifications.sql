@@ -101,12 +101,23 @@ SELECT pg_temp.expect('the app cannot change a token directly',
     $q$UPDATE public.push_tokens SET account_id = 'ac000000-0000-0000-0000-00000000000b'$q$,
     'permission denied for table push_tokens');
 
+-- now() is fixed within this test transaction. Give the earlier
+-- registrations an older timestamp so eviction does not depend on UUIDs.
+RESET ROLE;
+UPDATE public.push_tokens SET last_seen_at = now() - interval '1 day'
+WHERE account_id = 'ac000000-0000-0000-0000-00000000000a';
+SET LOCAL ROLE authenticated;
 DO $$
 BEGIN
-    FOR i IN 1..6 LOOP
+    FOR i IN 1..5 LOOP
         PERFORM public.register_push_token('ExponentPushToken[device' || i || ']', 'android');
     END LOOP;
 END $$;
+RESET ROLE;
+UPDATE public.push_tokens SET last_seen_at = now() - interval '1 second'
+WHERE account_id = 'ac000000-0000-0000-0000-00000000000a';
+SET LOCAL ROLE authenticated;
+SELECT public.register_push_token('ExponentPushToken[device6]', 'android');
 SELECT pg_temp.check('an account keeps its 5 most recent tokens',
     (SELECT count(*)::text FROM public.push_tokens), '5');
 SELECT pg_temp.check('the oldest token is dropped',
@@ -170,8 +181,9 @@ SELECT pg_temp.expect('the app cannot change the search date',
 
 -- Keeps the 20 most recent: save 21 categories more and tennis is the oldest
 RESET ROLE;
-INSERT INTO public.categories (name, category_type)
-SELECT 'test_category_' || i, 'individual' FROM generate_series(1, 20) AS i;
+INSERT INTO public.categories (name, category_type, label_ca, label_es, label_en)
+SELECT 'test_category_' || i, 'individual', 'Test ' || i, 'Test ' || i, 'Test ' || i
+FROM generate_series(1, 20) AS i;
 UPDATE public.search_interests SET last_searched_at = now() - interval '1 day'
 WHERE account_id = 'ac000000-0000-0000-0000-00000000000a';
 SET LOCAL ROLE authenticated;

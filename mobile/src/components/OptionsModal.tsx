@@ -29,7 +29,7 @@ export function OptionsModal<T extends string>({
   onPressOption,
   onClose,
   multiple = false,
-}: OptionsModalProps<T>) {
+}: Readonly<OptionsModalProps<T>>) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();

@@ -15,7 +15,7 @@ type PublishedProfileProps = {
   onEdit: () => void;
 };
 
-export function PublishedProfile({ profile, onEdit }: PublishedProfileProps) {
+export function PublishedProfile({ profile, onEdit }: Readonly<PublishedProfileProps>) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();

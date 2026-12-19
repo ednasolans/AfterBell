@@ -9,7 +9,12 @@ type PriceFieldProps = {
 };
 
 // A NumberField for prices: decimals with a comma or a dot
-export function PriceField({ label, value, onChange, error }: PriceFieldProps) {
+export function PriceField({
+  label,
+  value,
+  onChange,
+  error,
+}: Readonly<PriceFieldProps>) {
   return (
     <NumberField
       label={label}

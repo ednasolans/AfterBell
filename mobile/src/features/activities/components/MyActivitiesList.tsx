@@ -35,7 +35,7 @@ export function MyActivitiesList({
   onCreate,
   onEdit,
   renderCardFooter,
-}: MyActivitiesListProps) {
+}: Readonly<MyActivitiesListProps>) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();

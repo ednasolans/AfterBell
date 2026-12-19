@@ -23,7 +23,7 @@ export function SelectField({
   onPress,
   error,
   isActive = false,
-}: SelectFieldProps) {
+}: Readonly<SelectFieldProps>) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const hasValue = text !== "";

@@ -40,7 +40,7 @@ export function AddressesEditor({
   addresses,
   onChange,
   errors = [],
-}: AddressesEditorProps) {
+}: Readonly<AddressesEditorProps>) {
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   function updateAddress(index: number, changes: Partial<AddressForm>) {

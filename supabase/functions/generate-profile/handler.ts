@@ -1,3 +1,4 @@
+import { EDGE_RESPONSE_HEADERS, json } from "../_shared/http.ts";
 // generate-profile (#30, #81): technical sheet -> LLM -> provider_profiles.
 // All the logic lives here, with its dependencies passed in, so it can be
 // tested without Supabase or a real LLM. index.ts connects the real ones.
@@ -49,25 +50,12 @@ export interface Deps {
   now?: () => Date;
 }
 
-export const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-
 /** An error that becomes an HTTP response with a code the app can show. */
 export class HttpError extends Error {
   constructor(public readonly status: number, public readonly code: string, message: string) {
     super(message);
     this.name = "HttpError";
   }
-}
-
-function json(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
-  });
 }
 
 /** Checks who is calling and returns their technical sheet. */
@@ -137,7 +125,7 @@ async function generate(deps: Deps, sheet: SheetForPrompt, locale: AiLocale): Pr
 }
 
 export async function handleRequest(req: Request, deps: Deps): Promise<Response> {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS_HEADERS });
+  if (req.method === "OPTIONS") return new Response("ok", { headers: EDGE_RESPONSE_HEADERS });
   if (req.method !== "POST") {
     return json(405, { error: { code: "method_not_allowed", message: "Use POST" } });
   }

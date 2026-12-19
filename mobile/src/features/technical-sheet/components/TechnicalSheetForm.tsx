@@ -25,7 +25,9 @@ type TechnicalSheetFormProps = {
   onSaved?: () => void;
 };
 
-export function TechnicalSheetForm({ onSaved }: TechnicalSheetFormProps) {
+export function TechnicalSheetForm({
+  onSaved,
+}: Readonly<TechnicalSheetFormProps>) {
   const { t } = useTranslation();
   const { label: categoryLabel } = useCategoryLabels();
   const activityCategoryOptions: SelectOption<ActivityCategory>[] =

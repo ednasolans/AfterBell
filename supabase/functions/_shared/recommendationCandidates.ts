@@ -34,7 +34,20 @@ export interface RecommendationRow {
 }
 
 /** An activity as the other customer endpoints return it: a row of `activities`. */
-export type ActivityRow = { id: string } & Record<string, unknown>;
+export type ActivityRow = {
+  id: string;
+  title?: string | null;
+  category?: string | null;
+  type?: string | null;
+  price_period?: string | null;
+} & Record<string, unknown>;
+
+/** Classifies request errors for the recommendation endpoints' metrics. */
+export function recommendationErrorOutcome(status: number): "forbidden" | "unauthorized" | "invalid_request" {
+  if (status === 403) return "forbidden";
+  if (status === 401) return "unauthorized";
+  return "invalid_request";
+}
 
 /** What recommend_activities() answered: rows, or the data the customer lacks. */
 export type RecommendOutcome =

@@ -43,7 +43,7 @@ const ProfileIcon = tabIcon("person", "person-outline");
 
 // The profile icon has a dot while a provider has accepted a request that the
 // family has not seen yet in its Enrolments tab (#260)
-function ProfileTabIcon(props: TabIconProps) {
+function ProfileTabIcon(props: Readonly<TabIconProps>) {
   const { hasUnseen } = useUnseenEnrolments();
   return (
     <View>

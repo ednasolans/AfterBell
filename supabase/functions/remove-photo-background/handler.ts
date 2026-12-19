@@ -1,3 +1,4 @@
+import { EDGE_RESPONSE_HEADERS, json } from "../_shared/http.ts";
 // remove-photo-background (#188): photo of a marketplace item -> the same
 // photo without background, as a PNG. It never saves anything: the app shows
 // the new version and the seller chooses which one to keep.
@@ -43,25 +44,12 @@ export interface Deps {
   log?: (event: BackgroundLogEvent) => void;
 }
 
-export const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-
 /** An error that becomes an HTTP response with a code. */
 export class HttpError extends Error {
   constructor(public readonly status: number, public readonly code: string, message: string) {
     super(message);
     this.name = "HttpError";
   }
-}
-
-function json(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
-  });
 }
 
 /** The body is { image, mimeType }. */
@@ -96,7 +84,7 @@ function failureOutcome(err: unknown): BackgroundLogEvent["outcome"] | null {
 }
 
 export async function handleRequest(req: Request, deps: Deps): Promise<Response> {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS_HEADERS });
+  if (req.method === "OPTIONS") return new Response("ok", { headers: EDGE_RESPONSE_HEADERS });
   if (req.method !== "POST") {
     return json(405, { error: { code: "method_not_allowed", message: "Use POST" } });
   }

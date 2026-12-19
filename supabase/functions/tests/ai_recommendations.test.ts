@@ -234,6 +234,22 @@ Deno.test("an identical second call is a cache hit: no LLM and no limit", async 
   assertEquals(fakes.logs.map((log) => log.outcome), ["ready", "cache_hit"]);
 });
 
+Deno.test("reordering interests keeps the same cached recommendations", async () => {
+  const interests = ["music", "art", "music", "football"];
+  const fakes = new Fakes({
+    signals: { ...SIGNALS, profiles: [{ ...SIGNALS.profiles[0], interests }] },
+  });
+  const first = await call(fakes);
+  fakes.options.signals = {
+    ...SIGNALS,
+    profiles: [{ ...SIGNALS.profiles[0], interests: [...interests].reverse() }],
+  };
+  const second = await call(fakes);
+  assertEquals(second.body, first.body);
+  assertEquals(fakes.llmCalls.length, 1);
+  assertEquals(fakes.limiterCalls.length, 1);
+});
+
 Deno.test("another locale, profile, signal or candidate version gets a new answer", async () => {
   const fakes = new Fakes();
   await call(fakes);

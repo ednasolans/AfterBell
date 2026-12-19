@@ -66,7 +66,7 @@ export function ActivityForm({
   saveError,
   onSaved,
   header,
-}: ActivityFormProps) {
+}: Readonly<ActivityFormProps>) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();

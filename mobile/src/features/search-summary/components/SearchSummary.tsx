@@ -104,7 +104,7 @@ function SummaryDetails({
 // Short AI summary above the search results. The results never wait for it.
 // It says how many activities and which filters it was written from, how it
 // is generated, and, when there is no summary, why (#262).
-export function SearchSummary({ filters, enabled }: SearchSummaryProps) {
+export function SearchSummary({ filters, enabled }: Readonly<SearchSummaryProps>) {
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const summary = useSearchSummary(filters, enabled);

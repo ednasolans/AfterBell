@@ -1,6 +1,8 @@
 // Logic of the create-payment-intent Edge Function (#177). It receives its
 // dependencies, so the tests run without Stripe or a database.
 
+import { EDGE_RESPONSE_HEADERS, json } from "../_shared/http.ts";
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const CURRENCY = "eur";
@@ -75,16 +77,6 @@ const PREPARE_ERRORS: Record<string, { status: number; error: string }> = {
   "This activity is free": { status: 422, error: "free_activity" },
 };
 
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-
-function json(status: number, body: unknown): Response {
-  return Response.json(body, { status, headers: CORS_HEADERS });
-}
-
 class HttpError extends Error {
   constructor(readonly status: number, readonly code: string) {
     super(code);
@@ -150,8 +142,26 @@ async function createPending(
   return existing;
 }
 
+function errorResponse(error: unknown): Response {
+  if (error instanceof HttpError) return json(error.status, { error: error.code });
+  if (error instanceof PrepareError) {
+    const known = PREPARE_ERRORS[error.message];
+    if (known) return json(known.status, { error: known.error });
+  }
+  if (error instanceof StripeNotConfiguredError) {
+    console.error("create-payment-intent: STRIPE_SECRET_KEY is not set");
+    return json(500, { error: "stripe_not_configured" });
+  }
+  if (error instanceof StripeError) {
+    console.error("create-payment-intent: Stripe failed", error.message);
+    return json(502, { error: "stripe_error" });
+  }
+  console.error("create-payment-intent failed", error);
+  return json(500, { error: "internal_error" });
+}
+
 export async function handleRequest(req: Request, deps: Deps): Promise<Response> {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS_HEADERS });
+  if (req.method === "OPTIONS") return new Response("ok", { headers: EDGE_RESPONSE_HEADERS });
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" });
 
   try {
@@ -168,20 +178,6 @@ export async function handleRequest(req: Request, deps: Deps): Promise<Response>
     const intent = reused ?? (await createPending(deps, requestId, details));
     return success(intent, details);
   } catch (error) {
-    if (error instanceof HttpError) return json(error.status, { error: error.code });
-    if (error instanceof PrepareError) {
-      const known = PREPARE_ERRORS[error.message];
-      if (known) return json(known.status, { error: known.error });
-    }
-    if (error instanceof StripeNotConfiguredError) {
-      console.error("create-payment-intent: STRIPE_SECRET_KEY is not set");
-      return json(500, { error: "stripe_not_configured" });
-    }
-    if (error instanceof StripeError) {
-      console.error("create-payment-intent: Stripe failed", error.message);
-      return json(502, { error: "stripe_error" });
-    }
-    console.error("create-payment-intent failed", error);
-    return json(500, { error: "internal_error" });
+    return errorResponse(error);
   }
 }

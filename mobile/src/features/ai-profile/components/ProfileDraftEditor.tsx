@@ -45,7 +45,7 @@ const HINTS: Record<ProfileStatus, TranslationKey> = {
 };
 
 // "23 / 120": characters used, as the database counts them (trimmed)
-function CharacterCount({ value, max }: { value: string; max: number }) {
+function CharacterCount({ value, max }: Readonly<{ value: string; max: number }>) {
   const styles = useThemedStyles(createStyles);
   const length = value.trim().length;
   return (
@@ -66,7 +66,7 @@ export function ProfileDraftEditor({
   onDiscard,
   isDiscarding = false,
   discardFailed = false,
-}: ProfileDraftEditorProps) {
+}: Readonly<ProfileDraftEditorProps>) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();

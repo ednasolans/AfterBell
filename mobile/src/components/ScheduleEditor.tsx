@@ -29,7 +29,7 @@ export function ScheduleEditor({
   schedule,
   onChange,
   error,
-}: ScheduleEditorProps) {
+}: Readonly<ScheduleEditorProps>) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();

@@ -198,7 +198,7 @@ type SearchFooterProps = {
 };
 
 // Below the results: a spinner while the next page loads, or a retry if it failed
-function SearchFooter({ loading, failed, onRetry }: SearchFooterProps) {
+function SearchFooter({ loading, failed, onRetry }: Readonly<SearchFooterProps>) {
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   if (loading) {

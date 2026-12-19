@@ -162,10 +162,10 @@ export function CustomerActivityCard({
 function IconChip({
   icon,
   text,
-}: {
+}: Readonly<{
   icon: "time-outline" | "calendar-outline";
   text: string;
-}) {
+}>) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   return (

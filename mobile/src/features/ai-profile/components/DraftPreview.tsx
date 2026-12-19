@@ -27,7 +27,7 @@ export function DraftPreview({
   isApproving,
   approveFailed,
   onEdit,
-}: DraftPreviewProps) {
+}: Readonly<DraftPreviewProps>) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);

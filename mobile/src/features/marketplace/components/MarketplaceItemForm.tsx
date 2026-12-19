@@ -45,7 +45,7 @@ export function MarketplaceItemForm({
   isSaving,
   saveError,
   onSaved,
-}: MarketplaceItemFormProps) {
+}: Readonly<MarketplaceItemFormProps>) {
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const categories = useCategories();

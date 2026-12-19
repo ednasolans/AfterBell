@@ -5,8 +5,11 @@ export function isValidPassword(password: string): boolean {
 }
 
 export function isValidEmail(email: string): boolean {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return emailRegex.test(email);
+  if (!/^[^\s@]+@[^\s@]+$/.test(email)) return false;
+
+  const domainStart = email.indexOf("@") + 1;
+  const separator = email.indexOf(".", domainStart + 1);
+  return separator !== -1 && separator < email.length - 1;
 }
 
 // True when the text is empty or only has spaces

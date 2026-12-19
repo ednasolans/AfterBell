@@ -26,7 +26,9 @@ function NotificationOpener() {
 
 // Favourites belong to the active family profile: the catalog gets it here,
 // so it does not import from family-profiles
-function ActiveProfileFavourites({ children }: { children: ReactNode }) {
+function ActiveProfileFavourites({
+  children,
+}: Readonly<{ children: ReactNode }>) {
   const { activeProfileId } = useActiveProfile();
   return (
     <FavouritesProfileProvider profileId={activeProfileId}>

@@ -3,6 +3,8 @@
 // Stripe retries an event until it gets a 2xx: an event that is handled,
 // or that never needs handling, gets a 200; a failure of ours gets a 500.
 
+import { SECURITY_RESPONSE_HEADERS } from "../_shared/http.ts";
+
 // The part of a Stripe event that the webhook reads
 export type WebhookEvent = {
   id: string;
@@ -34,7 +36,7 @@ export class SignatureError extends Error {}
 export class WebhookNotConfiguredError extends Error {}
 
 function json(status: number, body: unknown): Response {
-  return Response.json(body, { status });
+  return Response.json(body, { status, headers: SECURITY_RESPONSE_HEADERS });
 }
 
 async function handleEvent(event: WebhookEvent, deps: Deps): Promise<void> {

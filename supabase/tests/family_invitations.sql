@@ -29,6 +29,9 @@ FROM public.family_group_members WHERE account_id = 'c2510000-0000-0000-0000-000
 INSERT INTO public.family_profiles (id, family_group_id, first_name, date_of_birth)
 SELECT 'a2510000-0000-0000-0000-000000000005', family_group_id, 'Pau', '1985-05-01'
 FROM public.family_group_members WHERE account_id = 'c2510000-0000-0000-0000-0000000000f5';
+UPDATE public.family_profiles
+SET avatar_photo = 'data:image/png;base64,iVBORw0KGgo='
+WHERE id = 'a2510000-0000-0000-0000-000000000001';
 UPDATE public.family_groups SET city = 'Lleida'
 WHERE id = (SELECT family_group_id FROM public.family_group_members
             WHERE account_id = 'c2510000-0000-0000-0000-0000000000f5');
@@ -138,6 +141,8 @@ SELECT pg_temp.check('a new parent without profiles joins the family',
     (SELECT value FROM t WHERE name = 'group1'));
 SELECT pg_temp.check('the new parent sees the profiles of the family',
     (SELECT string_agg(first_name, ',') FROM public.family_profiles), 'Marc');
+SELECT pg_temp.check('the new family member can read the private avatar',
+    (SELECT count(*)::text FROM public.family_profiles WHERE avatar_photo IS NOT NULL), '1');
 
 RESET ROLE;
 SELECT pg_temp.check('the old empty group is deleted',
@@ -151,6 +156,8 @@ SELECT pg_temp.login('c2510000-0000-0000-0000-0000000000f3');
 SELECT pg_temp.expect('a link can be used only once',
     format('SELECT public.accept_family_invitation(%L)', (SELECT value FROM t WHERE name = 'token')),
     'This invitation has already been used');
+SELECT pg_temp.check('a non-member cannot read the private avatar after reuse is denied',
+    (SELECT count(*)::text FROM public.family_profiles WHERE avatar_photo IS NOT NULL), '0');
 
 RESET ROLE;
 UPDATE public.family_invitations SET expires_at = now() - interval '1 minute'

@@ -30,7 +30,7 @@ export function TextField({
   keyboardType,
   autoCapitalize,
   multiline = false,
-}: TextFieldProps) {
+}: Readonly<TextFieldProps>) {
   const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.container}>

@@ -24,11 +24,11 @@ function ItemRow({
   item,
   onOpen,
   onEdit,
-}: {
+}: Readonly<{
   item: MarketplaceItem;
   onOpen: (id: string) => void;
   onEdit: (id: string) => void;
-}) {
+}>) {
   const styles = useThemedStyles(createStyles);
   // The buttons are outside the pressable row: a button inside another one
   // is not reachable with a screen reader. "Mark as sold" goes at the right
@@ -64,7 +64,7 @@ export function MyMarketplaceItems({
   onCreate,
   onOpen,
   onEdit,
-}: MyMarketplaceItemsProps) {
+}: Readonly<MyMarketplaceItemsProps>) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();

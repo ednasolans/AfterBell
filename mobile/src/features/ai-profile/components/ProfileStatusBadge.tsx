@@ -7,7 +7,7 @@ import { useThemedStyles } from "@/theme/useThemedStyles";
 
 type ProfileStatusBadgeProps = { status: ProfileStatus };
 
-export function ProfileStatusBadge({ status }: ProfileStatusBadgeProps) {
+export function ProfileStatusBadge({ status }: Readonly<ProfileStatusBadgeProps>) {
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const label = t(PROFILE_STATUS_LABEL_KEYS[status]);

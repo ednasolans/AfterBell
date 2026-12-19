@@ -124,6 +124,8 @@ Deno.test("creates a PaymentIntent with the amount of the database and saves it 
   const response = await app.request();
 
   assertEquals(response.status, 200);
+  assertEquals(response.headers.get("Cache-Control"), "no-store");
+  assertEquals(response.headers.get("X-Content-Type-Options"), "nosniff");
   assertEquals(await response.json(), {
     clientSecret: "pi_1_secret",
     amountCents: 3000,

@@ -85,7 +85,7 @@ function Avatar() {
   );
 }
 
-function Chevron({ name }: { name: "add" | "chevron-down" }) {
+function Chevron({ name }: Readonly<{ name: "add" | "chevron-down" }>) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   return (

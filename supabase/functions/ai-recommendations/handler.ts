@@ -1,3 +1,4 @@
+import { EDGE_RESPONSE_HEADERS, json } from "../_shared/http.ts";
 // ai-recommendations (#190): the rule-based candidates of recommend_activities()
 // (#106), reordered by the LLM using the favourites, enrolments and interests
 // of the family, with a short reason for each one. If the AI cannot answer
@@ -25,6 +26,7 @@ import {
   type MissingDataStatus,
   type RecommendationItem,
   type RecommendOutcome,
+  recommendationErrorOutcome,
 } from "../_shared/recommendationCandidates.ts";
 
 /**
@@ -98,25 +100,12 @@ export interface Deps {
   log?: (event: AiRecommendationsLogEvent) => void;
 }
 
-export const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-
 /** An error that becomes an HTTP response with a code. */
 export class HttpError extends Error {
   constructor(public readonly status: number, public readonly code: string, message: string) {
     super(message);
     this.name = "HttpError";
   }
-}
-
-function json(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
-  });
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -169,7 +158,14 @@ export async function cacheKey(input: {
     input.locale,
     input.profileId,
     input.items.map((item) => [item.activity.id, item.activity.updated_at ?? null]),
-    signals.profiles.map((profile) => [profile.ageRange, [...profile.interests].sort()]),
+    signals.profiles.map((profile) => [
+      profile.ageRange,
+      [...profile.interests].sort((a, b) => {
+        // Keep the existing cache key's locale-independent string order.
+        if (a === b) return 0;
+        return a < b ? -1 : 1;
+      }),
+    ]),
     signals.searchedCategories,
     signals.favourites.map((favourite) => favourite.activityId),
     signals.enrolments.map((enrolment) => [enrolment.activityId, enrolment.status]),
@@ -186,12 +182,12 @@ function toCandidate(item: RecommendationItem): CandidateForPrompt {
   const { activity } = item;
   return {
     id: activity.id,
-    title: String(activity.title ?? ""),
-    category: String(activity.category ?? ""),
+    title: activity.title ?? "",
+    category: activity.category ?? "",
     targetAgeRanges: (activity.target_age_ranges as string[] | undefined) ?? [],
-    type: String(activity.type ?? ""),
+    type: activity.type ?? "",
     price: Number(activity.price ?? 0),
-    pricePeriod: String(activity.price_period ?? ""),
+    pricePeriod: activity.price_period ?? "",
     matchedProfileIds: item.matched_profiles.map((profile) => profile.id),
     distanceMeters: item.distance_meters,
   };
@@ -298,8 +294,23 @@ function toResponseItem({ item, reason }: Ordered) {
   return { ...item, reason };
 }
 
+function recommendationBody(result: AiResult, items: RecommendationItem[]) {
+  if (result.ordered === null) {
+    return {
+      status: "OK",
+      source: "rules",
+      activities: items.map((item) => toResponseItem({ item, reason: null })),
+    };
+  }
+  return {
+    status: "OK",
+    source: "ai",
+    activities: keepConflictsLast(result.ordered).map(toResponseItem),
+  };
+}
+
 export async function handleRequest(req: Request, deps: Deps): Promise<Response> {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS_HEADERS });
+  if (req.method === "OPTIONS") return new Response("ok", { headers: EDGE_RESPONSE_HEADERS });
   if (req.method !== "POST") {
     return json(405, { error: { code: "method_not_allowed", message: "Use POST" } });
   }
@@ -329,19 +340,10 @@ export async function handleRequest(req: Request, deps: Deps): Promise<Response>
     }
 
     const result = await reorder(deps, userId, items, profileId, locale, clock());
-    if (result.ordered === null) {
-      const rules = items.map((item) => toResponseItem({ item, reason: null }));
-      return reply(result.outcome, 200, { status: "OK", source: "rules", activities: rules });
-    }
-    return reply(result.outcome, 200, {
-      status: "OK",
-      source: "ai",
-      activities: keepConflictsLast(result.ordered).map(toResponseItem),
-    });
+    return reply(result.outcome, 200, recommendationBody(result, items));
   } catch (err) {
     if (err instanceof HttpError) {
-      const outcome = err.status === 403 ? "forbidden" : err.status === 401 ? "unauthorized" : "invalid_request";
-      return reply(outcome, err.status, { error: { code: err.code, message: err.message } });
+      return reply(recommendationErrorOutcome(err.status), err.status, { error: { code: err.code, message: err.message } });
     }
     log({ outcome: "error", latency_ms: clock().getTime() - started });
     console.error("ai-recommendations: unexpected error", err instanceof Error ? err.message : err);

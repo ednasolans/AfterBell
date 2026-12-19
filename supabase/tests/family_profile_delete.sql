@@ -15,13 +15,15 @@ BEGIN
     family_group_id,
     first_name,
     date_of_birth,
-    interests
+    interests,
+    created_at
   )
   VALUES (
     test_group_id,
     'Anna',
     DATE '2018-03-01',
-    ARRAY['music']::TEXT[]
+    ARRAY['music']::TEXT[],
+    now() - interval '1 second'
   )
   RETURNING id INTO first_profile_id;
 
@@ -29,13 +31,15 @@ BEGIN
     family_group_id,
     first_name,
     date_of_birth,
-    interests
+    interests,
+    created_at
   )
   VALUES (
     test_group_id,
     'Marc',
     DATE '2015-03-01',
-    ARRAY['football']::TEXT[]
+    ARRAY['football']::TEXT[],
+    now()
   )
   RETURNING id INTO second_profile_id;
 

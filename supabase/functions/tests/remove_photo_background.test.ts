@@ -156,5 +156,9 @@ Deno.test("answers the CORS preflight and only accepts POST", async () => {
 
   assertEquals(preflight.status, 200);
   assertEquals(preflight.headers.get("Access-Control-Allow-Origin"), "*");
+  assertEquals(preflight.headers.get("X-Content-Type-Options"), "nosniff");
   assertEquals(get.status, 405);
+  assertEquals(get.headers.get("Content-Type"), "application/json");
+  assertEquals(get.headers.get("Cache-Control"), "no-store");
+  assertEquals(get.headers.get("X-Content-Type-Options"), "nosniff");
 });

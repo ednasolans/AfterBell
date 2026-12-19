@@ -71,6 +71,9 @@ Deno.test("a succeeded payment marks the enrolment as paid", async () => {
   const s = setup();
   const res = await handleRequest(request(event("payment_intent.succeeded", 3500)), s.deps);
   assertEquals(res.status, 200);
+  assertEquals(res.headers.get("Cache-Control"), "no-store");
+  assertEquals(res.headers.get("X-Content-Type-Options"), "nosniff");
+  assertEquals(res.headers.get("Access-Control-Allow-Origin"), null);
   assertEquals(await res.json(), { received: true });
   assertEquals(s.marked, [{ id: "pi_1", amountCents: 3500, paidAt: "2027-01-10T10:00:00.000Z" }]);
 });

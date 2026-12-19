@@ -41,7 +41,7 @@ export function ActivityCard({
   isDeleting,
   footer,
   rating,
-}: ActivityCardProps) {
+}: Readonly<ActivityCardProps>) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();

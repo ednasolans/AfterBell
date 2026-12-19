@@ -16,6 +16,7 @@ Deno.test("redirects to the join screen of the native app", () => {
   assertEquals(res.headers.get("Location"), `afterbell://join-family/${TOKEN}`);
   assertEquals(res.headers.get("Cache-Control"), "no-store");
   assertEquals(res.headers.get("Referrer-Policy"), "no-referrer");
+  assertEquals(res.headers.get("X-Content-Type-Options"), "nosniff");
 });
 
 Deno.test("redirects to Expo Go in development", () => {
@@ -43,6 +44,9 @@ for (const [name, query] of [
 
     assertEquals(res.status, 400);
     assertEquals(res.headers.get("Location"), null);
+    assertEquals(res.headers.get("Cache-Control"), "no-store");
+    assertEquals(res.headers.get("Referrer-Policy"), "no-referrer");
+    assertEquals(res.headers.get("X-Content-Type-Options"), "nosniff");
     assertEquals(await res.text(), "This invitation link is not valid.");
   });
 }
